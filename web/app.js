@@ -14,7 +14,13 @@ let cards = [], historyMode = false, report = {}, ix = 0;
 function redraw(source) {
     const oldId = source?.id || document.activeElement?.id;
     const x = window.scrollX, y = window.scrollY;
+    const open = ['reset', 'study'].includes(oldId || '')
+        ? []
+        : Array.from(root.querySelectorAll('details'), (d) => d.open);
     render();
+    root.querySelectorAll('details').forEach((d, i) => {
+        d.open = open[i] || false;
+    });
     if (oldId)
         document.getElementById(oldId)?.focus({ preventScroll: true });
     window.scrollTo(x, y);
@@ -207,7 +213,10 @@ root.addEventListener('click', (e) => {
     if (t.dataset.type)
         active = active === t.dataset.type ? 'all' : t.dataset.type;
     redraw(t);
-    if (t.dataset.type)
+    if (t.dataset.type) {
         el('.ledger')?.scrollIntoView({ block: 'start' });
+        if (e.detail === 0)
+            el('#filter')?.focus({ preventScroll: true });
+    }
 });
 void boot();

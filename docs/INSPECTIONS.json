@@ -1,0 +1,104 @@
+[
+  {
+    "local_start": "2026-12-13T17:01:43-05:00",
+    "tool": "PyCharm",
+    "version": "2026.3.1",
+    "area": "analysis",
+    "completed": true,
+    "log_sha256": "3b9f65d7ed2a2fb23b2ca581e0d1467a06b883908672897df9b7b2e04e779032",
+    "reports": [
+      {
+        "inspection": "PyShadowingNamesInspection",
+        "lines": [
+          89
+        ],
+        "count": 1
+      }
+    ]
+  },
+  {
+    "local_start": "2026-12-13T17:04:47-05:00",
+    "tool": "PyCharm",
+    "version": "2026.3.1",
+    "area": "analysis",
+    "completed": true,
+    "log_sha256": "c2556062f688ab164ca946e7779c98e698d0364644ab522bd507b73c0e43f47e",
+    "reports": []
+  },
+  {
+    "local_start": "2026-12-13T17:37:42-05:00",
+    "tool": "PyCharm",
+    "version": "2026.3.1",
+    "area": "analysis",
+    "completed": true,
+    "log_sha256": "c02430be1030be0ba9923a5463f27eac072bcb86b36b0163b5f86f585e6b4767",
+    "reports": []
+  },
+  {
+    "local_start": "2026-12-13T17:23:37-05:00",
+    "tool": "WebStorm",
+    "version": "2026.3.1",
+    "area": "src",
+    "completed": true,
+    "log_sha256": "82967d053a77fd7a6ae0e05b49a47d60fa8db170c5f3136a5e20cb32cbfcbde6",
+    "reports": [
+      {
+        "inspection": "ExceptionCaughtLocallyJS",
+        "lines": [
+          26,
+          29
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "HtmlUnknownAttribute",
+        "lines": [
+          104
+        ],
+        "count": 1
+      },
+      {
+        "inspection": "HtmlWrongAttributeValue",
+        "lines": [
+          88,
+          92,
+          94
+        ],
+        "count": 3
+      },
+      {
+        "inspection": "JSSuspiciousEqPlus",
+        "lines": [
+          128
+        ],
+        "count": 1
+      }
+    ]
+  },
+  {
+    "local_start": "2026-12-13T17:35:15-05:00",
+    "tool": "WebStorm",
+    "version": "2026.3.1",
+    "area": "src",
+    "completed": true,
+    "log_sha256": "f2bff832d91d1cfe835b7684bf4a5e8f7a801f1b5e7f5ac15357478875db4c42",
+    "reports": [
+      {
+        "inspection": "HtmlUnknownAttribute",
+        "lines": [
+          192
+        ],
+        "count": 1
+      },
+      {
+        "inspection": "HtmlWrongAttributeValue",
+        "lines": [
+          175,
+          180,
+          182
+        ],
+        "count": 3
+      }
+    ]
+  }
+]
