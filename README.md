@@ -37,7 +37,7 @@ python serve.py
 
 Use 2026 LCS split records. Check that every game in the series is complete and in order. Reconcile the event stream with the final draft and both lineups. The first picking team comes from the actions, regardless of side. A gap at or inside an ordered draft invalidates the series. Unrelated later gameplay may have skipped sequence numbers. The event and the final-state draft still have to agree.
 
-Apply Full Fearless across both teams. Picks from earlier completed games are unavailable and bans expire after each game. Replay six opening bans, then the first pick, then the other team’s opening pair. Keep the one-pick and two-pick roles separate. The first applicable outcome is used earlier, own ban, rival ban, rival opener, selected or passed. A later pick is still a pass on this opening turn.
+Apply Full Fearless across both teams. Picks from earlier completed games are unavailable and bans expire after each game. The ledger names the earlier game and uses Own team or Rival when the selecting side is verified. Replay six opening bans, then the first pick, then the other team’s opening pair. Keep the one-pick and two-pick roles separate. The first applicable outcome is used earlier, own ban, rival ban, rival opener, selected or passed. A later pick is still a pass on this opening turn.
 
 ### Use the same games for both champions
 

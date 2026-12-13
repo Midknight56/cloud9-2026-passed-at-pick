@@ -9,7 +9,12 @@ CATEGORIES = ("prior", "own", "rival", "taken", "selected", "passed")
 
 def classify(game, team, candidate):
     if candidate in game["prior"]:
-        return "prior", f"Game {game['prior'][candidate][0]}"
+        number, actor = game["prior"][candidate]
+        detail = f"Game {number}"
+        teams = game.get("teams", {})
+        if len(teams) == 2 and team in teams and actor in teams:
+            detail += " · Own team" if actor == team else " · Rival"
+        return "prior", detail
     actions = game["order"]
     for index, (_, actor, champ) in enumerate(actions[:6], 1):
         if champ == candidate:

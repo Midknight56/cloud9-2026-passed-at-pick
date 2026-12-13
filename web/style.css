@@ -429,11 +429,13 @@ td small {
 }
 .fates {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(45%, 7rem)), 1fr));
   gap: 7px;
 }
 .fates button {
   display: flex;
+  min-width: 0;
+  overflow-wrap: anywhere;
   align-items: center;
   justify-content: space-between;
   gap: 5px;

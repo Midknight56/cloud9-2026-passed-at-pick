@@ -109,6 +109,36 @@ try {
   await click('#s1')
   await click('#s2')
   await click('#s0')
+  if (!historical) {
+    const originalSize = page.viewportSize()
+    await page.setViewportSize({ width: 320, height: 640 })
+    await page.evaluate(() => (document.documentElement.style.fontSize = '32px'))
+    await fit()
+    await page.locator('#k0-prior').focus()
+    await page.keyboard.press('Space')
+    assert.equal(await page.locator('#filter:focus').count(), 1)
+    await page.keyboard.press('Tab')
+    for (const checked of [true, false]) {
+      await page.keyboard.press('Space')
+      const saved = page.locator('#pick-3-2:focus')
+      assert.equal(await saved.isChecked(), checked)
+      assert.ok(
+        await saved.evaluate((box) => {
+          const row = box.closest('.tableWrap').getBoundingClientRect()
+          const rect = box.getBoundingClientRect()
+          return (
+            rect.left >= row.left &&
+            rect.right <= row.right &&
+            rect.top >= 0 &&
+            rect.bottom <= innerHeight
+          )
+        }),
+      )
+    }
+    await page.evaluate(() => document.documentElement.style.removeProperty('font-size'))
+    await page.setViewportSize(originalSize)
+    await select('#filter', 'all')
+  }
   await page.locator('#k0-passed').focus()
   await page.keyboard.press('Enter')
   assert.equal(await page.locator('#filter:focus').count(), 1)
