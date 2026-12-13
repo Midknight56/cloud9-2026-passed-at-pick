@@ -14,6 +14,7 @@ let cards = [], historyMode = false, report = {}, ix = 0;
 function redraw(source) {
     const oldId = source?.id || document.activeElement?.id;
     const x = window.scrollX, y = window.scrollY;
+    const tableX = source?.dataset.save ? source.closest('.tableWrap')?.scrollLeft : undefined;
     const open = ['reset', 'study'].includes(oldId || '')
         ? []
         : Array.from(root.querySelectorAll('details'), (d) => d.open);
@@ -21,6 +22,11 @@ function redraw(source) {
     root.querySelectorAll('details').forEach((d, i) => {
         d.open = open[i] || false;
     });
+    if (tableX !== undefined) {
+        const table = el('.tableWrap');
+        if (table)
+            table.scrollLeft = tableX;
+    }
     if (oldId)
         document.getElementById(oldId)?.focus({ preventScroll: true });
     window.scrollTo(x, y);
@@ -145,7 +151,7 @@ function render() {
    <div class="meter" aria-hidden="true">${games.map((r) => `<span class="${conditional || r.outcomes[i][0] === 'selected' ? r.outcomes[i][0] : 'neutral'}"></span>`).join('')}</div>
    <p>${v.open} open · ${summary.games - v.open} removed before the turn</p>
    <div class="tear"></div>
-   <div class="fates">${keys.map((k) => `<button id="k${i}-${k}" data-type="${k}" aria-pressed="${active === k}" title="Show games with this outcome for either champion"><span>${names[k]}</span><b>${v[k]}</b></button>`).join('')}</div></div></article>`;
+   <div class="fates">${keys.map((k) => `<button id="k${i}-${k}" data-type="${k}" aria-pressed="${active === k}" aria-label="${names[k]} ${v[k]} for ${esc(c.pair[i])}" title="Show games with this outcome for either champion"><span>${names[k]}</span><b>${v[k]}</b></button>`).join('')}</div></div></article>`;
     })
         .join('');
     const scopeName = ['All games', 'Game 1', 'Games 2–5'][scope];
@@ -158,9 +164,9 @@ function render() {
  <h2>${summary.games} games in ${summary.series} series</h2>
  <p>${conditional ? 'Cards sort by share of open turns. Shared openings count separately.' : 'The initial view includes earlier uses, bans and rival first picks. Check the opportunity count before drawing a conclusion.'}</p>
  <div class="box"><h3>Both open in ${commonCount} of ${summary.games} games</h3>${[co.left, co.right, co.both, co.neither].map((v, i) => `<div class="row"><span>${esc([c.pair[0] + ' alone', c.pair[1] + ' alone', 'Both', 'Neither'][i])}</span><b class="push">${v}</b></div>`).join('')}</div>
- <p class="warning">${co.left + co.right} one-sided choices. ${summary.robust ? 'Consistent under the stated checks.' : 'Limited or unstable evidence. Review the drafts before making a tactical choice.'}</p>
+ <p class="warning">${co.left + co.right} one-sided ${co.left + co.right === 1 ? 'choice' : 'choices'}. ${summary.robust ? 'Consistent under the stated checks.' : 'Limited or unstable evidence. Review the drafts before making a tactical choice.'}</p>
  <p class="muted">${c.unresolved.filter(match).length} games excluded for uncertain availability. ${historyMode ? 'Observed removals only. Open means still present in the recorded draft, verified by an action. Later choices affect inclusion. No preference ranking.' : 'Eligibility is defined by the practice scenario.'}</p></aside></div>
- <section class="ledger"><div class="row"><h2>Turn ledger</h2><small>${filtered.length} of ${summary.games} games</small><label class="push screen-only">Show <select id="filter">${['all', ...keys].map((k) => option(k, k === 'all' ? 'All outcomes' : names[k], active)).join('')}</select></label></div>
+ <section class="ledger"><div class="row"><h2>Turn ledger</h2><small id="result-count">${filtered.length} of ${summary.games} games</small><label class="push screen-only">Show <select id="filter" aria-label="Show outcomes for either champion" aria-describedby="result-count">${['all', ...keys].map((k) => option(k, k === 'all' ? 'All outcomes' : names[k], active)).join('')}</select></label></div>
  <p class="muted">Series and game numbers refer to this study. Select records for the brief. Filters match either champion.</p>
  <div class="tableWrap"><table><thead><tr><th>Game</th><th>Side</th><th>${esc(c.pair[0])}</th><th>${esc(c.pair[1])}</th><th>Save</th></tr></thead><tbody>${filtered.map((r) => `<tr><th>${stamp(r)}</th><td>${esc(r.side)}</td>${r.outcomes.map(([k, why]) => `<td><strong class="label ${k}">${names[k]}</strong><small>${esc(why)}</small></td>`).join('')}<td><input id="pick-${r.s}-${r.n}" type="checkbox" aria-label="Save ${stamp(r)}" data-save="${stamp(r)}" ${pinned.has(stamp(r)) ? 'checked' : ''}></td></tr>`).join('')}</tbody></table></div>${!filtered.length ? '<p class="empty">No records match this outcome. Choose All outcomes.</p>' : ''}
  </section>

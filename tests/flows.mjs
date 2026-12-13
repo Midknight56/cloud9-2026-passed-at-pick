@@ -112,6 +112,8 @@ try {
   await page.locator('#k0-passed').focus()
   await page.keyboard.press('Enter')
   assert.equal(await page.locator('#filter:focus').count(), 1)
+  assert.equal(await page.locator('#filter').getAttribute('aria-describedby'), 'result-count')
+  assert.match(await page.locator('#k0-passed').getAttribute('aria-label'), /Passed [0-9]+ for /)
   await select('#filter', 'all')
   await select('#filter', 'passed')
   assert.ok(await page.locator('.ledger input').count())
@@ -131,6 +133,18 @@ try {
     await page.setViewportSize({ width, height })
     await fit()
     if (width === 390) await snap('mobile')
+    if (width === 320) {
+      const wrap = page.locator('.tableWrap')
+      const choice = page.locator('.ledger input').first()
+      await choice.scrollIntoViewIfNeeded()
+      await wrap.evaluate((t) => (t.scrollLeft = t.scrollWidth))
+      const before = await wrap.evaluate((t) => t.scrollLeft)
+      await choice.focus()
+      await page.keyboard.press('Space')
+      assert.equal(await wrap.evaluate((t) => t.scrollLeft), before)
+      assert.equal(await page.locator('.ledger input:focus').count(), 1)
+      assert.ok(await choice.isChecked())
+    }
   }
   await page.keyboard.press('Tab')
   assert.ok(await page.evaluate(() => document.activeElement !== document.body))
