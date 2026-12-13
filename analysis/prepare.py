@@ -2,6 +2,10 @@ from .audit import shortlist
 from .replay import collect
 
 
-def build():
+def build(scope=None):
     result = collect()
-    return {"kind":"historical", "cards":shortlist(result), "report":result["report"]}
+    return {
+        "kind": "historical",
+        "cards": shortlist(result, scope=scope),
+        "report": result["report"],
+    }

@@ -1,0 +1,79 @@
+# Passed at Pick
+
+## Judging criteria at a glance
+
+| Criterion | What to try |
+| --- | --- |
+| Technological Implementation | [Replay](analysis/replay.py) reconciles 20 ordered draft actions against both completed lineups. [Classification](analysis/audit.py) accounts for both champions on the same games. |
+| Design | Two tickets show the numerator, denominator and six outcomes. The game ledger explains every removal or choice. |
+| Potential Impact | Review the handful of shared openings behind an apparent favorite and check a later pick before spending a ban. |
+| Quality of the Idea | A missing choice and a choice the team declined answer different questions. Separating them can reverse the raw ordering. |
+| Presentation | Switch denominators, inspect a pass and a removal, split Game 1 from later games and print the brief. |
+
+## In short
+
+Before interpreting a low opening pick count, ask how many times the team could actually have chosen that champion. An ordered draft ledger separates prior uses, bans and a rival opener from a real opening pass. Pin the records that change the question for practice.
+
+For a Cloud9 coach in the League of Legends category. The default is an invented, fully interactive exercise. A licensed participant can prepare private historical studies from the [official GRID starter](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter). Python handles analysis and local serving. TypeScript drives the interface. Development used PyCharm and WebStorm. See the [workflow evidence](AI_SHOWCASE.md), [checks](docs/VERIFICATION.md) and [print example](docs/evidence/handout.pdf).
+
+![Passed at Pick practice study](docs/evidence/desktop.png)
+
+## One minute with the coach
+
+On Windows with Python 3.12 installed, double-click **run.cmd** or run the command below from the project folder. Go to [the local study](http://127.0.0.1:9183/). Ctrl+C in the server window stops it. Practice works offline with the checked-in JavaScript and the standard Python library. It needs no sign-in or match archive.
+
+```powershell
+python serve.py
+```
+
+1. With Northstar on first pick, Briarwood appears four times in ten verified games. Vesper appears twice. These are invented teaching records.
+2. Choose **Was it still available?** Vesper moves to 2/2 open turns. Briarwood moves to 4/8. Only two games had both open.
+3. Filter for a pass. Pin a game where the team took the champion later. Also pin an earlier removal. Try **Game 1** and **Games 2–5** separately.
+4. Return to **All games** and **Print brief**. Ask how the response changes if both champions are open. Two shared openings cannot settle which champion a team prefers.
+
+## How it works
+
+### Reconstruct one complete draft at a time
+
+Use 2026 LCS split records. Check that every game in the series is complete and in order. Reconcile the event stream with the final draft and both lineups. The first picking team comes from the actions, regardless of side. A gap at or inside an ordered draft invalidates the series. Unrelated later gameplay may have skipped sequence numbers. The event and the final-state draft still have to agree.
+
+Apply Full Fearless across both teams. Picks from earlier completed games are unavailable and bans expire after each game. Replay six opening bans, then the first pick, then the other team’s opening pair. Keep the one-pick and two-pick roles separate. The first applicable outcome is used earlier, own ban, rival ban, rival opener, selected or passed. A later pick is still a pass on this opening turn.
+
+### Use the same games for both champions
+
+The raw denominator includes all verified games for the pair. The conditional denominator for each champion contains selections plus passes. When both were available the pair counts distinguish either champion alone, both or neither. Group by event, patch, roster, team and opening role. Check Game 1 and later games separately. Select for shared coverage before looking at which champion leads.
+
+Historical cases are an observed-removals audit. An actual action in the recorded draft can establish access but also selects for champions that teams acted on. Without independent eligibility evidence the tool excludes ambiguous games. It does not assign unobserved passes or make preference recommendations. Even with a verified pool, the strict direction rule requires ten opportunities per champion and ten one-sided shared choices, each across three series, with the same direction after removing each series.
+
+## Reproduce the build
+
+Tested with Python 3.12.10, Node.js 24.19.0 and npm 11.17.0. Use the locked versions in the two dependency files. Installing dependencies and a browser may require internet access. Run these PowerShell commands from the project root.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:Path = (Resolve-Path .venv\Scripts).Path + ";" + $env:Path
+npm.cmd ci --ignore-scripts
+npx.cmd playwright install chromium
+npm.cmd test
+npm.cmd run test:browser
+npm.cmd run demo
+```
+
+The demo archive in `dist/` contains an explicit list of web assets and a fresh practice study. Extract it to an empty folder and serve the folder at the root of a local origin with `python -m http.server 9283 --bind 127.0.0.1`. Then open [the static demo](http://127.0.0.1:9283/). It has no private mode. Do not serve the project or data directory with a general web server.
+
+## Prepare an authorized local study
+
+Only eligible participants who have read and accepted the [GRID license](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter/blob/main/LICENSE.md) should use this section. Point `STL_DATA_DIR` at the separately obtained starter. Keep all inputs and outputs outside repositories, sync folders and public servers. Use the same environment as above. These commands assume the starter is already in your private working area.
+
+```powershell
+$study = Join-Path $env:LOCALAPPDATA 'Cloud9Contest2026'
+$env:STL_DATA_DIR = Join-Path $study 'grid'
+$file = Join-Path $study 'passed-at-pick-local.json'
+python serve.py --prepare $file
+python serve.py --source $file
+```
+
+The local server listens on 127.0.0.1. If no case qualifies it stops before writing a new file. Use a new output path for a different study. Optional `--start YYYY-MM-DD` and `--end YYYY-MM-DD` are inclusive. Repeated `--where field=value` options match the source label ignoring case. Quote terms containing spaces. Available fields are `event`, `patch`, `team`, `order`, `champion`, `other`. Example filters for a smaller preparation are `--where order=first`. Coverage requirements still apply.
+
+The private results are for local contest use only. Closing the browser does not erase a prepared file. To disable it, put an empty `passed-at-pick-local.stop` file beside it. A stopped server can also be started with `STL_STOP=1`. Private access closes at 23:00 UTC on February 3, 2027, or sooner if permission ends. An open view checks every 15 seconds and when visible again. Respect any earlier termination. Do not retain screenshots, copies or printouts past permission. Review the [notices](THIRD-PARTY-NOTICES.md) for rights and scope.
