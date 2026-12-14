@@ -2,6 +2,21 @@
 
 December 13, 2026 · Windows · Local checks
 
+## 0.3.0 practice release
+
+Windows · Headless Chromium 159.0.8154.6. This build updates the illustration and responsive layout from commit `d2d4dad`. The study calculation and invented cases are unchanged. [Desktop](evidence/0.3.0/desktop.png) · [Open turns](evidence/0.3.0/comparison.png) · [Mobile](evidence/0.3.0/mobile.png) · [Without artwork](evidence/0.3.0/no-illustration.png)
+
+| Check | Observed result |
+| --- | --- |
+| `npm.cmd test` | TypeScript compiled and 28 Python tests passed. |
+| `npm.cmd run test:browser` | Both exercises, 13 layouts, both sides of the 1100 px artwork threshold, doubled text, keyboard, permission withdrawal and retry passed. All six correct confidence flags were accepted and all six opposite flags rejected. All 31 damaged payloads were blocked. [Seven axe scans](evidence/0.3.0/accessibility.json) reported no violations. |
+| Painting and fallback | [The browser check](../tests/artwork.mjs) decodes the SVG, verifies clearance around the title and button, and compares the rendered slot with its cleared background. The dispenser is hidden on phones, in forced colors and on paper. |
+| `python package_demo.py` after the build | Two runs produced matching ten-file `passed-at-pick-0.3.0-practice.zip` archives. 17,018 bytes. SHA-256 `e8ae6984ae170edafd2395af024607949de8dd3d82650f57d24fec16d22caa06`. |
+| `npm.cmd run test:package` | A clean extraction served both exercises on loopback. Simulated touch, three game groups, four pins, 404 recovery, missing illustration and its restoration passed. With the image blocked, both open-turn fractions still updated correctly. No browser storage, page errors or external requests. Verified shutdown. |
+| [Northstar](evidence/0.3.0/handout.pdf) and [Southbank](evidence/0.3.0/Southbank-package.pdf) | PyMuPDF confirmed one A4 portrait page for the source PDF and both package PDFs. Their text and rendered pixels matched the 0.2.0 sheets. The prior ZIP still matches the hash below. |
+
+All records were invented. Physical devices, a human screen-reader session, licensed replay and publication were outside this check.
+
 ## 0.2.0 practice release
 
 Windows, headless Chromium 159.0.8154.6. All new studies, event streams and access-control simulations are invented. [Desktop](evidence/0.2.0/desktop.png) · [Open turns](evidence/0.2.0/comparison.png) · [Mobile](evidence/0.2.0/mobile.png) · [Four pins](evidence/0.2.0/four-pins.png) · [Axe results](evidence/0.2.0/accessibility.json)

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import fs from 'node:fs/promises'
 import { chromium } from 'playwright'
+import { checkArtwork } from './artwork.mjs'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 
@@ -20,7 +21,7 @@ const run = spawn(
 )
 const done = new Promise((resolve) => run.once('exit', resolve))
 const errors = []
-const folder = 'test-results/0.2.0'
+const folder = 'test-results/0.3.0'
 const scans = {}
 let browser
 try {
@@ -85,6 +86,15 @@ try {
       : !['match', 'gameId', 'seriesId', 'date'].some((field) => field in row)))
   }
   await fit()
+  if (!historical) {
+    await checkArtwork(page)
+    await page.emulateMedia({ media: 'print' })
+    await checkArtwork(page, 'hidden')
+    // Restore automatic media selection so page.pdf uses the print rules.
+    await page.emulateMedia({ media: null, forcedColors: 'active' })
+    await checkArtwork(page, 'hidden')
+    await page.emulateMedia({ forcedColors: 'none' })
+  }
   await snap('desktop')
   const axe = async (surface) => {
     const checks = await page.evaluate(async () => {
@@ -294,6 +304,8 @@ try {
   ]) {
     await page.setViewportSize({ width, height })
     await fit()
+    if (!historical && width === 1100) await checkArtwork(page)
+    if (width < 1100) await checkArtwork(page, 'hidden')
     if (width === 390) {
       await snap('mobile')
       if (!historical) {

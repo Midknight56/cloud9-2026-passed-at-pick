@@ -14,9 +14,11 @@
 
 Before interpreting a low opening pick count, ask how many times the team could actually have chosen that champion. An ordered draft ledger separates prior uses, bans and a rival opener from a real opening pass. Pin the records that change the question for practice.
 
-For a Cloud9 coach in the League of Legends category. The default is an invented, fully interactive exercise. A licensed participant can prepare private historical studies from the [official GRID starter](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter). Python handles analysis and local serving. TypeScript drives the interface. Development used PyCharm and WebStorm. See the [workflow evidence](AI_SHOWCASE.md), [checks](docs/VERIFICATION.md) and [print example](docs/evidence/0.2.0/handout.pdf).
+For a Cloud9 coach in the League of Legends category. The default is an invented, fully interactive exercise. A licensed participant can prepare private historical studies from the [official GRID starter](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter). Python handles analysis and local serving. TypeScript drives the interface. Development used PyCharm and WebStorm. See the [workflow evidence](AI_SHOWCASE.md), [checks](docs/VERIFICATION.md) and [print example](docs/evidence/0.3.0/handout.pdf).
 
-![Passed at Pick practice study](docs/evidence/0.2.0/desktop.png)
+![Passed at Pick practice study](docs/evidence/0.3.0/desktop.png)
+
+The optional desktop dispenser is a native SVG drawing. It stays out of the printed brief and narrow layouts. [View without the illustration](docs/evidence/0.3.0/no-illustration.png)
 
 ## One minute with the coach
 
@@ -38,7 +40,7 @@ Ticket counts filter only the named champion. Click the same count again to clea
 
 ### Check the ledger first
 
-In 0.2.0, the interface independently counts every outcome and shared choice by game group before rendering any study. It checks unique series and game numbers, sample sizes, accessible series and the direction after leaving out each series. It recomputes the confidence label from those checks and independent availability. A label that is too cautious or too strong blocks display. If the counts disagree, the old brief disappears and Retry becomes available. The patterned key separates passes and removals when comparing open turns. The same champion keeps the same ticket number as the order changes.
+In 0.3.0, the interface independently counts every outcome and shared choice by game group before rendering any study. It checks unique series and game numbers, sample sizes, accessible series and the direction after leaving out each series. It recomputes the confidence label from those checks and independent availability. A label that is too cautious or too strong blocks display. If the counts disagree, the old brief disappears and Retry becomes available. The patterned key separates passes and removals when comparing open turns. The same champion keeps the same ticket number as the order changes.
 
 ### Reconstruct one complete draft at a time
 
@@ -68,7 +70,7 @@ npm.cmd run demo
 npm.cmd run test:package
 ```
 
-The archive `dist/passed-at-pick-0.2.0-practice.zip` contains an explicit list of web assets, a fresh practice study, the license and third-party notices. Extract it to an empty folder and serve the folder at the root of a local origin with `python -m http.server 9283 --bind 127.0.0.1`. Then open [the static demo](http://127.0.0.1:9283/). It has no private mode. Do not serve the project or data directory with a general web server.
+The archive `dist/passed-at-pick-0.3.0-practice.zip` contains an explicit list of web assets, a fresh practice study, the license and third-party notices. Extract it to an empty folder and serve the folder at the root of a local origin with `python -m http.server 9283 --bind 127.0.0.1`. Then open [the static demo](http://127.0.0.1:9283/). It has no private mode. Do not serve the project or data directory with a general web server.
 
 ## Prepare an authorized local study
 

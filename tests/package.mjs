@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
+import { checkArtwork } from './artwork.mjs'
 
 const url = 'http://127.0.0.1:9283/'
 const folder = process.argv[2]
@@ -54,6 +55,7 @@ try {
     assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length, 1)
   }
   await page.setViewportSize({ width: 1440, height: 950 })
+  await checkArtwork(page)
   await page.route('**/dispenser.svg', (r) => r.abort())
   await page.route('**/cases', (r) => r.fulfill({ status: 404 }))
   await page.reload()
@@ -62,10 +64,19 @@ try {
   await page.unroute('**/cases')
   await tap('#retry')
   await page.locator('#study').waitFor()
+  await page.waitForLoadState('networkidle')
+  await checkArtwork(page, 'missing')
+  await tap('#change')
+  assert.deepEqual(await tickets(), expect('2 / 2', '4 / 8'))
+  await page.screenshot({ path: join(folder, 'no-illustration.png') })
   assert.equal(await page.locator('#study').inputValue(), '1')
   assert.equal(await page.locator('.pinned-draft').count(), 0)
   assert.deepEqual(await page.evaluate(async () => [localStorage.length, sessionStorage.length,
     (await navigator.serviceWorker.getRegistrations()).length, (await caches.keys()).length]), [0, 0, 0, 0])
+  await page.unroute('**/dispenser.svg')
+  await page.reload()
+  await page.locator('#study').waitFor()
+  await checkArtwork(page)
   assert.deepEqual(errors, [])
   console.log('PASS two packaged exercises, mobile touch, 3 groups, 4 pins, 2 A4 sheets, 404 recovery, missing art, no stored data', browser.version())
 } finally {

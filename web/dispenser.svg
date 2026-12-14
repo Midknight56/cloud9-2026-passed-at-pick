@@ -1,20 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 145" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 125 920 805" fill="none">
   <defs>
-    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
-      <path d="M0 0v5" stroke="#ffcfc0" stroke-width="1.4"/>
-    </pattern>
+    <linearGradient id="enamel" x1="334" y1="199" x2="646" y2="734" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ca3453"/>
+      <stop offset=".44" stop-color="#a21e43"/>
+      <stop offset="1" stop-color="#710e32"/>
+    </linearGradient>
+    <linearGradient id="case" x1="175" y1="343" x2="428" y2="673" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#af1c45"/>
+      <stop offset="1" stop-color="#861237"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="700" y1="383" x2="805" y2="851" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#edd4b0"/>
+      <stop offset=".12" stop-color="#fffae9"/>
+      <stop offset=".56" stop-color="#fcf1d6"/>
+      <stop offset=".81" stop-color="#f4dfbc"/>
+      <stop offset="1" stop-color="#fff9e7"/>
+    </linearGradient>
   </defs>
-  <g stroke="#421328" stroke-width="3" stroke-linejoin="round">
-    <path d="M13 116L18 102L110 89L146 103L148 115L57 131Z" fill="#8C1B3B"/>
-    <path d="M18 103L19 53Q23 8 62 6L102 16Q137 24 139 58L139 103L54 119Z" fill="#A61E42"/>
-    <path d="M54 119L54 65Q55 17 100 16Q137 22 139 58L139 103Z" fill="#C33A50"/>
-    <path d="M61 59Q66 26 99 23Q126 26 132 56Z" fill="url(#hatch)" stroke="none"/>
-    <path d="M52 66L142 52L143 67L52 82Z" fill="#59112B"/>
-    <path d="M12 110L56 126L148 111L149 119L55 136L9 119Z" fill="#6D1734"/>
-    <ellipse cx="33" cy="58" rx="25" ry="38" fill="#73122E"/>
-    <ellipse cx="29" cy="58" rx="21" ry="33" fill="url(#hatch)"/>
-    <ellipse cx="29" cy="58" rx="7" ry="11" fill="#F9B697"/>
-    <path d="M68 73L129 62Q136 102 177 104Q208 105 211 124Q210 134 199 135L148 140Q166 133 147 124Q75 114 68 73Z" fill="#FFF9E9"/>
-    <path d="M151 138Q166 128 149 123Q191 118 210 123Q213 137 151 138" fill="#F6D5BE"/>
+  <g stroke="#350e23" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Low pedestal with a separate ink cut along its front lip. -->
+    <path d="M105 630 337 549 808 693 425 850Z" fill="#511129" stroke="none" opacity=".15"/>
+    <path d="M142 659 157 624 284 588 746 600 806 664 809 703 463 821Q436 830 407 818L154 684Z" fill="#59152d"/>
+    <path d="M160 613 289 566 744 582 794 657 794 681 462 794Q432 805 403 792L151 657Z" fill="url(#enamel)"/>
+    <path d="M164 636 404 767Q428 779 455 771L557 738" stroke="#ffb4a1" stroke-width="10"/>
+    <path d="M188 668 407 788Q428 799 453 791L546 760" stroke="#56122e" stroke-width="6"/>
+
+    <!-- A rolled enamel housing with the axle on the left face. -->
+    <path d="M180 608 180 272Q178 237 217 227L475 169Q505 162 536 175L669 229Q747 262 748 374L756 650 449 749Q429 756 406 744Z"
+      fill="url(#enamel)"/>
+    <path d="M181 608 180 272Q179 241 210 252L317 295Q439 344 438 473L440 747Q422 754 407 745Z"
+      fill="url(#case)" stroke-width="11"/>
+    <path d="M217 241 465 185 381 214 259 242 342 284Q414 323 432 380 393 318 316 290Z" fill="#ee6d74" stroke="none"/>
+    <path d="M296 219 427 191M414 378Q435 407 436 467M428 586 431 718" stroke="#ffbbaa" stroke-width="7"/>
+    <path d="M569 202 654 239Q718 270 728 361L699 325Q677 264 569 202Z" fill="#6e0c32" stroke="none"/>
+    <path d="M684 262Q727 297 731 401M442 332 668 276" stroke="#ffdfbc" stroke-width="13"/>
+    <path d="M474 307 598 280M200 574 201 600 253 628" stroke="#ff998c" stroke-width="6"/>
+    <path d="M324 321Q415 360 419 461L420 534Q406 365 324 321Z" fill="#ffe2c2" stroke="none"/>
+    <path d="M390 694 390 639M378 688 378 657M366 680 366 667" stroke="#5b0e2c" stroke-width="5"/>
+    <path d="M452 398Q445 362 476 356L663 311Q691 304 699 333L722 435 457 510Z" fill="#370c23"/>
+    <path d="M469 394 467 374 660 329Q674 326 676 346L676 353Z" fill="#ffceae" stroke="none"/>
+    <path d="M484 377 654 337M451 539 457 715 496 702" stroke="#fff0d3" stroke-width="7"/>
+    <path d="M490 508 678 453 752 655 513 727Z" fill="#470d27"/>
+    <path d="M457 471 509 458 518 489 457 507Z" fill="#cc3958" stroke-width="7"/>
+    <path d="M467 474 502 465" stroke="#ffb7a0" stroke-width="6"/>
+
+    <!-- Foreshortened handwheel, with a continuous rim and one hub. -->
+    <g transform="translate(212 469) rotate(-11) scale(.68 1)">
+      <ellipse cx="53" cy="20" rx="140" ry="142" fill="#4d112e"/>
+      <circle cx="24" cy="9" r="136" fill="#861437"/>
+      <circle r="133" fill="#c63250"/>
+      <circle r="105" fill="#4a142a" stroke-width="12"/>
+      <path d="M-106 0H106M-53-92 53 92M53-92-53 92" stroke-width="41"/>
+      <path d="M-106 0H106M-53-92 53 92M53-92-53 92" stroke="#bf2b49" stroke-width="20"/>
+      <path d="M-106-6H-35M-43-94-8-29M-21 27-56 85M28-6H101" stroke="#ff998b" stroke-width="6"/>
+      <path d="M-113 54A125 125 0 0 1 104-67M79 94A122 122 0 0 1-78 95" stroke="#ffe3c3" stroke-width="9"/>
+      <circle cx="-3" r="35" fill="#9a183d" stroke-width="12"/>
+      <circle cx="-8" cy="-2" r="14" fill="#ffddbb" stroke-width="7"/>
+    </g>
+
+    <!-- One unbroken sheet, deliberately blank from slot to free edge. -->
+    <path d="M474 418 659 368Q786 399 788 603C787 729 838 777 940 817L720 896C625 841 585 776 586 651Q590 473 474 418Z"
+      fill="url(#paper)"/>
   </g>
 </svg>
