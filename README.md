@@ -14,9 +14,9 @@
 
 Before interpreting a low opening pick count, ask how many times the team could actually have chosen that champion. An ordered draft ledger separates prior uses, bans and a rival opener from a real opening pass. Pin the records that change the question for practice.
 
-For a Cloud9 coach in the League of Legends category. The default is an invented, fully interactive exercise. A licensed participant can prepare private historical studies from the [official GRID starter](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter). Python handles analysis and local serving. TypeScript drives the interface. Development used PyCharm and WebStorm. See the [workflow evidence](AI_SHOWCASE.md), [checks](docs/VERIFICATION.md) and [print example](docs/evidence/handout.pdf).
+For a Cloud9 coach in the League of Legends category. The default is an invented, fully interactive exercise. A licensed participant can prepare private historical studies from the [official GRID starter](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter). Python handles analysis and local serving. TypeScript drives the interface. Development used PyCharm and WebStorm. See the [workflow evidence](AI_SHOWCASE.md), [checks](docs/VERIFICATION.md) and [print example](docs/evidence/0.2.0/handout.pdf).
 
-![Passed at Pick practice study](docs/evidence/desktop.png)
+![Passed at Pick practice study](docs/evidence/0.2.0/desktop.png)
 
 ## One minute with the coach
 
@@ -28,12 +28,17 @@ python serve.py
 
 1. With Northstar on first pick, Briarwood appears four times in ten verified games. Vesper appears twice. These are invented teaching records.
 2. Choose **Was it still available?** Vesper moves to 2/2 open turns. Briarwood moves to 4/8. Only two games had both open.
-3. Click **Passed** on Vesper’s ticket. The ledger shows zero. Choose **Either champion · Passed** in the dropdown to see all four passes. Pin a later pick and an earlier removal.
-4. Click **Show shared drafts** or choose **Both open** to inspect the two openings. Try **Game 1** and **Games 2–5**. Return to **All games** and **Print brief**. Two shared openings give too little evidence to infer a preference.
+3. Click **Passed** on Vesper’s ticket. The ledger shows zero. Choose **Either champion · Passed** in the dropdown to see all four passes. Save S1 G1 for the later pick. Select **Vesper · Rival ban** and save S8 G1 for the removal.
+4. Click **Show shared drafts** or choose **Both open** to inspect the two openings. Try **Game 1** and **Games 2–5**. The later sample has only Game 2. Vesper stays at 1/1 and Briarwood changes from 2/3 to 2/5. Each group has one shared opening.
+5. Return to **All games**, add S2 G2 and S5 G2, and choose **Print brief**. Two shared openings give too little evidence to infer a preference. Switch to Southbank for the rival's later pick in S1 G1.
 
 Ticket counts filter only the named champion. Click the same count again to clear it. Changing game groups clears the filter. The brief keeps all pins in the current group, even when a filter hides a row. Return to **All games** to include every pin. Changing studies or resetting clears pins.
 
 ## How it works
+
+### Check the ledger first
+
+In 0.2.0, the interface independently counts every outcome and shared choice by game group before rendering any study. It checks unique series and game numbers, sample sizes, accessible series and the direction of each high-confidence comparison after leaving out one series. If the counts disagree, the old brief disappears and Retry becomes available. The patterned key separates passes and removals when comparing open turns. The same champion keeps the same ticket number as the order changes.
 
 ### Reconstruct one complete draft at a time
 
@@ -60,9 +65,10 @@ npx.cmd playwright install chromium
 npm.cmd test
 npm.cmd run test:browser
 npm.cmd run demo
+npm.cmd run test:package
 ```
 
-The demo archive in `dist/` contains an explicit list of web assets, a fresh practice study, the license and third-party notices. Extract it to an empty folder and serve the folder at the root of a local origin with `python -m http.server 9283 --bind 127.0.0.1`. Then open [the static demo](http://127.0.0.1:9283/). It has no private mode. Do not serve the project or data directory with a general web server.
+The archive `dist/passed-at-pick-0.2.0-practice.zip` contains an explicit list of web assets, a fresh practice study, the license and third-party notices. Extract it to an empty folder and serve the folder at the root of a local origin with `python -m http.server 9283 --bind 127.0.0.1`. Then open [the static demo](http://127.0.0.1:9283/). It has no private mode. Do not serve the project or data directory with a general web server.
 
 ## Prepare an authorized local study
 

@@ -20,7 +20,8 @@ const run = spawn(
 )
 const done = new Promise((resolve) => run.once('exit', resolve))
 const errors = []
-const folder = 'test-results'
+const folder = 'test-results/0.2.0'
+const scans = {}
 let browser
 try {
   await fs.mkdir(folder, { recursive: true })
@@ -38,6 +39,9 @@ try {
     })
   })
   assert.equal((await fetch(url + '/serve.py')).status, 404)
+  const status = await fetch(url + '/status')
+  assert.match(status.headers.get('cache-control'), /no-store/)
+  assert.match((await fetch(url + '/dispenser.svg')).headers.get('content-type'), /image\/svg\+xml/)
   const response = await fetch(url + '/cases')
   assert.match(response.headers.get('cache-control'), /no-store/)
   const cases = await response.json()
@@ -69,6 +73,7 @@ try {
         .map((el) => el.className || el.id),
     }))
     assert.ok(a.doc <= a.width + 1, JSON.stringify(a))
+    assert.deepEqual(a.bad, [], JSON.stringify(a))
   }
   assert.equal(await page.locator('#study').inputValue(), '0')
   assert.equal(await page.locator('#study option').count(), cases.cards.length)
@@ -81,7 +86,7 @@ try {
   }
   await fit()
   await snap('desktop')
-  if (!historical) {
+  const axe = async (surface) => {
     const checks = await page.evaluate(async () => {
       const results = await window.axe.run(document, {
         runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
@@ -93,8 +98,28 @@ try {
         why: item.nodes[0].failureSummary?.slice(0, 175),
       }))
     })
-    await fs.writeFile(folder + '/accessibility.json', JSON.stringify(checks, null, 2))
+    scans[surface] = checks
+    await fs.writeFile(folder + '/accessibility.json', JSON.stringify(scans, null, 2))
     assert.deepEqual(checks, [], 'Review accessibility.json')
+  }
+  if (!historical) {
+    await axe('initial')
+    assert.equal(await page.locator('.ticket h2').first().innerText(), 'Briarwood')
+    assert.equal(await page.locator('.stub').evaluateAll((nodes) => new Set(nodes.map((n) =>
+      getComputedStyle(n).backgroundColor)).size), 1)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const controls = await page.evaluate(() => {
+      const toggle = () => document.querySelector('#change').click()
+      toggle()
+      const outline = document.querySelector('.basis small').getAnimations()[0]
+      outline.pause()
+      outline.currentTime = 90
+      const result = [outline.effect.getTiming().duration, getComputedStyle(outline.effect.target).outlineStyle]
+      for (let i = 0; i < 7; i++) toggle()
+      return [...result, document.activeElement.id, document.querySelector('.ticket h2').textContent]
+    })
+    assert.deepEqual(controls, [180, 'solid', 'change', 'Briarwood'])
+    await page.emulateMedia({ reducedMotion: 'reduce' })
   }
   await page.evaluate(() => (document.documentElement.style.fontSize = '32px'))
   await fit()
@@ -109,6 +134,8 @@ try {
   await click('#change')
   assert.equal(await page.locator('#change').getAttribute('aria-pressed'), 'true')
   if (!historical) {
+    assert.equal(await page.locator('.basis small').first().evaluate((el) => getComputedStyle(el).animationName), 'none')
+    await axe('conditional')
     assert.match(await label('.box'), /Both open in 2 of 10 games/)
     assert.equal(await page.locator('.ticket h2').first().innerText(), 'Vesper')
   }
@@ -146,6 +173,11 @@ try {
       assert.equal(await page.locator('.fates [aria-pressed=true]').count(), 0)
     }
     await click('#both-open')
+    for (const key of ['prior', 'own', 'rival', 'taken', 'selected', 'passed']) {
+      await select('#filter', key)
+      assert.deepEqual(await rowIds(), ids(first.rows.filter((r) => r.outcomes.some(([k]) => k === key))))
+    }
+    await select('#filter', 'all')
     assert.equal(await page.locator('#filter').inputValue(), 'all')
     await select('#filter', 'both')
     assert.equal(await page.locator('#both-open').getAttribute('aria-pressed'), 'true')
@@ -153,6 +185,11 @@ try {
     await page.locator('#pick-2-2').check()
     await click('#k0-passed')
     assert.equal(await label('#result-count'), '0 of 10 games')
+    assert.match(await label('#feedback'), /0 of 10 games. 2 pinned/)
+    await axe('empty')
+    await snap('zero')
+    await click('#back-to-tickets')
+    assert.equal(await page.locator('#change:focus').count(), 1)
     assert.match(await label('.ledger .empty'), /Vesper · Passed/)
     assert.equal(await page.locator('.pinned-draft').count(), 2)
     await click('#change')
@@ -167,10 +204,15 @@ try {
     assert.match(await label('.pinned-draft'), /S1 · G1/)
     await click('#s2')
     assert.match(await label('.pinned-draft'), /S2 · G2/)
+    assert.match(await label('.scope'), /Game 2 only/)
+    await snap('game-two')
     await click('#s0')
     assert.equal(await page.locator('.pinned-draft').count(), 2)
     await select('#study', 1)
     assert.equal(await page.locator('.pinned-draft').count(), 0)
+    await page.locator('summary').click()
+    await axe('southbank-method')
+    assert.match(await label('tbody tr:first-child'), /Rival took later/)
     await click('#reset')
     await click('#change')
     const originalSize = page.viewportSize()
@@ -228,10 +270,23 @@ try {
     assert.ok(!(await label('.brief')).includes('Game ID'))
   }
   await snap('brief')
-  if (!historical)
-    await page.pdf({ path: folder + '/handout.pdf', format: 'A4', printBackground: false })
+  if (!historical) {
+    await click('#k0-rival')
+    await page.locator('#pick-8-1').check()
+    await select('#filter', 'passed')
+    await page.locator('#pick-2-2').check()
+    await page.locator('#pick-5-2').check()
+    assert.equal(await page.locator('.pinned-draft').count(), 4)
+    assert.equal(await page.locator('.ledger input:checked').count(), 3)
+    await axe('pinned')
+    await snap('four-pins')
+    const pdf = await page.pdf({ path: folder + '/handout.pdf', format: 'A4', printBackground: false })
+    assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length, 1)
+  }
   await click('#reset')
   for (const [width, height] of [
+    [1920, 1080], [1280, 720], [1100, 760], [1099, 760],
+    [1001, 780], [1000, 780], [651, 850], [650, 850],
     [980, 780],
     [720, 910],
     [390, 844],
@@ -239,7 +294,17 @@ try {
   ]) {
     await page.setViewportSize({ width, height })
     await fit()
-    if (width === 390) await snap('mobile')
+    if (width === 390) {
+      await snap('mobile')
+      if (!historical) {
+        await axe('mobile')
+        await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'no-preference' })
+        await click('#change')
+        assert.equal(await page.locator('.basis small').first().evaluate((el) => getComputedStyle(el).animationName), 'none')
+        await fit()
+        await page.emulateMedia({ forcedColors: 'none', reducedMotion: 'reduce' })
+      }
+    }
     if (width === 320) {
       const wrap = page.locator('.tableWrap')
       const choice = page.locator('.ledger input').first()
@@ -290,10 +355,19 @@ try {
         })),
       })),
     }
-    await page.route('**/status', (r) => r.fulfill({ json: { kind: 'historical' } }))
+    await page.clock.install()
+    let renewals = 0
+    await page.route('**/status', (r) => {
+      renewals++
+      return r.fulfill({ json: { kind: 'historical' } })
+    })
     await page.route('**/cases', (r) => r.fulfill({ json: local }))
     await page.goto(url)
     await page.locator('#study').waitFor({ timeout: 5000 })
+    const beforeInterval = renewals
+    await page.clock.fastForward(15001)
+    await page.waitForLoadState('networkidle')
+    assert.ok(renewals > beforeInterval)
     const labels = await page.locator('#study option').allTextContents()
     assert.equal(new Set(labels).size, 2)
     assert.ok(labels.every((s) => s.includes(local.cards[0].event) && s.includes(local.cards[0].dates[0])))
@@ -309,8 +383,31 @@ try {
     assert.ok((await label('.pinned-draft')).includes(reference))
     assert.ok(await page.locator('.ledger').isHidden())
     await page.emulateMedia({ media: 'screen' })
-    await page.unroute('**/cases')
     await page.unroute('**/status')
+    await page.route('**/status', (r) => r.fulfill({ json: { kind: 'practice' } }))
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
+    await page.locator('#retry:focus').waitFor({ timeout: 5000 })
+    assert.equal(await page.locator('#study, #print, .ledger, .brief').count(), 0)
+    await page.unroute('**/status')
+    await page.route('**/status', (r) => r.fulfill({ json: { kind: 'historical' } }))
+    await click('#retry')
+    await page.locator('#study').waitFor({ timeout: 5000 })
+    await page.unroute('**/status')
+    await page.route('**/status', () => {}) // simulate a stalled status response
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await page.locator('#retry').waitFor({ timeout: 7500 })
+    assert.match(await label('#app'), /Offline/)
+    await page.unroute('**/status')
+    await page.unroute('**/cases')
+    await page.route('**/app.js', r => r.abort())
+    await page.goto(url)
+    assert.ok(await page.getByText('Try again').isVisible())
+    await page.unroute('**/app.js')
+    await page.route('**/cases', () => {})
+    await page.getByText('Try again').click()
+    await page.locator('#retry:focus').waitFor({ timeout: 10500 })
+    await axe('recovery')
+    await page.unroute('**/cases')
 
     const missing = structuredClone(cases)
     delete missing.cards[1].scopes
@@ -320,16 +417,40 @@ try {
     badRow.cards[1].rows[0].outcomes.pop()
     const oldLocal = { ...cases, kind: 'historical' }
     const exposed = { ...local, kind: 'practice' }
-    for (const data of [missing, partial, badRow, oldLocal, exposed, { ...cases, kind: 'unknown' }]) {
+    const damage = (fn) => {
+      const data = structuredClone(cases)
+      fn(data.cards[1])
+      return data
+    }
+    const broken = [
+      missing, partial, badRow, oldLocal, exposed, { ...cases, kind: 'unknown' }, { ...cases, cards: [] },
+      damage((c) => { c.rows[1] = c.rows[0] }),
+      damage((c) => { c.rows[0].n = 2 }),
+      damage((c) => { c.rows[0].n = 6 }),
+      damage((c) => { c.scopes[0].robust = true }),
+      damage((c) => c.scopes[0].games++),
+      damage((c) => c.scopes[1].series++),
+      ...Object.keys(cases.cards[1].scopes[0].common).map((key) => damage((c) => c.scopes[2].common[key]++)),
+      ...Object.keys(cases.cards[1].scopes[0].counts[0]).map((key) => damage((c) => c.scopes[1].counts[0][key]++)),
+    ]
+    for (const data of broken) {
       await page.route('**/cases', (r) => r.fulfill({ json: data }))
       await page.goto(url) // Start at the intact first card.
       await page.locator('#retry').waitFor({ timeout: 5000 })
       assert.equal(await page.locator('#study, #print, .ledger, .brief').count(), 0)
       await page.unroute('**/cases')
     }
+    const long = structuredClone(cases)
+    long.cards[0].team = 'Home'.repeat(22)
+    long.cards[0].pair[0] = 'Champion'.repeat(11)
+    await page.route('**/cases', (r) => r.fulfill({ json: long }))
+    await click('#retry')
+    await page.locator('#study').waitFor({ timeout: 5000 })
+    await fit()
+    await page.unroute('**/cases')
     const single = { ...cases, cards: [{ ...cases.cards[0], optionalNote: null }] }
     await page.route('**/cases', (r) => r.fulfill({ json: single }))
-    await click('#retry')
+    await page.goto(url)
     await page.locator('#study').waitFor({ timeout: 5000 })
     assert.equal(await page.locator('#study option').count(), 1)
     await click('#s2')
@@ -358,7 +479,8 @@ try {
     'PASS',
     cases.kind,
     cases.cards.length,
-    'case paths, 5 layouts, 200% desktop text, controls, retry and private file checks',
+    'case paths, 13 layouts, 200% text, controls, retry, withdrawal and content checks',
+    browser.version(), Object.keys(scans).length, 'axe scans',
   )
 } finally {
   if (browser) await browser.close()

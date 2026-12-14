@@ -2,6 +2,22 @@
 
 December 13, 2026 · Windows · Local checks
 
+## 0.2.0 practice release
+
+Windows, headless Chromium 159.0.8154.6. All new studies, event streams and access-control simulations are invented. [Desktop](evidence/0.2.0/desktop.png) · [Open turns](evidence/0.2.0/comparison.png) · [Mobile](evidence/0.2.0/mobile.png) · [Four pins](evidence/0.2.0/four-pins.png) · [Axe results](evidence/0.2.0/accessibility.json)
+
+| Check | Observed result |
+| --- | --- |
+| TypeScript build and `python -m unittest discover -s tests` | 28 passing Python tests. Included five red-first games, disabled champions in an invented list, retransmission, roster and sequence checks, co-selection, ties, insufficient samples, sensitivity to removing a series, opt-out, deadline and no-store headers in the restricted-mode simulation. |
+| `npm.cmd run test:browser` | Both practice studies and 13 layouts passed. The checks include 320 and 390 px, both sides of 650, 1000 and 1100 px, 200% text, long names, rapid order changes, the 180 ms outline, keyboard focus, forced colors, reduced motion and seven axe surfaces with no reported violations. |
+| Filters and validation | 36 named filters across three groups, all six either-champion outcomes, shared openings, clear, pins, second study, empty results and recovery. Independently checked the 10-game breakdown, 2/2 vs 4/8 and the 1/1 vs 2/3 and 2/5 splits. Damaged second cards, inconsistent counts, duplicate games and unsupported confidence stop the whole display. |
+| Recovery | Blocked bundle, 503, delayed cases timeout, simulated return via pageshow, simulated 15-second clock advance, status timeout after returning to a visible tab, retry and failed redraw. The previous brief is removed. |
+| `npm.cmd run demo` | Two builds from the same final inputs produced the identical ten-file `passed-at-pick-0.2.0-practice.zip`, 15,679 bytes. SHA-256 `841c832fa98902e37396f1468d31e334cdf7fe389882d998d9cc0d5fe4474c1a`. |
+| `npm.cmd run test:package` | Verified extracted contents and served only the extracted directory at loopback port 9283. Two touch-simulated cases, denominator changes, all groups, four pins, print, missing art and 404 recovery passed. No service worker, browser storage, external requests or page exceptions. Verified port closure. |
+| [Northstar brief](evidence/0.2.0/handout.pdf) · [Southbank brief](evidence/0.2.0/Southbank-package.pdf) | Checked the source print and both extracted-package prints with backgrounds disabled. PyMuPDF found one A4 portrait page each. All three included both denominators, practice label, exclusions, caution and S1 G1, S2 G2, S5 G2 and S8 G1. Northstar showed a later own pick. Southbank showed a later rival pick. No source game IDs appeared. |
+
+The SVG is original decorative linework. The brief is silent and prints without the illustration. No new historical replay, physical-device or human screen-reader session, video or publication is claimed. Earlier results and recordings below refer to older builds.
+
 ## Judging review of 4822983
 
 The two tickets now select one champion. The combined menu can still show outcomes for either champion. **Both open** shows the two shared decisions in the Northstar exercise. Local historical briefs preserve a date and two source identifiers. Rebuild older historical files to use this version. Practice packages exclude those identifiers.

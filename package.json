@@ -1,6 +1,6 @@
 {
   "name": "passed-at-pick",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,8 @@
     "test": "npm run build && python -m unittest discover -s tests",
     "start": "python serve.py",
     "test:browser": "node tests/flows.mjs",
-    "demo": "npm run build && python package_demo.py"
+    "demo": "npm run build && python package_demo.py",
+    "test:package": "python tests/check_package.py"
   },
   "devDependencies": {
     "axe-core": "4.11.0",

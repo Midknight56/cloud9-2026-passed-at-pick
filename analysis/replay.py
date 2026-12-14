@@ -18,7 +18,7 @@ PHASES = ["ban"] * 6 + ["pick"] * 6 + ["ban"] * 4 + ["pick"] * 4
 ACTIONS = {"team-picked-character": "pick", "team-banned-character": "ban"}
 
 
-def check_draft(actions, teams, prior):
+def check_draft(actions, teams, prior, *, disabled=()):
     """Require a complete ordered pro draft and reconcile both final rosters."""
     if len(actions) != 20 or len(teams) != 2:
         raise ValueError("incomplete draft")
@@ -32,7 +32,7 @@ def check_draft(actions, teams, prior):
     ):
         if (kind, team) != (expected, first if order == "A" else second):
             raise ValueError("order conflict")
-        if not champ or champ in used or champ in prior:
+        if not champ or champ in used or champ in prior or champ in disabled:
             raise ValueError("unavailable champion")
         used.add(champ)
     for team, expected in teams.items():

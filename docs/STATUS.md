@@ -1,5 +1,11 @@
 # Development record · December 13, 2026
 
+## 0.2.0 local review
+
+The practice release includes independently checked totals and warnings, explicit denominators, a pass key, a return to the comparison and a printable four-draft teaching example. [Versioned checks](VERIFICATION.md) separate this build from the earlier recordings. The new tests use only invented cases, including the permission checks.
+
+## Original development
+
 Started with an empty local repository. Draft replay, eligibility, turn-by-turn removal ledger, common opportunities, reliability and printable review question.
 
 See [current verification](VERIFICATION.md), [the local setup](../README.md) and [the workflow story](../AI_SHOWCASE.md). All professional records remain outside this repository. Original practice materials and permission-limited local studies have separate launch paths. There is no public deployment or submission receipt in this checkout.

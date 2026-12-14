@@ -8,7 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from analysis.sample import sample_cases
 
 PROJECT = Path(__file__).resolve().parent
-FILES = ["index.html", "style.css", "mark.svg", "app.js"]
+FILES = ["index.html", "style.css", "mark.svg", "dispenser.svg", "app.js"]
 
 
 def build():
@@ -20,7 +20,7 @@ def build():
     items["LICENSE"] = (PROJECT / "LICENSE").read_bytes()
     notices = (PROJECT / "THIRD-PARTY-NOTICES.md").read_text(encoding="utf-8")
     items["THIRD-PARTY-NOTICES.md"] = notices.replace(
-        "(web/mark.svg)", "(mark.svg)"
+        "(web/", "("
     ).encode("utf-8")
     items["cases"] = json.dumps(
         {"kind": "practice", "cards": sample_cases(), "report": {}},
