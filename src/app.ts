@@ -60,13 +60,13 @@ function method(text: string) {
     '</details>'
   )
 }
-function showRecovery() {
+function showRecovery(message = 'Check the local server and case file, then retry.') {
   cards = []
   historyMode = false
   report = {}
   pinned.clear()
   root.innerHTML =
-    '<section role="alert"><h2>Study unavailable</h2><p>Check the local server and case file, then retry.</p><button id="retry">Retry</button></section>'
+    '<section role="alert"><h2>Study unavailable</h2><p>' + esc(message) + '</p><button id="retry">Retry</button></section>'
   el('#retry')?.addEventListener('click', (event) => {
     event.stopPropagation()
     location.reload()
@@ -94,8 +94,11 @@ async function boot() {
       !d.report || typeof d.report !== 'object' || Array.isArray(d.report) ||
       !Object.values(d.report).every(count)
     )) return showRecovery()
-    if (!Array.isArray(d.cards) || !d.cards.length || !d.cards.every(usableStudy))
-      return showRecovery()
+    if (!Array.isArray(d.cards) || !d.cards.length ||
+      !d.cards.every((c: Card) => usableStudy(c, d.kind === 'historical')))
+      return showRecovery(d.kind === 'historical'
+        ? 'Rebuild this local study with --prepare to include match references, then retry.'
+        : undefined)
     historyMode = d.kind === 'historical'
     cards = d.cards
     report = d.report ?? {}
@@ -153,7 +156,14 @@ type Scope = {
   series: number
   robust: boolean
 }
-type Row = { s: number; n: number; side: string; outcomes: [Key, string][]; independent: boolean }
+type Row = {
+  s: number
+  n: number
+  side: string
+  outcomes: [Key, string][]
+  independent: boolean
+  match?: { seriesId: string; gameId: string; date: string }
+}
 type Card = {
   team: string
   event: string
@@ -186,7 +196,7 @@ function usableScope(s: Scope) {
   )
 }
 
-function usableStudy(c: Card) {
+function usableStudy(c: Card, historical: boolean) {
   return (
     !!c && [c.team, c.event, c.patch, c.role].every(label) && count(c.roster) &&
     [c.dates, c.pair].every((pair) => Array.isArray(pair) && pair.length === 2 && pair.every(label)) &&
@@ -195,6 +205,10 @@ function usableStudy(c: Card) {
     Array.isArray(c.rows) && c.rows.length > 0 &&
     c.rows.every((row) =>
       row && count(row.s) && count(row.n) && label(row.side) &&
+      (historical
+        ? row.match && label(row.match.seriesId) && label(row.match.gameId) &&
+          /^\d{4}-\d{2}-\d{2}$/.test(row.match.date)
+        : row.match === undefined) &&
       Array.isArray(row.outcomes) && row.outcomes.length === 2 &&
       row.outcomes.every((o) => Array.isArray(o) && keys.includes(o[0]) && label(o[1])),
     )
@@ -205,19 +219,55 @@ let conditional = false,
   scope = 0,
   active = 'all',
   pinned = new Set<string>()
-const stamp = (r: Row) => 'S' + r.s + ' · G' + r.n
+const pinKey = (r: Row) => r.s + '-' + r.n
+const stamp = (r: Row) =>
+  historyMode && r.match
+    ? `Series ${r.match.seriesId} · G${r.n} · ${r.match.date} · Game ID ${r.match.gameId}`
+    : 'S' + r.s + ' · G' + r.n
+function studyLabel(c: Card, i: number) {
+  const title = [c.team, c.pair.join(' + '), c.patch, c.role]
+  if (historyMode) {
+    title.unshift('Study ' + (i + 1))
+    title.push(c.event, c.dates.join(' to '))
+  }
+  return title.join('  /  ')
+}
+type LedgerFilter = { id: string; label: string; matches: (r: Row) => boolean }
+const ticketFilter = (i: number, key: Key) => i + '-' + key
+function ledgerFilters(c: Card): LedgerFilter[] {
+  // Keep the original pair index even when the displayed tickets change places.
+  return [
+    { id: 'all', label: 'All outcomes', matches: () => true },
+    {
+      id: 'both', label: 'Both open',
+      matches: (r) => r.outcomes.every(([k]) => k === 'selected' || k === 'passed'),
+    },
+    ...keys.map((key): LedgerFilter => ({
+      id: key, label: 'Either champion · ' + names[key],
+      matches: (r) => r.outcomes.some(([k]) => k === key),
+    })),
+    ...c.pair.flatMap((champion, i) =>
+      keys.map((key): LedgerFilter => ({
+        id: ticketFilter(i, key), label: champion + ' · ' + names[key],
+        matches: (r) => r.outcomes[i][0] === key,
+      })),
+    ),
+  ]
+}
 function render() {
   const c = cards[ix],
     summary = c.scopes[scope],
     co = summary.common
   const match = (n: number) => !scope || (scope === 1 ? n === 1 : n > 1)
   const games = c.rows.filter((r) => match(r.n))
-  const filtered = games.filter((r) => r.outcomes.some((o) => o[0] === active) || active === 'all')
+  const filters = ledgerFilters(c)
+  const filter = filters.find((f) => f.id === active) ?? filters[0]
+  const filtered = games.filter(filter.matches)
   const commonCount = co.left + co.right + co.both + co.neither
   const question = commonCount
     ? `When ${esc(c.pair.join(' and '))} were both open, what did ${esc(c.team)} choose on the opening turn?`
     : `No shared openings here. Which bans or prior picks removed ${esc(c.pair.join(' or '))}?`
-  const pinnedRows = games.filter((r) => pinned.has(stamp(r)))
+  const pinnedRows = games.filter((r) => pinned.has(pinKey(r)))
   const denominator = (i: number) => (conditional ? summary.counts[i].open : summary.games)
   const order = [0, 1].sort(
     (a, b) =>
@@ -232,31 +282,31 @@ function render() {
    <div class="meter" aria-hidden="true">${games.map((r) => `<span class="${conditional || r.outcomes[i][0] === 'selected' ? r.outcomes[i][0] : 'neutral'}"></span>`).join('')}</div>
    <p>${v.open} open · ${summary.games - v.open} removed before the turn</p>
    <div class="tear"></div>
-   <div class="fates">${keys.map((k) => `<button id="k${i}-${k}" data-type="${k}" aria-pressed="${active === k}" aria-label="${names[k]} ${v[k]} for ${esc(c.pair[i])}" title="Show games with this outcome for either champion"><span>${names[k]}</span><b>${v[k]}</b></button>`).join('')}</div></div></article>`
+   <div class="fates">${keys.map((k) => `<button id="k${i}-${k}" data-type="${ticketFilter(i, k)}" aria-pressed="${active === ticketFilter(i, k)}" aria-label="${names[k]} ${v[k]} for ${esc(c.pair[i])}" title="Show ${esc(c.pair[i])} · ${names[k]}"><span>${names[k]}</span><b>${v[k]}</b></button>`).join('')}</div></div></article>`
     })
     .join('')
   const scopeName = ['All games', 'Game 1', 'Games 2–5'][scope]
   root.innerHTML = `<header><div class="brand"><img src="/mark.svg" alt="">Passed at Pick</div>${notice()}<button id="reset">Reset audit</button></header>
- <div class="toolbar"><label><small>Opponent and champion pair</small><select id="study">${cards.map((c, i) => option(i, [c.team, c.pair.join(' + '), c.patch, c.role].join('  /  '), ix)).join('')}</select></label><div class="row">${['All games', 'Game 1', 'Games 2–5'].map((v, i) => `<button class="switch" id="s${i}" data-scope="${i}" aria-pressed="${scope === i}">${v}</button>`).join('')}</div></div>
- <div class="hero"><div><div class="eyebrow">${esc(c.event)} · ${esc(c.role)} · ${esc(c.patch)}</div><h1>Did they pass or lose access?</h1>${historyMode ? '<b>Observed removals only</b>' : ''}
+ <div class="toolbar"><label><small>Opponent and champion pair</small><select id="study">${cards.map((c, i) => option(i, studyLabel(c, i), ix)).join('')}</select></label><div class="row">${['All games', 'Game 1', 'Games 2–5'].map((v, i) => `<button class="switch" id="s${i}" data-scope="${i}" aria-pressed="${scope === i}">${v}</button>`).join('')}</div></div>
+ <div class="hero"><div><div class="eyebrow">${esc(c.event)} · ${esc(c.role)} · ${esc(c.patch)}</div><h1>Did they pass or lose access?</h1>${historyMode ? `<b>Study ${ix + 1} · Observed removals only</b>` : ''}
  <p>${esc(c.team)} · Same ${c.roster}-player roster · ${esc(c.dates.join(' to '))}</p></div><button id="change" aria-pressed="${conditional}">${conditional ? 'Restore all verified games' : 'Was it still available?'} ↔</button></div>
  <div class="layout"><div class="tickets">${compare}</div>
  <aside class="panel"><span class="eyebrow">${conditional ? 'Share of open turns' : 'Share of verified games'}</span>
  <h2>${summary.games} games in ${summary.series} series</h2>
  <p>${conditional ? 'Cards sort by share of open turns. Shared openings count separately.' : 'The initial view includes earlier uses, bans and rival first picks. Check the opportunity count before drawing a conclusion.'}</p>
- <div class="box"><h3>Both open in ${commonCount} of ${summary.games} games</h3>${[co.left, co.right, co.both, co.neither].map((v, i) => `<div class="row"><span>${esc([c.pair[0] + ' alone', c.pair[1] + ' alone', 'Both', 'Neither'][i])}</span><b class="push">${v}</b></div>`).join('')}</div>
+ <div class="box"><h3>Both open in ${commonCount} of ${summary.games} games</h3>${[co.left, co.right, co.both, co.neither].map((v, i) => `<div class="row"><span>${esc([c.pair[0] + ' alone', c.pair[1] + ' alone', 'Both', 'Neither'][i])}</span><b class="push">${v}</b></div>`).join('')}<button id="both-open" data-type="both" aria-pressed="${active === 'both'}">Show shared drafts</button></div>
  <p class="warning">${co.left + co.right} one-sided ${co.left + co.right === 1 ? 'choice' : 'choices'}. ${summary.robust ? 'Consistent under the stated checks.' : 'Limited or unstable evidence. Review the drafts before making a tactical choice.'}</p>
  <p class="muted">${c.unresolved.filter(match).length} games excluded for uncertain availability. ${historyMode ? 'Observed removals only. Open means still present in the recorded draft, verified by an action. Later choices affect inclusion. No preference ranking.' : 'Eligibility is defined by the practice scenario.'}</p></aside></div>
- <section class="ledger"><div class="row"><h2>Turn ledger</h2><small id="result-count">${filtered.length} of ${summary.games} games</small><label class="push screen-only">Show <select id="filter" aria-label="Show outcomes for either champion" aria-describedby="result-count">${['all', ...keys].map((k) => option(k, k === 'all' ? 'All outcomes' : names[k as Key], active)).join('')}</select></label></div>
- <p class="muted">Series and game numbers refer to this study. Select records for the brief. Filters match either champion.</p>
- <div class="tableWrap"><table><thead><tr><th>Game</th><th>Side</th><th>${esc(c.pair[0])}</th><th>${esc(c.pair[1])}</th><th>Save</th></tr></thead><tbody>${filtered.map((r) => `<tr><th>${stamp(r)}</th><td>${esc(r.side)}</td>${r.outcomes.map(([k, why]) => `<td><strong class="label ${k}">${names[k]}</strong><small>${esc(why)}</small></td>`).join('')}<td><input id="pick-${r.s}-${r.n}" type="checkbox" aria-label="Save ${stamp(r)}" data-save="${stamp(r)}" ${pinned.has(stamp(r)) ? 'checked' : ''}></td></tr>`).join('')}</tbody></table></div>${!filtered.length ? '<p class="empty">No records match this outcome. Choose All outcomes.</p>' : ''}
+ <section class="ledger"><div class="row"><h2>Turn ledger</h2><small id="result-count" role="status">${filtered.length} of ${summary.games} games</small><label class="push screen-only">Show <select id="filter" aria-label="Show drafts" aria-describedby="result-count">${filters.map((f) => option(f.id, f.label, active)).join('')}</select></label></div>
+ <p class="muted">${historyMode ? 'Use the series, game ID and date to find the source draft.' : 'Series and game numbers refer to this study.'} Select drafts for the brief. Ticket counts filter one champion.</p>
+ <div class="tableWrap"><table><thead><tr><th>Game</th><th>Side</th><th>${esc(c.pair[0])}</th><th>${esc(c.pair[1])}</th><th>Save</th></tr></thead><tbody>${filtered.map((r) => `<tr><th scope="row" class="match-ref">${esc(stamp(r))}</th><td>${esc(r.side)}</td>${r.outcomes.map(([k, why]) => `<td><strong class="label ${k}">${names[k]}</strong><small>${esc(why)}</small></td>`).join('')}<td><input id="pick-${r.s}-${r.n}" type="checkbox" aria-label="Save ${esc(stamp(r))}" data-save="${pinKey(r)}" ${pinned.has(pinKey(r)) ? 'checked' : ''}></td></tr>`).join('')}</tbody></table></div>${!filtered.length ? `<div class="empty"><p>No drafts match ${esc(filter.label)} in ${scopeName}.</p><button id="clear-filter" data-type="all">Show all outcomes</button></div>` : ''}
  </section>
  <section class="brief"><div class="row"><span class="eyebrow">Coach brief · ${scopeName}</span><button id="print" class="push primary">Print brief</button></div><p class="print-only">Begin with the same question for both champions. How often did they appear in the opening turn?</p>
  <h2>${question}</h2>
  <p>Start with the raw pick counts. Then review ${commonCount} shared opening${commonCount === 1 ? '' : 's'} separately. ${c.role === 'Second pick' ? 'Both slots in the opening pair count as one turn.' : 'Only the first pick counts as the opening turn.'}</p>
  <p>${summary.counts.map((v, i) => `${esc(c.pair[i])} · ${v.selected}/${summary.games} overall · ${v.selected}/${v.open} when open · ${summary.games - v.open} removed`).join('<br>')}</p>
- <p><b>${pinnedRows.length} of ${summary.games} drafts pinned.</b> Compare a removal with a pass, then check who took the champion later.</p>
- <div>${pinnedRows.map((r) => `<p>${stamp(r)} · ${r.outcomes.map(([k, v], i) => esc(c.pair[i]) + ' ' + names[k].toLowerCase() + ' (' + esc(v) + ')').join(' · ')}</p>`).join('') || '<span class="muted">No games pinned. Use the ledger to save a denial and a pass.</span>'}</div></section>
+ <p><b>${pinnedRows.length} of ${summary.games} drafts pinned.</b> ${pinnedRows.length < pinned.size ? `Other pins are outside ${scopeName}. Return to All games to include them.` : 'Compare a removal with a pass, then check who took the champion later.'}</p>
+ <div>${pinnedRows.map((r) => `<p class="pinned-draft">${esc(stamp(r))} · ${r.outcomes.map(([k, v], i) => esc(c.pair[i]) + ' ' + names[k].toLowerCase() + ' (' + esc(v) + ')').join(' · ')}</p>`).join('') || '<span class="muted">No games pinned in this scope. Use the ledger to save a denial and a pass.</span>'}</div></section>
  ${method('Full Fearless removes earlier picks on both sides. Earlier bans expire. This comparison then counts six opening bans and the rival opener when applicable. The second team’s first pair is one turn. A later pick still counts as an opening pass. Pair comparisons require a shared group of verified games. Selected cases require actual access in both game groups. A strong preference also needs ten opportunities per champion and ten decisive common choices, each across at least three series, and stability without each series.')}`
 }
 function reset(i: number) {

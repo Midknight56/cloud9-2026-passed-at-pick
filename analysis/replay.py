@@ -203,6 +203,7 @@ def load_series(source, games):
         rows.append(
             {
                 "series": sid,
+                "game_id": gid,
                 "number": number,
                 "date": meta["started_at"][:10],
                 "event": source["event"],

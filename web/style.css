@@ -468,6 +468,10 @@ td small {
 .box .row {
   padding: 4px 0;
 }
+#both-open {
+  margin-top: 12px;
+  width: 100%;
+}
 .warning {
   border-left: 4px solid var(--accent);
   padding: 4px 14px;
@@ -481,6 +485,17 @@ td small {
 }
 .ledger p {
   margin: 12px 0;
+}
+.match-ref {
+  max-width: 24ch;
+}
+.match-ref,
+.pinned-draft {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.pinned-draft {
+  break-inside: avoid;
 }
 .label {
   display: inline-block;
@@ -614,6 +629,8 @@ td small {
   }
   .ledger .row label {
     display: flex;
+    min-width: 0;
+    max-width: 100%;
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;

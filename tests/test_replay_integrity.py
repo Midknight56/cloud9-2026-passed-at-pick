@@ -73,6 +73,10 @@ class SeriesIntegrity(unittest.TestCase):
         events.insert(1, deepcopy(events[0]))
         rows = read([second, first], events + later)
         self.assertEqual([r["number"] for r in rows], [1, 2])
+        self.assertEqual(
+            [(r["series"], r["game_id"], r["date"]) for r in rows],
+            [("sample", "g1", "2026-04-02"), ("sample", "g2", "2026-04-02")],
+        )
         self.assertEqual(len(rows[1]["prior"]), 10)
         self.assertEqual(rows[0]["first"], "A")
 

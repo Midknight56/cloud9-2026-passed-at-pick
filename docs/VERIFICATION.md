@@ -2,6 +2,12 @@
 
 December 13, 2026 · Windows · Local checks
 
+## Judging review of 4822983
+
+The two tickets now select one champion. The combined menu can still show outcomes for either champion. **Both open** shows the two shared decisions in the Northstar exercise. Local historical briefs preserve a date and two source identifiers. Rebuild older historical files to use this version. Practice packages exclude those identifiers.
+
+All 23 Python tests passed. The local replay preserved all existing classifications and counts for 145 drafts. An independent reconstruction matched the updated rows for seven studies, including their source references. The film shows the previous filter controls.
+
 ## Independent review of `532757d` and follow-up tests
 
 The reader requires a complete, ordered draft for each game and ten distinct players across the two teams. It ignores identical retransmissions, rejects conflicting copies and rejects overlapping drafts. Seven new tests use invented event streams. The stricter rules kept the same 145 accepted drafts and seven studies.

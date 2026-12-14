@@ -28,8 +28,10 @@ python serve.py
 
 1. With Northstar on first pick, Briarwood appears four times in ten verified games. Vesper appears twice. These are invented teaching records.
 2. Choose **Was it still available?** Vesper moves to 2/2 open turns. Briarwood moves to 4/8. Only two games had both open.
-3. Filter for a pass. Pin a game where the team took the champion later. Also pin an earlier removal. Try **Game 1** and **Games 2–5** separately.
-4. Return to **All games** and **Print brief**. Ask how the response changes if both champions are open. Two shared openings cannot settle which champion a team prefers.
+3. Click **Passed** on Vesper’s ticket. The ledger shows zero. Choose **Either champion · Passed** in the dropdown to see all four passes. Pin a later pick and an earlier removal.
+4. Click **Show shared drafts** or choose **Both open** to inspect the two openings. Try **Game 1** and **Games 2–5**. Return to **All games** and **Print brief**. Two shared openings give too little evidence to infer a preference.
+
+Ticket counts filter only the named champion. Click the same count again to clear it. Changing game groups clears the filter. The brief keeps all pins in the current group, even when a filter hides a row. Return to **All games** to include every pin. Changing studies or resetting clears pins.
 
 ## How it works
 
@@ -75,5 +77,7 @@ python serve.py --source $file
 ```
 
 The local server listens on 127.0.0.1. If no case qualifies it stops before writing a new file. Use a new output path for a different study. Optional `--start YYYY-MM-DD` and `--end YYYY-MM-DD` are inclusive. Repeated `--where field=value` options match the source label ignoring case. Quote terms containing spaces. Available fields are `event`, `patch`, `team`, `order`, `champion`, `other`. Example filters for a smaller preparation are `--where order=first`. Coverage requirements still apply.
+
+Rebuild older local studies with `--prepare` to include match references. The study selector includes the event, date range and study number. Use the source series ID, game number, start date and game ID on each row or pinned brief to locate the same draft across studies. The printed brief includes these details for pinned drafts. Study numbers can change after preparation. Practice and the public archive omit the source references.
 
 The private results are for local contest use only. Closing the browser does not erase a prepared file. To disable it, put an empty `passed-at-pick-local.stop` file beside it. A stopped server can also be started with `STL_STOP=1`. Private access closes at 23:00 UTC on February 3, 2027, or sooner if permission ends. An open view checks every 15 seconds and when visible again. Respect any earlier termination. Do not retain screenshots, copies or printouts past permission. Review the [notices](THIRD-PARTY-NOTICES.md) for rights and scope.

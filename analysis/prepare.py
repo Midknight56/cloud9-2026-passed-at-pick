@@ -6,6 +6,6 @@ def build(scope=None):
     result = collect()
     return {
         "kind": "historical",
-        "cards": shortlist(result, scope=scope),
+        "cards": shortlist(result, scope=scope, local_refs=True),
         "report": result["report"],
     }

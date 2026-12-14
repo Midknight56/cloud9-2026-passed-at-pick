@@ -72,6 +72,13 @@ try {
   }
   assert.equal(await page.locator('#study').inputValue(), '0')
   assert.equal(await page.locator('#study option').count(), cases.cards.length)
+  const studyLabels = await page.locator('#study option').allTextContents()
+  assert.equal(new Set(studyLabels).size, cases.cards.length)
+  for (const c of cases.cards) {
+    assert.ok(c.rows.every((row) => historical
+      ? row.match?.seriesId && row.match?.gameId && row.match?.date
+      : !['match', 'gameId', 'seriesId', 'date'].some((field) => field in row)))
+  }
   await fit()
   await snap('desktop')
   if (!historical) {
@@ -110,6 +117,62 @@ try {
   await click('#s2')
   await click('#s0')
   if (!historical) {
+    const first = cases.cards[0]
+    const rowIds = async () => page.locator('.ledger input').evaluateAll((boxes) => boxes.map((b) => b.id))
+    const ids = (rows) => rows.map((r) => 'pick-' + r.s + '-' + r.n)
+    const filterText = () => page.locator('#filter option:checked').textContent()
+    for (const scope of [1, 2, 0]) {
+      await click('#s' + scope)
+      const rows = first.rows.filter((r) => !scope || (scope === 1 ? r.n === 1 : r.n > 1))
+      assert.equal(await page.locator('#filter').inputValue(), 'all')
+      for (const side of [0, 1]) {
+        for (const fate of ['prior', 'own', 'rival', 'taken', 'selected', 'passed']) {
+          const button = '#k' + side + '-' + fate
+          await click(button)
+          const eligible = rows.filter((r) => r.outcomes[side][0] === fate)
+          assert.equal(Number(await label(button + ' b')), eligible.length)
+          assert.deepEqual(await rowIds(), ids(eligible))
+          assert.equal(await filterText(), first.pair[side] + ' · ' + await label(button + ' span'))
+          assert.equal(await page.locator('.fates [aria-pressed=true]').count(), 1)
+          assert.equal(await page.locator(button).getAttribute('aria-pressed'), 'true')
+          assert.equal(await page.locator('#clear-filter').count(), Number(!eligible.length))
+        }
+      }
+      await click('#both-open')
+      const shared = rows.filter((r) => r.outcomes.every(([v]) => ['selected', 'passed'].includes(v)))
+      assert.deepEqual(await rowIds(), ids(shared))
+      assert.equal(shared.length, scope ? 1 : 2)
+      assert.equal(await filterText(), 'Both open')
+      assert.equal(await page.locator('.fates [aria-pressed=true]').count(), 0)
+    }
+    await click('#both-open')
+    assert.equal(await page.locator('#filter').inputValue(), 'all')
+    await select('#filter', 'both')
+    assert.equal(await page.locator('#both-open').getAttribute('aria-pressed'), 'true')
+    await page.locator('#pick-1-1').check()
+    await page.locator('#pick-2-2').check()
+    await click('#k0-passed')
+    assert.equal(await label('#result-count'), '0 of 10 games')
+    assert.match(await label('.ledger .empty'), /Vesper · Passed/)
+    assert.equal(await page.locator('.pinned-draft').count(), 2)
+    await click('#change')
+    assert.equal(await filterText(), 'Vesper · Passed')
+    assert.equal(await page.locator('.ledger input').count(), 0)
+    await click('#clear-filter')
+    assert.equal(await page.locator('.ledger input:checked').count(), 2)
+    await click('#k0-passed')
+    await click('#k0-passed')
+    assert.equal(await page.locator('#filter').inputValue(), 'all')
+    await click('#s1')
+    assert.match(await label('.pinned-draft'), /S1 · G1/)
+    await click('#s2')
+    assert.match(await label('.pinned-draft'), /S2 · G2/)
+    await click('#s0')
+    assert.equal(await page.locator('.pinned-draft').count(), 2)
+    await select('#study', 1)
+    assert.equal(await page.locator('.pinned-draft').count(), 0)
+    await click('#reset')
+    await click('#change')
     const originalSize = page.viewportSize()
     await page.setViewportSize({ width: 320, height: 640 })
     await page.evaluate(() => (document.documentElement.style.fontSize = '32px'))
@@ -147,9 +210,23 @@ try {
   await select('#filter', 'all')
   await select('#filter', 'passed')
   assert.ok(await page.locator('.ledger input').count())
+  assert.equal(await page.locator('.fates [aria-pressed=true]').count(), 0)
+  if (!historical) assert.equal(await page.locator('.ledger input').count(), 4)
+  const pinned = await page.locator('.match-ref').first().textContent()
   await page.locator('.ledger input').first().check()
   await select('#filter', 'all')
   assert.ok((await label('.brief')).includes(' · G'))
+  assert.ok((await label('.pinned-draft')).includes(pinned))
+  if (historical) {
+    const ref = cases.cards[0].rows.find((r) => r.outcomes.some(([v]) => v === 'passed')).match
+    assert.ok([ref.seriesId, ref.gameId, ref.date].every((v) => pinned.includes(v)))
+    await page.emulateMedia({ media: 'print' })
+    assert.ok(await page.locator('.pinned-draft').isVisible())
+    assert.ok((await label('.pinned-draft')).includes(pinned))
+    await page.emulateMedia({ media: 'screen' })
+  } else {
+    assert.ok(!(await label('.brief')).includes('Game ID'))
+  }
   await snap('brief')
   if (!historical)
     await page.pdf({ path: folder + '/handout.pdf', format: 'A4', printBackground: false })
@@ -196,13 +273,54 @@ try {
     await page.getByText('Offline.', { exact: false }).waitFor({ timeout: 8000 })
     assert.equal(await page.locator('#study').count(), 0)
   } else {
+    // Use two otherwise identical invented studies to exercise private-mode
+    // labels, escaping and print layout without an archive or saved artifacts.
+    const local = {
+      kind: 'historical',
+      report: {},
+      cards: [0, 1].map((index) => ({
+        ...cases.cards[0],
+        rows: cases.cards[0].rows.map((r) => ({
+          ...r,
+          match: {
+            seriesId: 'series<&' + index + '-' + r.s,
+            gameId: 'draft"' + index + '-' + r.s,
+            date: '2026-06-18',
+          },
+        })),
+      })),
+    }
+    await page.route('**/status', (r) => r.fulfill({ json: { kind: 'historical' } }))
+    await page.route('**/cases', (r) => r.fulfill({ json: local }))
+    await page.goto(url)
+    await page.locator('#study').waitFor({ timeout: 5000 })
+    const labels = await page.locator('#study option').allTextContents()
+    assert.equal(new Set(labels).size, 2)
+    assert.ok(labels.every((s) => s.includes(local.cards[0].event) && s.includes(local.cards[0].dates[0])))
+    await select('#study', 1)
+    const reference = 'Series series<&1-1 · G1 · 2026-06-18 · Game ID draft"1-1'
+    assert.equal(await page.locator('.match-ref').first().textContent(), reference)
+    await page.locator('#pick-1-1').check()
+    await click('#k0-passed')
+    assert.ok((await label('.pinned-draft')).includes(reference))
+    assert.equal(page.url(), url + '/?case=1')
+    await page.emulateMedia({ media: 'print' })
+    assert.ok(await page.locator('.pinned-draft').isVisible())
+    assert.ok((await label('.pinned-draft')).includes(reference))
+    assert.ok(await page.locator('.ledger').isHidden())
+    await page.emulateMedia({ media: 'screen' })
+    await page.unroute('**/cases')
+    await page.unroute('**/status')
+
     const missing = structuredClone(cases)
     delete missing.cards[1].scopes
     const partial = structuredClone(cases)
     partial.cards[1].scopes[2].counts[1] = null
     const badRow = structuredClone(cases)
     badRow.cards[1].rows[0].outcomes.pop()
-    for (const data of [missing, partial, badRow, { ...cases, kind: 'unknown' }]) {
+    const oldLocal = { ...cases, kind: 'historical' }
+    const exposed = { ...local, kind: 'practice' }
+    for (const data of [missing, partial, badRow, oldLocal, exposed, { ...cases, kind: 'unknown' }]) {
       await page.route('**/cases', (r) => r.fulfill({ json: data }))
       await page.goto(url) // Start at the intact first card.
       await page.locator('#retry').waitFor({ timeout: 5000 })

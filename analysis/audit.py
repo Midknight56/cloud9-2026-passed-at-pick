@@ -106,7 +106,7 @@ def report(rows):
     }
 
 
-def shortlist(dataset, limit=16, scope=None):
+def shortlist(dataset, limit=16, scope=None, *, local_refs=False):
     """Rank by common exposure, never by a change in direction.
 
     An action later in the same game establishes actual availability. Using
@@ -160,15 +160,22 @@ def shortlist(dataset, limit=16, scope=None):
                 if any(k == "unknown" for k, _ in outcomes):
                     unresolved.append(g["number"])
                     continue
-                rows.append(
-                    {
-                        "s": lut[g["series"]],
-                        "n": g["number"],
-                        "side": g["teams"][tid]["side"],
-                        "outcomes": outcomes,
-                        "independent": all(c in g.get("eligible", ()) for c in [x, y]),
+                row = {
+                    "s": lut[g["series"]],
+                    "n": g["number"],
+                    "side": g["teams"][tid]["side"],
+                    "outcomes": outcomes,
+                    "independent": all(c in g.get("eligible", ()) for c in [x, y]),
+                }
+                # Study ordinals can change when the date range or bucket changes.
+                # Only authorized local preparation includes a source lookup.
+                if local_refs:
+                    row["match"] = {
+                        "seriesId": g["series"],
+                        "gameId": g["game_id"],
+                        "date": g["date"],
                     }
-                )
+                rows.append(row)
             first_rows = [r for r in rows if r["n"] == 1]
             later = [r for r in rows if r["n"] != 1]
             if not first_rows or not later:
