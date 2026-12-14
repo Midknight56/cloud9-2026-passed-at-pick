@@ -1,4 +1,8 @@
-# Development record · December 13, 2026
+# Development record · December 14, 2026
+
+## 0.3.1 local review
+
+Before showing a study, the viewer now checks the source game identities, opening actions and earlier picks behind its totals. Historical availability must come from observed actions. A separate four-game teaching example covers the case where every removal was a rival opener. [Versioned checks](VERIFICATION.md) describe the practice package and invented regression cases.
 
 ## 0.3.0 local review
 

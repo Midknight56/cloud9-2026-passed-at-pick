@@ -153,6 +153,7 @@ const names = {
     selected: 'Selected',
     passed: 'Passed',
 };
+const gamesText = (n) => n + (n === 1 ? ' game' : ' games');
 const count = (v) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
 const label = (v) => typeof v === 'string' && v.trim().length > 0;
 const nameKey = (name) => name.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase();
@@ -393,13 +394,28 @@ function render() {
     const c = cards[ix], summary = c.scopes[scope], co = summary.common;
     const match = (n) => inScope(scope, n);
     const games = c.rows.filter((r) => match(r.n));
-    const filters = ledgerFilters(c);
+    const commonCount = co.left + co.right + co.both + co.neither;
+    const filters = ledgerFilters(c).filter(f => f.id !== 'both' || commonCount > 0);
     const filter = filters.find((f) => f.id === active) ?? filters[0];
     const filtered = games.filter(filter.matches);
-    const commonCount = co.left + co.right + co.both + co.neither;
     const question = commonCount
         ? `When ${esc(c.pair.join(' and '))} were both open, what did ${esc(c.team)} choose on the opening turn?`
         : `No shared openings here. What kept ${esc(c.pair.join(' and '))} from being available together?`;
+    const exposure = commonCount
+        ? `Review ${commonCount} shared opening${commonCount === 1 ? '' : 's'} separately.`
+        : 'At most one of the two was available on each opening turn.';
+    const removed = summary.counts.some(v => v.open < summary.games);
+    const passed = summary.counts.some(v => v.passed > 0);
+    const selected = summary.counts.some(v => v.selected > 0);
+    const laterPick = games.some(row => row.outcomes.some(([, detail]) => detail === 'Selected later' || detail === 'Rival took later'));
+    const prompt = removed
+        ? passed ? 'Compare a removal with a pass.' : 'Check what removed each unavailable champion.'
+        : passed
+            ? selected ? 'Compare a selection with a pass.' : 'Check why each opening counts as a pass.'
+            : 'Check which opening slot each champion filled.';
+    const sharedButton = commonCount
+        ? `<button id="both-open" data-type="both" aria-pressed="${active === 'both'}">Show shared draft${commonCount === 1 ? '' : 's'}</button>`
+        : '';
     const pinnedRows = games.filter((r) => pinned.has(pinKey(r)));
     const denominator = (i) => (conditional ? summary.counts[i].open : summary.games);
     const order = [0, 1].sort((a, b) => summary.counts[b].selected * denominator(a) - summary.counts[a].selected * denominator(b));
@@ -408,7 +424,7 @@ function render() {
         const v = summary.counts[i];
         const denom = conditional ? v.open : summary.games;
         return `<article class="ticket"><div class="stub"><span>0${i + 1} / ${esc(c.role)}</span><span>${v.series} series with access</span></div>
-   <div class="content"><h2>${esc(c.pair[i])}</h2><div class="ratio"><b class="basis">${v.selected} / ${denom}<small>${conditional ? 'open turns' : 'verified games'}</small></b><strong>${pct(v.selected, denom)}</strong></div>
+   <div class="content"><h2>${esc(c.pair[i])}</h2><div class="ratio"><b class="basis">${v.selected} / ${denom}<small>${conditional ? 'open turn' : 'verified game'}${denom === 1 ? '' : 's'}</small></b><strong>${pct(v.selected, denom)}</strong></div>
    <div class="meter" aria-hidden="true">${games.map((r) => `<span class="${conditional || r.outcomes[i][0] === 'selected' ? r.outcomes[i][0] : 'neutral'}"></span>`).join('')}</div>
    <div class="key"><span class="selected">Selected</span>${conditional ? '<span class="passed">Passed</span><span class="removed">Removed</span>' : '<span>Other games</span>'}</div>
    <p>${v.open} open · ${summary.games - v.open} removed before the turn</p>
@@ -419,30 +435,30 @@ function render() {
     const scopeName = scope === 2 && games.length && games.every((r) => r.n === 2)
         ? 'Game 2 only in this sample' : ['All games', 'Game 1', 'Games 2–5'][scope];
     feedback.textContent = [c.team, scopeName, conditional ? 'Open turns' : 'Verified games',
-        filter.label, filtered.length + ' of ' + summary.games + ' games', pinnedRows.length + ' pinned in scope'].join('. ');
+        filter.label, filtered.length + ' of ' + gamesText(summary.games), pinnedRows.length + ' pinned in scope'].join('. ');
     root.innerHTML = `<header><div class="brand"><img src="/mark.svg" alt="">Passed at Pick</div>${notice()}<button id="reset">Reset audit</button></header>
  <div class="toolbar"><label><small>Opponent and champion pair</small><select id="study">${cards.map((c, i) => option(i, studyLabel(c, i), ix)).join('')}</select></label><div class="row">${['All games', 'Game 1', 'Games 2–5'].map((v, i) => `<button class="switch" id="s${i}" data-scope="${i}" aria-pressed="${scope === i}">${v}</button>`).join('')}</div></div>
  <div class="hero"><div><div class="eyebrow">${esc(c.event)} · ${esc(c.role)} · ${esc(c.patch)}</div><h1>Did they pass or lose access?</h1>${historyMode ? `<b>Study ${ix + 1} · Observed removals only</b>` : ''}
  <p>${esc(c.team)} · Same ${c.roster}-player roster · ${esc(c.dates.join(' to '))}</p></div><span aria-hidden="true" class="dispenser"></span><button id="change" aria-pressed="${conditional}">${conditional ? 'Restore all verified games' : 'Was it still available?'} ↔</button></div>
  <div class="layout"><div class="tickets">${compare}</div>
  <aside class="panel"><span class="eyebrow">${conditional ? 'Share of open turns' : 'Share of verified games'}</span>
- <h2>${summary.games} games in ${summary.series} series</h2>
+  <h2>${gamesText(summary.games)} in ${summary.series} series</h2>
  <b class="scope">${scopeName}</b>
- <p>${conditional ? 'Cards sort by share of open turns. Shared openings count separately.' : 'The initial view includes earlier uses, bans and rival first picks. Check the opportunity count before drawing a conclusion.'}</p>
- <div class="box"><h3>Both open in ${commonCount} of ${summary.games} games</h3>${[co.left, co.right, co.both, co.neither].map((v, i) => `<div class="row"><span>${esc([c.pair[0] + ' alone', c.pair[1] + ' alone', 'Both', 'Neither'][i])}</span><b class="push">${v}</b></div>`).join('')}<button id="both-open" data-type="both" aria-pressed="${active === 'both'}">Show shared drafts</button></div>
+  <p>${conditional ? 'Cards sort by share of open turns.' : 'Each share uses all verified games.'} ${removed ? 'Check the opportunity count before comparing champions.' : 'Both champions were open in every game in this group.'}</p>
+  <div class="box"><h3>Both open in ${commonCount} of ${gamesText(summary.games)}</h3>${[co.left, co.right, co.both, co.neither].map((v, i) => `<div class="row"><span>${esc([c.pair[0] + ' alone', c.pair[1] + ' alone', 'Both', 'Neither'][i])}</span><b class="push">${v}</b></div>`).join('')}${sharedButton}</div>
  <p class="warning">${co.left + co.right} one-sided ${co.left + co.right === 1 ? 'choice' : 'choices'}. ${summary.robust ? 'Consistent under the stated checks.' : 'Limited or unstable evidence. Review the drafts before making a tactical choice.'}</p>
- <p class="muted">${c.unresolved.filter(match).length} games excluded for uncertain availability. ${historyMode ? 'Observed removals only. Open means still present in the recorded draft, verified by an action. Later choices affect inclusion. No preference ranking.' : 'Eligibility is defined by the practice scenario.'}</p></aside></div>
- <section class="ledger"><div class="row"><h2>Turn ledger</h2><small id="result-count">${filtered.length} of ${summary.games} games</small><label class="push screen-only">Show <select id="filter" aria-label="Show drafts" aria-describedby="result-count">${filters.map((f) => option(f.id, f.label, active)).join('')}</select></label></div>
+  <p class="muted">${gamesText(c.unresolved.filter(match).length)} excluded for uncertain availability. ${historyMode ? 'Observed removals only. Open means still present in the recorded draft, verified by an action. Later choices affect inclusion. No preference ranking.' : 'Eligibility is defined by the practice scenario.'}</p></aside></div>
+  <section class="ledger"><div class="row"><h2>Turn ledger</h2><small id="result-count">${filtered.length} of ${gamesText(summary.games)}</small><label class="push screen-only">Show <select id="filter" aria-label="Show drafts" aria-describedby="result-count">${filters.map((f) => option(f.id, f.label, active)).join('')}</select></label></div>
  <p class="muted">${historyMode ? 'Use the series, game ID and date to find the source draft.' : 'Series and game numbers refer to this study.'} Select drafts for the brief. Ticket counts filter one champion.</p>
  <div class="tableWrap"><table><thead><tr><th>Game</th><th>Side</th><th>${esc(c.pair[0])}</th><th>${esc(c.pair[1])}</th><th>Save</th></tr></thead><tbody>${filtered.map((r) => `<tr><th scope="row" class="match-ref">${esc(stamp(r))}</th><td>${esc(r.side)}</td>${r.outcomes.map(([k, why]) => `<td><strong class="label ${k}">${names[k]}</strong><small>${esc(why)}</small></td>`).join('')}<td><label class="pin"><input id="pick-${r.s}-${r.n}" type="checkbox" aria-label="Save ${esc(stamp(r))}" data-save="${pinKey(r)}" ${pinned.has(pinKey(r)) ? 'checked' : ''}></label></td></tr>`).join('')}</tbody></table></div>${!filtered.length ? `<div class="empty"><p>No drafts match ${esc(filter.label)} in ${scopeName}.</p><button id="clear-filter" data-type="all">Show all outcomes</button></div>` : ''}
  </section>
  <div class="ledger-end"><button id="back-to-tickets">Return to comparison</button><span>${pinnedRows.length} pinned in ${scopeName}</span></div>
  <section class="brief"><div class="row"><span class="eyebrow">Coach brief · ${scopeName}</span><button id="print" class="push primary">Print brief</button></div><p class="print-only">Begin with the same question for both champions. How often did they appear in the opening turn?</p>
  <h2>${question}</h2>
- <p>A later pick still counts as an opening pass. Review ${commonCount} shared opening${commonCount === 1 ? '' : 's'} separately. ${c.role === 'Second pick' ? 'Both slots in the opening pair count as one turn.' : 'Only the first pick counts as the opening turn.'}</p>
+  <p>${laterPick ? 'A later pick still counts as an opening pass. ' : ''}${exposure} ${c.role === 'Second pick' ? 'Both slots in the opening pair count as one turn.' : 'Only the first pick counts as the opening turn.'}</p>
  <p>${summary.counts.map((v, i) => `${esc(c.pair[i])} · ${v.selected}/${summary.games} overall · ${v.selected}/${v.open} when open · ${summary.games - v.open} removed`).join('<br>')}</p>
- <p><b>${pinnedRows.length} of ${summary.games} drafts pinned.</b> ${pinnedRows.length < pinned.size ? `Other pins are outside ${scopeName}. Return to All games to include them.` : 'Compare a removal with a pass, then check who took the champion later.'}</p>
- <div>${pinnedRows.map((r) => `<p class="pinned-draft">${esc(stamp(r))} · ${r.outcomes.map(([k, v], i) => esc(c.pair[i]) + ' ' + names[k].toLowerCase() + ' (' + esc(v) + ')').join(' · ')}</p>`).join('') || '<span class="muted">No games pinned in this scope. Use the ledger to save a denial and a pass.</span>'}</div></section>
+  <p><b>${pinnedRows.length} of ${summary.games} draft${summary.games === 1 ? '' : 's'} pinned.</b> ${pinnedRows.length < pinned.size ? `Other pins are outside ${scopeName}. Return to All games to include them.` : prompt}</p>
+  <div>${pinnedRows.map((r) => `<p class="pinned-draft">${esc(stamp(r))} · ${r.outcomes.map(([k, v], i) => esc(c.pair[i]) + ' ' + names[k].toLowerCase() + ' (' + esc(v) + ')').join(' · ')}</p>`).join('') || '<span class="muted">No games pinned in this scope. Save a draft in the ledger to include it here.</span>'}</div></section>
  ${method('Full Fearless removes earlier picks on both sides. Earlier bans expire. This comparison then counts six opening bans and the rival opener when applicable. The second team’s first pair is one turn. A later pick still counts as an opening pass. Pair comparisons require a shared group of verified games. Selected cases require actual access in both game groups. A strong preference also needs ten opportunities per champion and ten decisive common choices, each across at least three series, and stability without each series.')}`;
 }
 function reset(i) {

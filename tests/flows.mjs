@@ -3,6 +3,7 @@ import { execFileSync, spawn } from 'node:child_process'
 import fs from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { checkArtwork } from './artwork.mjs'
+import { checkLedger } from './ledger.mjs'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 
@@ -478,6 +479,7 @@ try {
     }
     console.log('PASS 6 Python confidence labels in 3 groups, 6 opposite labels rejected,',
       broken.length, 'damaged payloads blocked')
+    await checkLedger({ page, url, cases, folder })
     const long = structuredClone(cases)
     long.cards[0].team = 'Home'.repeat(22)
     long.cards[0].pair[0] = 'Champion'.repeat(11)

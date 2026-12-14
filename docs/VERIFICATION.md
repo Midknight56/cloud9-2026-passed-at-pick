@@ -1,5 +1,22 @@
 # Passed at Pick verification
 
+December 14, 2026 · Windows · Local checks
+
+## 0.3.1 practice release
+
+The [invented ledger controls](../tests/ledger_cases.py) recompute every summary using the Python audit. A damaged draft can agree with every aggregate and still be impossible. The viewer must reject it before showing a ticket or printable brief. The controls include two games in one series, repeated game IDs across different series, a missing ordinal, two legal opening slots and a second-pick case in which only rival openers remove access.
+
+| Check | Observed result |
+| --- | --- |
+| `npm.cmd test` | TypeScript compiled and 28 Python tests passed. |
+| `npm.cmd run test:browser` | Headless Chromium 159.0.8154.6 passed both [practice studies](evidence/0.3.1/desktop.png), 13 layouts, doubled text, keyboard controls, retry and permission withdrawal. [Seven axe surfaces](evidence/0.3.1/accessibility.json) reported no violations. The browser accepted six Python confidence labels, rejected six reversed labels and blocked all 31 previous damaged payloads. |
+| [Ledger checks](evidence/0.3.1/ledger-checks.json) | [The viewer tests](../tests/ledger.mjs) accepted seven valid ledgers and rejected another 36 damaged payloads. The invalid set includes 22 rows collapsed onto one source game, incorrect slot and ban ownership, impossible earlier uses, duplicate champion names and unsupported historical confidence. No broken study left a printable brief. |
+| [Screen](evidence/0.3.1/rival-openers.png) and [paper](evidence/0.3.1/rival-openers.pdf) | With zero shared openings, the brief asks what prevented simultaneous access. It offers no empty shared-draft control. The tests also covered one and multiple shared openings, groups without passes, selections or removals, and later picks. PyMuPDF verified one portrait A4 page each for the rival-opener case, [Northstar](evidence/0.3.1/handout.pdf) and both packaged briefs, including [Southbank](evidence/0.3.1/Southbank-package.pdf). Text from the source and packaged Northstar sheets matched. |
+| `npm.cmd run build` and `python package_demo.py` | Two runs produced the same `passed-at-pick-0.3.1-practice.zip` with 10 files and 18,641 bytes. SHA-256 `29ebceec02d2a873dfbffee3a92f00145eb2be58a953b5c3b897d058a284b7d2`. The 0.3.0 ZIP retained its original digest. |
+| `npm.cmd run test:package` | Both exercises passed on the clean extraction in headless Chromium 159.0.8154.6. The checks covered simulated touch, three game groups, four pins, two A4 sheets, 404 recovery, missing and restored artwork, and zero stored browser data. The server closed after testing. |
+
+All evidence here uses invented records. No licensed draft or identifying source reference is included. Physical-device checks and a human screen-reader session remain unverified.
+
 December 13, 2026 · Windows · Local checks
 
 ## 0.3.0 practice release
