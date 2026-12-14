@@ -185,6 +185,12 @@ const names: Record<Key, string> = {
 }
 const count = (v: unknown) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
 const label = (v: unknown) => typeof v === 'string' && v.trim().length > 0
+const nameKey = (name: string) => name.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase()
+function calendarDay(value: string) {
+  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(value)) return false
+  const date = new Date(value + 'T00:00:00Z')
+  return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === value
+}
 
 function usableScope(s: Scope) {
   return (
@@ -244,25 +250,121 @@ function reconciles(rows: Row[], summary: Scope) {
   return summary.robust === robust
 }
 
+// A study number identifies a source series only within this card. Missing
+// ordinals are valid when every game for that series was unresolved.
+function uniqueGames(c: Card, historical: boolean) {
+  const byOrdinal = new Map<number, string>()
+  const bySeries = new Map<string, { ordinal: number; games: Set<string>; numbers: Set<number> }>()
+  const pins = new Set<string>()
+  for (const row of c.rows) {
+    if (pins.has(pinKey(row))) return false
+    pins.add(pinKey(row))
+    if (!historical) {
+      if (row.match !== undefined) return false
+      continue
+    }
+    // Historical preparation does not supply a separate eligibility list.
+    if (!row.match || row.independent) return false
+    const { seriesId, gameId, date } = row.match
+    if (!label(seriesId) || !label(gameId) || seriesId !== seriesId.trim() || gameId !== gameId.trim() ||
+        !calendarDay(date) || date < c.dates[0] || date > c.dates[1]) return false
+    if (byOrdinal.has(row.s) && byOrdinal.get(row.s) !== seriesId) return false
+    byOrdinal.set(row.s, seriesId)
+    const series = bySeries.get(seriesId) ?? { ordinal: row.s, games: new Set<string>(), numbers: new Set<number>() }
+    if (series.ordinal !== row.s || series.games.has(gameId) || series.numbers.has(row.n)) return false
+    series.games.add(gameId)
+    series.numbers.add(row.n)
+    bySeries.set(seriesId, series)
+  }
+  return true
+}
+
+const earlierPick = /^Game ([1-4])(?: · (Own team|Rival))?$/
+function validTurn(row: Row, first: boolean, historical: boolean) {
+  const slots = new Set<string>()
+  for (const [key, detail] of row.outcomes) {
+    // analysis.audit.classify names the first applicable step of the draft.
+    if (key === 'prior') {
+      const earlier = earlierPick.exec(detail)
+      if (!earlier || Number(earlier[1]) >= row.n) return false
+    } else if (key === 'passed') {
+      if (detail === 'Unused') {
+        if (historical) return false
+      } else if (!['Banned later', 'Selected later', 'Rival took later'].includes(detail)) return false
+    } else {
+      // The two champions cannot occupy the same ban, opener or selection slot.
+      if (slots.has(detail)) return false
+      slots.add(detail)
+      if (key === 'taken') {
+        if (first || detail !== 'Rival first pick') return false
+      } else if (key === 'selected') {
+        if (detail !== 'Opening slot 1' && (first || detail !== 'Opening slot 2')) return false
+      } else {
+        if (!/^Ban [1-6]$/.test(detail)) return false
+        const firstTeamBan = Number(detail.at(-1)) % 2 === 1
+        if ((key === 'own') !== (first === firstTeamBan)) return false
+      }
+    }
+  }
+  return true
+}
+
+// Full Fearless carries picks, never bans, through later games in a series.
+// A referenced game may itself be absent from this role, patch or date range.
+function consistentPriors(rows: Row[]) {
+  const bySeries = new Map<number, Row[]>()
+  for (const row of rows) {
+    const series = bySeries.get(row.s) ?? []
+    series.push(row)
+    bySeries.set(row.s, series)
+  }
+  for (const series of bySeries.values()) {
+    series.sort((a, b) => a.n - b.n)
+    for (const index of [0, 1]) {
+      let picked = 0
+      let actor = ''
+      for (const row of series) {
+        const [key, detail] = row.outcomes[index]
+        if (key === 'prior') {
+          const prior = earlierPick.exec(detail)!
+          const game = Number(prior[1])
+          if (picked ? game !== picked : series.some(r => r.n >= game && r.n < row.n)) return false
+          if (actor && prior[2] && prior[2] !== actor) return false
+          picked = game
+          actor ||= prior[2] ?? ''
+        } else {
+          if (picked) return false
+          if (key === 'selected' || detail === 'Selected later') actor = 'Own team'
+          if (key === 'taken' || detail === 'Rival took later') actor = 'Rival'
+          if (actor) picked = row.n
+        }
+      }
+    }
+  }
+  return true
+}
+
 function usableStudy(c: Card, historical: boolean) {
   return (
-    !!c && [c.team, c.event, c.patch, c.role].every(label) && count(c.roster) &&
+    !!c && [c.team, c.event, c.patch].every(label) && c.roster === 5 &&
+    (c.role === 'First pick' || c.role === 'Second pick') &&
     [c.dates, c.pair].every((pair) => Array.isArray(pair) && pair.length === 2 && pair.every(label)) &&
+    c.dates.every(calendarDay) && c.dates[0] <= c.dates[1] && nameKey(c.pair[0]) !== nameKey(c.pair[1]) &&
     Array.isArray(c.unresolved) && c.unresolved.every((n) => count(n) && n >= 1 && n <= 5) &&
     Array.isArray(c.scopes) && c.scopes.length === 3 && c.scopes.every(usableScope) &&
-    Array.isArray(c.rows) && c.rows.length > 0 &&
+    Array.isArray(c.rows) && c.rows.length > 0 && c.rows.length + c.unresolved.length >= 3 &&
     c.rows.every((row) =>
       row && count(row.s) && row.s > 0 && count(row.n) && row.n >= 1 && row.n <= 5 &&
-      typeof row.independent === 'boolean' && label(row.side) &&
-      (historical
-        ? row.match && label(row.match.seriesId) && label(row.match.gameId) &&
-          /^\d{4}-\d{2}-\d{2}$/.test(row.match.date)
-        : row.match === undefined) &&
+      typeof row.independent === 'boolean' && (row.side === 'blue' || row.side === 'red') &&
       Array.isArray(row.outcomes) && row.outcomes.length === 2 &&
-      row.outcomes.every((o) => Array.isArray(o) && o.length === 2 && keys.includes(o[0]) && label(o[1])),
+      row.outcomes.every((o) => Array.isArray(o) && o.length === 2 && keys.includes(o[0]) && label(o[1])) &&
+      validTurn(row, c.role === 'First pick', historical),
     ) &&
-    new Set(c.rows.map(pinKey)).size === c.rows.length &&
-    c.scopes.every((summary, i) => reconciles(c.rows.filter((r) => inScope(i, r.n)), summary))
+    uniqueGames(c, historical) && consistentPriors(c.rows) &&
+    c.scopes.every((summary, i) => summary.counts.every(v => v.open > 0) &&
+      reconciles(c.rows.filter((r) => inScope(i, r.n)), summary)) &&
+    c.scopes[0].counts.some(v => v.selected > 0) && c.scopes[0].counts.some(v => v.passed > 0) &&
+    c.scopes[0].counts.some(v => v.open < c.rows.length)
   )
 }
 
@@ -317,7 +419,7 @@ function render() {
   const commonCount = co.left + co.right + co.both + co.neither
   const question = commonCount
     ? `When ${esc(c.pair.join(' and '))} were both open, what did ${esc(c.team)} choose on the opening turn?`
-    : `No shared openings here. Which bans or prior picks removed ${esc(c.pair.join(' or '))}?`
+    : `No shared openings here. What kept ${esc(c.pair.join(' and '))} from being available together?`
   const pinnedRows = games.filter((r) => pinned.has(pinKey(r)))
   const denominator = (i: number) => (conditional ? summary.counts[i].open : summary.games)
   const order = [0, 1].sort(

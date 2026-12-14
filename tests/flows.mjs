@@ -21,7 +21,7 @@ const run = spawn(
 )
 const done = new Promise((resolve) => run.once('exit', resolve))
 const errors = []
-const folder = 'test-results/0.3.0'
+const folder = 'test-results/' + JSON.parse(await fs.readFile('package.json', 'utf8')).version
 const scans = {}
 let browser
 try {
@@ -359,10 +359,12 @@ try {
         ...cases.cards[0],
         rows: cases.cards[0].rows.map((r) => ({
           ...r,
+          independent: false,
+          outcomes: r.outcomes.map(([key, detail]) => [key, detail === 'Unused' ? 'Banned later' : detail]),
           match: {
             seriesId: 'series<&' + index + '-' + r.s,
             gameId: 'draft"' + index + '-' + r.s,
-            date: '2026-06-18',
+            date: '2026-05-11',
           },
         })),
       })),
@@ -384,7 +386,7 @@ try {
     assert.equal(new Set(labels).size, 2)
     assert.ok(labels.every((s) => s.includes(local.cards[0].event) && s.includes(local.cards[0].dates[0])))
     await select('#study', 1)
-    const reference = 'Series series<&1-1 · G1 · 2026-06-18 · Game ID draft"1-1'
+    const reference = 'Series series<&1-1 · G1 · 2026-05-11 · Game ID draft"1-1'
     assert.equal(await page.locator('.match-ref').first().textContent(), reference)
     await page.locator('#pick-1-1').check()
     await click('#k0-passed')
