@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import fs from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { createRequire } from 'node:module'
@@ -409,6 +409,27 @@ try {
     await axe('recovery')
     await page.unroute('**/cases')
 
+    // Python computes the expected result. Only the independent availability
+    // flag differs between these two invented ledgers.
+    const variants = JSON.parse(execFileSync(process.env.PYTHON_EXE || 'python',
+      ['tests/confidence_cases.py'], { windowsHide: true, encoding: 'utf8' }))
+    const damagedConfidence = []
+    for (const [index, data] of variants.entries()) {
+      const expected = index === 0
+      await page.route('**/cases', (r) => r.fulfill({ json: data }))
+      await page.goto(url)
+      await page.locator('#study').waitFor({ timeout: 5000 })
+      for (const group of [0, 1, 2]) {
+        assert.equal(data.cards[0].scopes[group].robust, expected)
+        await click('#s' + group)
+        assert.match(await label('.warning'), expected ? /Consistent under/ : /Limited or unstable/)
+        assert.ok(await page.locator('#print').isEnabled())
+        const changed = structuredClone(data)
+        changed.cards[0].scopes[group].robust = !expected
+        damagedConfidence.push(changed)
+      }
+      await page.unroute('**/cases')
+    }
     const missing = structuredClone(cases)
     delete missing.cards[1].scopes
     const partial = structuredClone(cases)
@@ -423,6 +444,7 @@ try {
       return data
     }
     const broken = [
+      ...damagedConfidence,
       missing, partial, badRow, oldLocal, exposed, { ...cases, kind: 'unknown' }, { ...cases, cards: [] },
       damage((c) => { c.rows[1] = c.rows[0] }),
       damage((c) => { c.rows[0].n = 2 }),
@@ -440,6 +462,8 @@ try {
       assert.equal(await page.locator('#study, #print, .ledger, .brief').count(), 0)
       await page.unroute('**/cases')
     }
+    console.log('PASS 6 Python confidence labels in 3 groups, 6 opposite labels rejected,',
+      broken.length, 'damaged payloads blocked')
     const long = structuredClone(cases)
     long.cards[0].team = 'Home'.repeat(22)
     long.cards[0].pair[0] = 'Champion'.repeat(11)

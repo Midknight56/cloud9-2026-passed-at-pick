@@ -2,7 +2,7 @@
 
 ## 0.2.0 local review
 
-The practice release includes independently checked totals and warnings, explicit denominators, a pass key, a return to the comparison and a printable four-draft teaching example. [Versioned checks](VERIFICATION.md) separate this build from the earlier recordings. The new tests use only invented cases, including the permission checks.
+The practice release includes independently checked totals and warnings, explicit denominators, a pass key, a return to the comparison and a printable four-draft teaching example. [Versioned checks](VERIFICATION.md) separate this build from the earlier recordings. The new tests use only invented cases, including the permission checks. Follow-up review of commit `fb341d9` found that an incorrect low-confidence flag could pass validation. The browser now compares the recomputed flag with the supplied flag in both directions.
 
 ## Original development
 

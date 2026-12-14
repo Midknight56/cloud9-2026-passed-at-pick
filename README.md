@@ -38,7 +38,7 @@ Ticket counts filter only the named champion. Click the same count again to clea
 
 ### Check the ledger first
 
-In 0.2.0, the interface independently counts every outcome and shared choice by game group before rendering any study. It checks unique series and game numbers, sample sizes, accessible series and the direction of each high-confidence comparison after leaving out one series. If the counts disagree, the old brief disappears and Retry becomes available. The patterned key separates passes and removals when comparing open turns. The same champion keeps the same ticket number as the order changes.
+In 0.2.0, the interface independently counts every outcome and shared choice by game group before rendering any study. It checks unique series and game numbers, sample sizes, accessible series and the direction after leaving out each series. It recomputes the confidence label from those checks and independent availability. A label that is too cautious or too strong blocks display. If the counts disagree, the old brief disappears and Retry becomes available. The patterned key separates passes and removals when comparing open turns. The same champion keeps the same ticket number as the order changes.
 
 ### Reconstruct one complete draft at a time
 

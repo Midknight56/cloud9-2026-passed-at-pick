@@ -236,11 +236,12 @@ function reconciles(rows: Row[], summary: Scope) {
       v.open !== summary.counts[i].open || v.series !== summary.counts[i].series)) return false
   if (common.left !== summary.common.left || common.right !== summary.common.right ||
       common.both !== summary.common.both || common.neither !== summary.common.neither) return false
-  if (!summary.robust) return true
-  return rows.every((r) => r.independent) && direction !== 0 &&
+  // Both a missing warning and an unwarranted warning misstate the ledger.
+  const robust = rows.every((r) => r.independent) && direction !== 0 &&
     counts.every((v) => v.open >= 10 && v.series >= 3) && decisive.size >= 3 &&
     common.left + common.right >= 10 &&
     [...series].every((s) => tally(rows.filter((r) => r.s !== s)).direction === direction)
+  return summary.robust === robust
 }
 
 function usableStudy(c: Card, historical: boolean) {
