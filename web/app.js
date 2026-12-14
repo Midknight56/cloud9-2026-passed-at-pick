@@ -50,11 +50,28 @@ function method(text) {
         '</details>');
 }
 function showRecovery() {
+    cards = [];
+    historyMode = false;
+    report = {};
+    pinned.clear();
     root.innerHTML =
         '<section role="alert"><h2>Study unavailable</h2><p>Check the local server and case file, then retry.</p><button id="retry">Retry</button></section>';
     el('#retry')?.addEventListener('click', (event) => {
         event.stopPropagation();
         location.reload();
+    });
+}
+// Do not leave a previous brief printable if a later selection or redraw fails.
+function onStudy(type, handle) {
+    root.addEventListener(type, (event) => {
+        if (!cards[ix])
+            return;
+        try {
+            handle(event);
+        }
+        catch {
+            showRecovery();
+        }
     });
 }
 async function boot() {
@@ -63,11 +80,16 @@ async function boot() {
         if (!r.ok)
             return showRecovery();
         const d = await r.json();
-        historyMode = d.kind === 'historical';
-        if (!Array.isArray(d.cards) || !d.cards.length)
+        if (d?.kind !== 'practice' && d?.kind !== 'historical')
             return showRecovery();
+        if (d.kind === 'historical' && (!d.report || typeof d.report !== 'object' || Array.isArray(d.report) ||
+            !Object.values(d.report).every(count)))
+            return showRecovery();
+        if (!Array.isArray(d.cards) || !d.cards.length || !d.cards.every(usableStudy))
+            return showRecovery();
+        historyMode = d.kind === 'historical';
         cards = d.cards;
-        report = d.report;
+        report = d.report ?? {};
         const param = Number(new URLSearchParams(location.search).get('case'));
         ix = Number.isInteger(param) && param >= 0 && param < cards.length ? param : 0;
         render();
@@ -128,6 +150,24 @@ const names = {
     selected: 'Selected',
     passed: 'Passed',
 };
+const count = (v) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
+const label = (v) => typeof v === 'string' && v.trim().length > 0;
+function usableScope(s) {
+    return (!!s && count(s.games) && count(s.series) && typeof s.robust === 'boolean' &&
+        !!s.common && [s.common.left, s.common.right, s.common.both, s.common.neither].every(count) &&
+        Array.isArray(s.counts) && s.counts.length === 2 &&
+        s.counts.every((c) => c && count(c.open) && count(c.series) && keys.every((k) => count(c[k]))));
+}
+function usableStudy(c) {
+    return (!!c && [c.team, c.event, c.patch, c.role].every(label) && count(c.roster) &&
+        [c.dates, c.pair].every((pair) => Array.isArray(pair) && pair.length === 2 && pair.every(label)) &&
+        Array.isArray(c.unresolved) && c.unresolved.every(count) &&
+        Array.isArray(c.scopes) && c.scopes.length === 3 && c.scopes.every(usableScope) &&
+        Array.isArray(c.rows) && c.rows.length > 0 &&
+        c.rows.every((row) => row && count(row.s) && count(row.n) && label(row.side) &&
+            Array.isArray(row.outcomes) && row.outcomes.length === 2 &&
+            row.outcomes.every((o) => Array.isArray(o) && keys.includes(o[0]) && label(o[1]))));
+}
 let conditional = false, scope = 0, active = 'all', pinned = new Set();
 const stamp = (r) => 'S' + r.s + ' · G' + r.n;
 function render() {
@@ -186,7 +226,7 @@ function reset(i) {
     pinned.clear();
     saveRoute();
 }
-root.addEventListener('change', (e) => {
+onStudy('change', (e) => {
     const t = e.target;
     if (t.id === 'study')
         reset(+t.value);
@@ -200,9 +240,9 @@ root.addEventListener('change', (e) => {
     }
     redraw(t);
 });
-root.addEventListener('click', (e) => {
+onStudy('click', (e) => {
     const t = e.target.closest('button');
-    if (!t || !cards[ix])
+    if (!t)
         return;
     if (t.id === 'reset')
         reset(0);

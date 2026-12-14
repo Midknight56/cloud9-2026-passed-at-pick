@@ -178,9 +178,10 @@ try {
   }
   await page.keyboard.press('Tab')
   assert.ok(await page.evaluate(() => document.activeElement !== document.body))
-  await select('#study', 1)
+  const selected = cases.cards.length > 1 ? '1' : '0'
+  await select('#study', selected)
   await page.reload()
-  await page.waitForFunction(() => document.querySelector('#study')?.value === '1', undefined, {
+  await page.waitForFunction((id) => document.querySelector('#study')?.value === id, selected, {
     timeout: 6000,
   })
   await page.route('**/cases', (route) => route.fulfill({ status: 503, body: 'test' }))
@@ -194,6 +195,45 @@ try {
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
     await page.getByText('Offline.', { exact: false }).waitFor({ timeout: 8000 })
     assert.equal(await page.locator('#study').count(), 0)
+  } else {
+    const missing = structuredClone(cases)
+    delete missing.cards[1].scopes
+    const partial = structuredClone(cases)
+    partial.cards[1].scopes[2].counts[1] = null
+    const badRow = structuredClone(cases)
+    badRow.cards[1].rows[0].outcomes.pop()
+    for (const data of [missing, partial, badRow, { ...cases, kind: 'unknown' }]) {
+      await page.route('**/cases', (r) => r.fulfill({ json: data }))
+      await page.goto(url) // Start at the intact first card.
+      await page.locator('#retry').waitFor({ timeout: 5000 })
+      assert.equal(await page.locator('#study, #print, .ledger, .brief').count(), 0)
+      await page.unroute('**/cases')
+    }
+    const single = { ...cases, cards: [{ ...cases.cards[0], optionalNote: null }] }
+    await page.route('**/cases', (r) => r.fulfill({ json: single }))
+    await click('#retry')
+    await page.locator('#study').waitFor({ timeout: 5000 })
+    assert.equal(await page.locator('#study option').count(), 1)
+    await click('#s2')
+    assert.ok(await page.locator('#print').isEnabled())
+    await page.unroute('**/cases')
+
+    // A failed redraw after a successful load must also discard the old print view.
+    await page.locator('#app').evaluate((root) => {
+      Object.defineProperty(root, 'innerHTML', {
+        configurable: true,
+        set() {
+          delete this.innerHTML
+          throw new Error('Simulated render failure')
+        },
+      })
+    })
+    await click('#change')
+    await page.locator('#retry').waitFor({ timeout: 5000 })
+    assert.equal(await page.locator('#study, #print, .ledger, .brief').count(), 0)
+    await click('#retry')
+    await page.locator('#study').waitFor({ timeout: 5000 })
+    assert.equal(await page.locator('#study option').count(), cases.cards.length)
   }
   assert.deepEqual(errors, [])
   console.log(
