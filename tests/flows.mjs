@@ -16,6 +16,7 @@ const run = spawn(
     'serve.py',
     '--port',
     String(port),
+    '--fixture',
     ...(historical ? ['--source', process.env.STUDY_SOURCE] : []),
   ],
   { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] },
@@ -48,7 +49,7 @@ try {
   assert.match(response.headers.get('cache-control'), /no-store/)
   const cases = await response.json()
   assert.equal(cases.kind, historical ? 'historical' : 'practice')
-  browser = await chromium.launch({ headless: true, args: ['--disable-gpu'] })
+  browser = await chromium.launch({ headless: true, args: ['--disable-gpu', '--mute-audio'] })
   const page = await browser.newPage({
     viewport: { width: 1440, height: 950 },
     reducedMotion: 'reduce',

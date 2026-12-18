@@ -1,0 +1,31 @@
+# Task 06: real pair study, top 15 table, favicon
+
+Repo: this one (`passed-at-pick`). Branch: `task/06-pairs` (already created; stay on it). Do NOT run `git commit`, `git push`, `git checkout` or `git merge`. The lead does that. Python, TypeScript, HTML, CSS, tests.
+
+## Part A. The pair study runs on the real drafts
+
+Today `/pairs.html` serves made up practice cards (labels `Practice · Invented data`). The public build must show a real study.
+
+1. `prepare_public.py` also writes `public-data/pairs.json`: `{"version": 1, "kind": "public", "cards": <cards>, "report": <report counts>}`. The cards come from `analysis.audit.shortlist(collect(), scope=None, local_refs=False)` and the report from `collect()["report"]` (existing code in `analysis/`; do not change it, call it). Cards carry no series id, game id or event id (check this in a test: no key named `match`, `series_id`, `game_id` anywhere in the file). `collect()` reads `STL_DATA_DIR` itself. Add its summary to the notice text (one line: `Pair study: <n> studies from LCS 2026 drafts.`) through `analysis/notice-template.md`. The file stays under 100 KB. The run must still give the same bytes on a second run.
+2. `serve.py`: `/cases` serves `public-data/pairs.json` and `/status` answers `{"kind":"public"}` when no `--source` is given and the file exists. The old flags `--source` and `--prepare` keep working as they do now. The made up practice cards (`analysis/sample.py`) are used only when the server starts with the new flag `--fixture` (used by the old tests). Without the flag and without `public-data/pairs.json`, `/cases` answers 404.
+3. `src/app.ts` accepts `kind` `"public"`: it is shown like a study with real names, but with no match references and no permission refresh (`/status` is not polled). Labels: the source chip reads `Real drafts · <event of the card>` (for example `Real drafts · LCS - Split 2 2026`). The method fold says: what open means, that only observed removals count, that these are a few champion pairs from real drafts, with no word `practice`, `invented`, `sample`, `demo`, `simulated`. The old practice texts stay only for kind `practice` (used with `--fixture`), so `app.ts` strings for practice remain in source but are never shown in the public build. Keep `usableStudy` strict for the other kinds. Replace the text `in this sample` shown for kind `public` by `in this study`.
+4. `package_demo.py` and `tests/check_package.py`, `tests/package.mjs`: the archive's `cases` is now the content of `public-data/pairs.json` and `status` is `{"kind":"public"}`. The package test runs the pair exercises on `/pairs.html` against the real cards (read the card list from `cases` and adapt the expected numbers from the exercises with the practice cards, or reduce those exercises to checks that hold for any card: tickets render, the filter works, a pin adds to the brief, print sheet has one page). Keep the 404 recovery and missing artwork checks.
+5. The old tests that need the practice cards (`tests/flows.mjs`, `tests/ledger.mjs`, `tests/artwork.mjs`, unit tests) start the server with `--fixture` and keep passing. Do not delete any of their assertions.
+
+### Tests first (fail before the code)
+
+- `tests/pairs-public.mjs` (Playwright headless, `--mute-audio`, no window; script `"test:pairs": "npm run build && node tests/pairs-public.mjs"`): start `serve.py` without flags; `/pairs.html` shows a team name that is in `public-data/drafts.json` `teams` and a champion name from `champions`; the page text (including the method fold, opened) matches none of `/invented|practice|sample|demo|simulated/i`; `/cases` has `kind` `public` and no `match` keys; a click on a ticket and on `Passed` filter works; zero `pageerror`; no request outside the origin; axe has no serious or critical issue.
+- `tests/test_pairs_public.py`: the file written by `prepare_public.py` on the fixture feed of `tests/feed_fixture.py` (if collect needs `meta/games.csv`, extend the fixture writer) or, if that is not practical, a test on the real file that is skipped without `public-data/pairs.json`: kind, no id keys, size under 100 KB, 7 cards or more, each card has 2 pair champions that exist in `drafts.json`.
+
+## Part B. The table shows 15 rows first
+
+In `src/wide.ts` (Table view only): after sorting and filtering, rows beyond the 15th get the class `extra` and are hidden, and a button `Show all <N>` (N = number of rows after the filters) appears under the table. A click shows every row and the button reads `Show the top 15`. The state is kept in the URL as `all=1`. When there are 15 rows or fewer there is no button. In print the full table prints (`@media print { tr.extra { display: table-row } }` plus the button hidden). Changing a filter, sort or search keeps the current show state. Tests in `tests/wide-flow.mjs`: default page has exactly 15 visible rows in `tbody` (count rows that are visible), the button says `Show all` plus the right number, a click gives N visible rows and `all=1` in the URL, a reload keeps it, and with `page.emulateMedia({ media: 'print' })` all N rows are visible even without the click. Update any earlier assertion that counted all rows. Do not change `src/wide-core.ts`.
+
+## Part C. Favicon
+
+`web/favicon.ico` exists (made by the lead). Add `<link rel="icon" href="/favicon.ico" sizes="32x32">` besides the existing svg icon link in `web/index.html` and `web/pairs.html`. `serve.py` serves `/favicon.ico` with `image/x-icon` (add it to the allowed paths). Add it to the file list of `package_demo.py` and the package checks. Tests: in `tests/wide-flow.mjs` and `tests/pairs-public.mjs` collect console messages of type `error` and failed requests; both must be empty on a fresh load of `/` and `/pairs.html`; and `GET /favicon.ico` answers 200 with `image/x-icon`.
+
+## Done when
+
+- All pass: `python -m unittest discover -s tests`, `npm run test:core`, `npm run test:wide`, `npm run test:views`, `npm run test:pairs`, `npm run test:browser`, `npm run demo`, `npm run test:package`, and `python prepare_public.py` run with `STL_DATA_DIR` set gives the same bytes twice.
+- Report assertion counts and the new files. Plain short sentences in any user text, no dashes between words.

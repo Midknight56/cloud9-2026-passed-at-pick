@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import os from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
@@ -15,9 +16,14 @@ try {
   const context = await browser.newContext({ hasTouch: true, viewport: { width: 1440, height: 950 } })
   const page = await context.newPage()
   const errors = []
+  const failedRequests = []
   const externalRequests = []
   page.setDefaultTimeout(6000)
   page.on('pageerror', (error) => errors.push(error.name))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  page.on('requestfailed', (request) => failedRequests.push(request.url()))
   page.on('request', (request) => {
     if (new URL(request.url()).origin !== origin) externalRequests.push(request.url())
   })
@@ -27,6 +33,9 @@ try {
   })
 
   await page.goto(origin + '/')
+  const favicon = await context.request.get(origin + '/favicon.ico')
+  assert.equal(favicon.status(), 200)
+  assert.match(favicon.headers()['content-type'], /image\/x-icon/i)
   await page.locator('#app tbody tr').first().waitFor()
   assert.equal(
     (await page.getByRole('heading', { level: 1 }).innerText()).trim(),
@@ -55,46 +64,36 @@ try {
     (await navigator.serviceWorker.getRegistrations()).length,
   ]), ['', 0, 0])
   assert.deepEqual(errors, [])
+  assert.deepEqual(failedRequests, [])
   assert.deepEqual(externalRequests, [])
 
   await page.goto(origin + '/pairs.html')
   const tap = (selector) => page.locator(selector).tap()
-  const tickets = () => page.locator('.ticket').evaluateAll((items) => items.map((item) => [
-    item.querySelector('h2').textContent, item.querySelector('.basis').firstChild.textContent,
-  ]))
-  const expect = (first, second) => [['Vesper', first], ['Briarwood', second]]
+  const cases = JSON.parse(await readFile(join(folder, 'cases'), 'utf8'))
   await page.locator('#study').waitFor()
-  assert.equal(await page.locator('#study option').count(), 2)
-  for (const [i, team] of ['Northstar', 'Southbank'].entries()) {
-    await page.locator('#study').selectOption(String(i))
-    assert.ok((await page.locator('.hero p').innerText()).includes(team))
-    assert.equal(await page.locator('.pinned-draft').count(), 0)
-    assert.deepEqual(await tickets(), expect('2 / 10', '4 / 10').reverse())
-    await tap('#change')
-    assert.deepEqual(await tickets(), expect('2 / 2', '4 / 8'))
-    await tap('#k0-passed')
-    assert.ok(await page.locator('.empty').isVisible())
-    await page.locator('#filter').selectOption('passed')
-    assert.equal(await page.locator('.pin').count(), 4)
-    assert.ok(await page.locator('.pin').first().evaluate((label) =>
-      label.offsetHeight >= 44 && label.offsetWidth >= 44))
-    assert.match(await page.locator('tbody tr:first-child').innerText(), i ? /Rival took later/ : /Selected later/)
-    await tap('#pick-1-1')
-    await tap('#k0-rival')
-    await tap('#pick-8-1')
-    await tap('#back-to-tickets')
-    await tap('#s1')
-    assert.deepEqual(await tickets(), expect('1 / 1', '2 / 3'))
-    await tap('#s2')
-    assert.deepEqual(await tickets(), expect('1 / 1', '2 / 5'))
-    assert.match(await page.locator('.scope').innerText(), /Game 2 only/)
-    await tap('#s0')
-    await tap('#pick-2-2')
-    await tap('#pick-5-2')
-    assert.equal(await page.locator('.pinned-draft').count(), 4)
-    const pdf = await page.pdf({ path: join(folder, team + '-package.pdf'), format: 'A4', printBackground: false })
-    assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length, 1)
-  }
+  assert.deepEqual(errors, [])
+  assert.deepEqual(failedRequests, [])
+  assert.equal(await page.locator('#study option').count(), cases.cards.length)
+  const card = cases.cards[0]
+  assert.ok((await page.locator('.hero p').innerText()).includes(card.team))
+  assert.deepEqual(
+    new Set(await page.locator('.ticket h2').allTextContents()),
+    new Set(card.pair),
+  )
+  assert.equal(await page.locator('.ticket').count(), 2)
+  const activeTicket = await page.locator('.ticket').first().locator('.fates button').evaluateAll((buttons) =>
+    buttons.find((button) => Number(button.querySelector('b').textContent) > 0)?.id)
+  assert.ok(activeTicket, 'a ticket has an outcome to filter')
+  await tap('#' + activeTicket)
+  assert.equal(await page.locator('#' + activeTicket).getAttribute('aria-pressed'), 'true')
+  await page.locator('#filter').selectOption('all')
+  const ledgerRows = page.locator('.ledger tbody tr')
+  assert.ok(await ledgerRows.count() > 0, 'real card rows render')
+  const pin = ledgerRows.first().locator('input[type="checkbox"]')
+  await pin.check()
+  assert.equal(await page.locator('.pinned-draft').count(), 1, 'a saved row appears in the brief')
+  const pdf = await page.pdf({ path: join(folder, 'pair-package.pdf'), format: 'A4', printBackground: false })
+  assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length, 1)
   await page.setViewportSize({ width: 1440, height: 950 })
   await checkArtwork(page)
   await page.route('**/dispenser.svg', (route) => route.abort())
@@ -107,20 +106,20 @@ try {
   await page.locator('#study').waitFor()
   await page.waitForLoadState('networkidle')
   await checkArtwork(page, 'missing')
-  await tap('#change')
-  assert.deepEqual(await tickets(), expect('2 / 2', '4 / 8'))
   await page.screenshot({ path: join(folder, 'no-illustration.png') })
-  assert.equal(await page.locator('#study').inputValue(), '1')
-  assert.equal(await page.locator('.pinned-draft').count(), 0)
+  assert.ok((await page.locator('.source').innerText()).startsWith('Real drafts ·'))
   assert.deepEqual(await page.evaluate(async () => [localStorage.length, sessionStorage.length,
     (await navigator.serviceWorker.getRegistrations()).length, (await caches.keys()).length]), [0, 0, 0, 0])
   await page.unroute('**/dispenser.svg')
+  errors.length = 0
+  failedRequests.length = 0
+  externalRequests.length = 0
   await page.reload()
   await page.locator('#study').waitFor()
   await checkArtwork(page)
   assert.deepEqual(errors, [])
   assert.deepEqual(externalRequests, [])
-  console.log('PASS real data headline and ledger, 390 pixel layout, no storage or external requests, two packaged exercises, mobile touch, 3 groups, 4 pins, 2 A4 sheets, 404 recovery and artwork recovery', browser.version())
+  console.log('PASS real data headline and ledger, 390 pixel layout, no storage or external requests, real pair ticket filter, pin, one page, 404 recovery and artwork recovery', browser.version())
 } finally {
   await browser.close()
 }

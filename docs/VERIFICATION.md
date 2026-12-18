@@ -1,5 +1,9 @@
 # Passed at Pick verification
 
+## 0.4.1
+
+Run on 18 December 2026: `python -m unittest discover -s tests` (49 tests, 3 need the starter data), `npm run test:core` (7), `npm run test:wide` (63 assertions, includes the top 15 rows, print and a stylesheet check), `npm run test:views` (132), `npm run test:pairs` (real pair study: a real team name, no prohibited word, no console error), `npm run test:browser` (old pair study exercises on the fixture), `npm run demo` and `npm run test:package`. Outside check: 10 of 10 ([OUTSIDE-CHECK.md](OUTSIDE-CHECK.md)).
+
 December 18, 2026 · Windows · Local checks
 
 ## 0.4.0

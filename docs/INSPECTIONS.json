@@ -150,5 +150,56 @@
         "count": 4
       }
     ]
+  },
+  {
+    "local_start": "2026-12-18T14:20:40-04:00",
+    "tool": "PyCharm",
+    "version": "2026.3.1",
+    "area": "analysis",
+    "completed": true,
+    "log_sha256": "81ccd08b83744123dac513169f93f5871110978c8c04c89226ee8167a1f4b22c",
+    "reports": []
+  },
+  {
+    "local_start": "2026-12-18T14:21:10-04:00",
+    "tool": "WebStorm",
+    "version": "2026.3.1",
+    "area": "src",
+    "completed": true,
+    "log_sha256": "6cf26ac5ee045623a8055f317997a22d500b2e17351671acec9e0a1f4c77c78f",
+    "reports": [
+      {
+        "inspection": "HtmlUnknownAttribute",
+        "lines": [
+          121,
+          164,
+          165,
+          166,
+          169,
+          170,
+          171,
+          201,
+          236,
+          268,
+          398,
+          399,
+          400,
+          401,
+          486
+        ],
+        "count": 15
+      },
+      {
+        "inspection": "HtmlWrongAttributeValue",
+        "lines": [
+          290,
+          447,
+          465,
+          473,
+          475
+        ],
+        "count": 5
+      }
+    ]
   }
 ]

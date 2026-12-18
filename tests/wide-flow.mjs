@@ -42,6 +42,7 @@ const run = spawn(process.env.PYTHON_EXE || 'python', ['serve.py', '--port', Str
 const done = new Promise((resolve) => run.once('exit', resolve))
 const folder = 'test-results'
 const errors = []
+const failedRequests = []
 let serverErrors = ''
 let browser
 
@@ -63,6 +64,9 @@ try {
   })
 
   equal((await fetch(`${url}/pairs.html`)).status, 200, 'pair study route is available')
+  const favicon = await fetch(`${url}/favicon.ico`)
+  equal(favicon.status, 200, 'favicon route is available')
+  check(/image\/x-icon/i.test(favicon.headers.get('content-type') || ''), 'favicon has image/x-icon content type')
   for (const file of ['drafts.json', 'wide.json']) {
     const response = await fetch(`${url}/data/${file}`)
     equal(response.status, 200, `${file} route is available`)
@@ -83,9 +87,49 @@ try {
   page.on('request', (request) => {
     if (new URL(request.url()).origin !== url) errors.push(`external request: ${request.url()}`)
   })
+  page.on('requestfailed', (request) => failedRequests.push(`${request.url()}: ${request.failure()?.errorText}`))
   await page.addInitScript({ path: require.resolve('axe-core/axe.min.js') })
   await page.goto(`${url}/`)
   await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 10000 })
+  await page.locator('#table-wrap tbody tr').first().waitFor({ timeout: 10000 })
+  const visibleTableRows = () => page.locator('#table-wrap tbody tr').evaluateAll((rows) => rows.filter((row) => {
+    const style = getComputedStyle(row)
+    const rect = row.getBoundingClientRect()
+    return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0
+  }).length)
+  const totalTableRows = await page.locator('#table-wrap tbody tr').count()
+  check(totalTableRows > 15, `default table has ${totalTableRows} rows`)
+  equal(await visibleTableRows(), 15, 'default table shows exactly the top 15 rows')
+  const showAll = page.getByRole('button', { name: `Show all ${totalTableRows}`, exact: true })
+  equal(await showAll.count(), 1, 'show all button reports the filtered row count')
+  await showAll.click()
+  equal(await visibleTableRows(), totalTableRows, 'show all reveals every row')
+  equal(new URL(page.url()).searchParams.get('all'), '1', 'show all is saved in the URL')
+  await page.reload()
+  await page.getByRole('heading', { level: 1 }).waitFor()
+  equal(await visibleTableRows(), totalTableRows, 'reload preserves show all')
+  equal(await page.getByRole('button', { name: 'Show the top 15', exact: true }).count(), 1, 'button offers the top 15 view')
+  await page.getByRole('button', { name: 'Picked', exact: true }).click()
+  equal(new URL(page.url()).searchParams.get('all'), '1', 'sorting preserves show all')
+  const championName = (await page.locator('#table-wrap tbody tr').first().locator('th,td').first().innerText()).trim()
+  await page.locator('#find-champion').fill(championName)
+  equal(new URL(page.url()).searchParams.get('all'), '1', 'search preserves show all')
+  equal(await visibleTableRows(), 1, 'search filters the full table')
+  equal(await page.locator('#toggle-all-rows').count(), 0, 'no expansion button appears for 15 or fewer rows')
+  await page.locator('#find-champion').fill('')
+  equal(await visibleTableRows(), totalTableRows, 'clearing search restores the full table')
+  await page.locator('#show-minimum').selectOption('5')
+  equal(new URL(page.url()).searchParams.get('all'), '1', 'row filter preserves show all')
+  await page.locator('#show-minimum').selectOption('picked')
+  await page.getByRole('button', { name: 'Show the top 15', exact: true }).click()
+  equal(await visibleTableRows(), 15, 'top 15 button hides rows again')
+  await page.emulateMedia({ media: 'print' })
+  equal(await visibleTableRows(), totalTableRows, 'print shows every row while the table is collapsed')
+  equal(await page.locator('#toggle-all-rows').evaluate((button) => getComputedStyle(button).display), 'none', 'print hides the expansion button')
+  await page.emulateMedia({ media: null })
+  equal(await visibleTableRows(), 15, 'screen view remains collapsed after printing')
+  equal(new URL(page.url()).searchParams.get('all'), null, 'top 15 state is removed from the URL')
+  await page.getByRole('button', { name: `Show all ${totalTableRows}`, exact: true }).click()
   // The stylesheet must parse and apply: a broken block leaves the page with no styles.
   const styled = await page.evaluate(() => {
     const heading = getComputedStyle(document.querySelector('h1'))
@@ -132,6 +176,7 @@ try {
   const lecTeams = await page.locator('#team option').allTextContents()
   check(JSON.stringify(lecTeams) !== JSON.stringify(lcsTeams), 'league selection changes the available teams')
   check(!errors.length, `browser errors: ${errors.join('\n')}`)
+  check(!failedRequests.length, `failed requests: ${failedRequests.join('\n')}`)
 
   await page.goto(`${url}/`)
   await page.getByRole('heading', { level: 1 }).waitFor()
@@ -188,6 +233,7 @@ try {
   check(mobile.main.left >= 16 && mobile.main.right <= 374, 'mobile content keeps 16 pixel side margins')
   check(mobile.wrapperScrolls, 'mobile table scrolls within its wrapper')
   check(!errors.length, `browser errors: ${errors.join('\n')}`)
+  check(!failedRequests.length, `failed requests: ${failedRequests.join('\n')}`)
   console.log(`wide-flow passed ${assertions} assertions; screenshot: ${folder}/main-1440.png`)
 } catch (error) {
   console.error(`wide-flow failed after ${assertions} assertions`)

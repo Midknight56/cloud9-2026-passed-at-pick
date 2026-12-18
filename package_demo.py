@@ -5,8 +5,6 @@ from hashlib import sha256
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from analysis.sample import sample_cases
-
 PROJECT = Path(__file__).resolve().parent
 WEB_FILES = {
     "index.html": PROJECT / "web" / "index.html",
@@ -18,6 +16,7 @@ WEB_FILES = {
     "style.css": PROJECT / "web" / "style.css",
     "mark.svg": PROJECT / "web" / "mark.svg",
     "dispenser.svg": PROJECT / "web" / "dispenser.svg",
+    "favicon.ico": PROJECT / "web" / "favicon.ico",
 }
 PUBLIC_FILES = {
     "data/drafts.json": PROJECT / "public-data" / "drafts.json",
@@ -50,12 +49,11 @@ def build():
     }
     notices = ROOT_FILES["THIRD-PARTY-NOTICES.md"].read_text(encoding="utf-8")
     items["THIRD-PARTY-NOTICES.md"] = notices.replace("(web/", "(").encode("utf-8")
-    items["cases"] = json.dumps(
-        {"kind": "practice", "cards": sample_cases(), "report": {}},
-        separators=(",", ":"),
-        ensure_ascii=False,
-    ).encode()
-    items["status"] = b'{"kind":"practice"}'
+    pairs = PROJECT / "public-data" / "pairs.json"
+    if not pairs.is_file():
+        raise FileNotFoundError(f"Missing package source for cases: {pairs}")
+    items["cases"] = pairs.read_bytes()
+    items["status"] = b'{"kind":"public"}'
     items["_headers"] = (
         b"/*\n  Cache-Control: no-store\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'\n"
     )

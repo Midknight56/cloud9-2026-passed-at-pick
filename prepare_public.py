@@ -6,7 +6,9 @@ import re
 import sys
 from pathlib import Path
 
+from analysis.audit import shortlist
 from analysis.drafts import load_all
+from analysis.replay import collect
 from analysis.wide import build_wide
 
 
@@ -134,7 +136,7 @@ def _write_json(path, value):
     path.write_bytes(payload)
 
 
-def _notice_text(series_count, games):
+def _notice_text(series_count, games, pair_count):
     template = NOTICE_PATH.read_text(encoding="utf-8")
     dates = sorted(game["date"] for game in games if game["date"])
     first = dates[0] if dates else "not available"
@@ -142,27 +144,51 @@ def _notice_text(series_count, games):
     return (
         template.replace("{{SERIES}}", str(series_count))
         .replace("{{GAMES}}", str(len(games)))
+        .replace("{{PAIRS}}", str(pair_count))
         .replace("{{FIRST}}", first)
         .replace("{{LAST}}", last)
     )
 
 
 def prepare(data_dir, output_dir=None, repository=None):
-    """Prepare the two compact files and a filled notice in the output folder."""
+    """Prepare compact public files and a filled notice in the output folder."""
     repo = Path(repository).resolve() if repository is not None else REPOSITORY
     data = _data_directory(str(data_dir) if data_dir is not None else "", repo)
     output = Path(output_dir).resolve() if output_dir is not None else repo / "public-data"
     games, report = load_all(data)
     wide = build_wide(games)
     public = _public_drafts(games)
+    previous_data_dir = os.environ.get("STL_DATA_DIR")
+    os.environ["STL_DATA_DIR"] = str(data)
+    try:
+        pair_data = collect()
+    finally:
+        if previous_data_dir is None:
+            os.environ.pop("STL_DATA_DIR", None)
+        else:
+            os.environ["STL_DATA_DIR"] = previous_data_dir
+    pairs = {
+        "version": 1,
+        "kind": "public",
+        "cards": shortlist(pair_data, scope=None, local_refs=False),
+        "report": pair_data["report"],
+    }
     wide["version"] = 1
+    pairs_payload = json.dumps(
+        pairs, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+    if len(pairs_payload) >= 100 * 1024:
+        raise ValueError("Public pair study exceeds 100 KB")
 
     output.mkdir(parents=True, exist_ok=True)
     _write_json(output / "drafts.json", public)
     _write_json(output / "wide.json", wide)
+    (output / "pairs.json").write_bytes(pairs_payload)
     (output / "DATA-NOTICE.md").write_text(
         _notice_text(
-            report["series read"] + report["series that failed to read"], games
+            report["series read"] + report["series that failed to read"],
+            games,
+            len(pairs["cards"]),
         ),
         encoding="utf-8",
         newline="\n",

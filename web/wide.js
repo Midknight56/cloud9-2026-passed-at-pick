@@ -16,6 +16,7 @@ let filters;
 let view = 'table';
 let sortKey = 'gap';
 let sortDirection = 'descending';
+let showAllRows = false;
 let showMode = 'picked';
 let search = '';
 let claimChampion = '';
@@ -80,6 +81,9 @@ function validQueryView() {
     const requested = new URLSearchParams(location.search).get('view');
     return requested === 'fearless' || requested === 'banned' || requested === 'claim' ? requested : 'table';
 }
+function validQueryShowAll(nextView) {
+    return nextView === 'table' && new URLSearchParams(location.search).get('all') === '1';
+}
 function optionList(values, selected, anyLabel) {
     const any = anyLabel === undefined ? '' : `<option value="">${escapeHtml(anyLabel)}</option>`;
     return any + values.map((value) => `<option value="${escapeHtml(value)}"${value === selected ? ' selected' : ''}>${escapeHtml(value)}</option>`).join('');
@@ -98,6 +102,8 @@ function queryForView(nextView) {
         query.set('side', filters.side);
     if (filters.order)
         query.set('order', filters.order);
+    if (nextView === 'table' && showAllRows)
+        query.set('all', '1');
     return query.toString().replace(/\+/g, '%20');
 }
 function writeQuery() {
@@ -219,12 +225,12 @@ function tableMarkup(table) {
         { key: 'bannedBy', label: 'Banned by' },
     ];
     const heading = columns.map(({ key, label }) => `<th scope="col"${sortKey === key ? ` aria-sort="${sortDirection}"` : ' aria-sort="none"'}><button type="button" class="sort-button" data-sort="${key}">${label}</button></th>`).join('');
-    const body = rows.map((row) => {
+    const body = rows.map((row, index) => {
         const rawRate = rate(row.picks, table.games);
         const openRate = rate(row.picks, row.open);
         const gapPoints = Math.round(gap(row, table.games));
         const sign = gapPoints > 0 ? '+' : '';
-        return `<tr>
+        return `<tr${index >= 15 ? ' class="extra"' : ''}>
       <th scope="row">${escapeHtml(row.champion)}</th>
       <td>${metricButton(row, table, 'picks', `${row.picks} of ${table.games} · ${rawRate}`, `Picked, ${row.champion}, ${row.picks} of ${table.games} games`)}</td>
       <td>${metricButton(row, table, 'open', `${row.picks} of ${row.open} · ${openRate}`, `When open, ${row.champion}, ${row.picks} of ${row.open}, ${openRate}`, true)}</td>
@@ -239,12 +245,17 @@ function tableMarkup(table) {
     <caption>Every champion this team had a chance to pick</caption>
     <thead><tr>${heading}</tr></thead>
     <tbody>${body || '<tr><td class="empty-row" colspan="8">No champions match these filters.</td></tr>'}</tbody>
-  </table>`;
+  </table>${rows.length > 15
+        ? `<button type="button" id="toggle-all-rows" aria-expanded="${showAllRows}">${showAllRows ? 'Show the top 15' : `Show all ${rows.length}`}</button>`
+        : ''}`;
 }
 function renderTable() {
     const target = document.querySelector('#table-wrap');
-    if (target)
+    if (target) {
+        target.classList.toggle('show-all', showAllRows);
         target.innerHTML = tableMarkup(activeTable());
+        writeQuery();
+    }
 }
 function fearlessMarkup(table) {
     const viewData = fearless(drafts, filters);
@@ -488,7 +499,11 @@ root.addEventListener('click', (event) => {
     const button = target.closest('button');
     if (!button)
         return;
-    if (button.dataset.sort) {
+    if (button.id === 'toggle-all-rows') {
+        showAllRows = !showAllRows;
+        renderTable();
+    }
+    else if (button.dataset.sort) {
         const key = button.dataset.sort;
         if (key === sortKey)
             sortDirection = sortDirection === 'ascending' ? 'descending' : 'ascending';
@@ -525,6 +540,7 @@ async function boot() {
         drafts = parseDrafts(draftData);
         filters = validQueryFilters();
         view = validQueryView();
+        showAllRows = validQueryShowAll(view);
         dataReady = true;
         writeQuery();
         render();

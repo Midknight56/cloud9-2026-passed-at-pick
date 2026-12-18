@@ -70,7 +70,7 @@ try {
   assert.ok(await page.locator('#league').isVisible())
   assert.ok(await page.locator('#team').isVisible())
 
-  const directory = join(root, 'docs', 'evidence', '0.4.0')
+  const directory = join(root, 'docs', 'evidence', '0.4.1')
   await fs.mkdir(directory, { recursive: true })
   await page.screenshot({ path: join(directory, 'main-screen.png'), fullPage: true })
   await page.setViewportSize({ width: 390, height: 844 })
@@ -80,7 +80,7 @@ try {
   await page.screenshot({ path: join(directory, 'main-screen-390.png'), fullPage: true })
   assert.deepEqual(errors, [])
   assert.deepEqual(externalRequests, [])
-  console.log('Saved docs/evidence/0.4.0/main-screen.png and docs/evidence/0.4.0/main-screen-390.png')
+  console.log('Saved docs/evidence/0.4.1/main-screen.png and docs/evidence/0.4.1/main-screen-390.png')
 } finally {
   await browser?.close()
   if (server.exitCode === null) server.kill()

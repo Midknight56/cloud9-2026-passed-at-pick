@@ -119,6 +119,10 @@ header {
 .source {
   color: var(--quiet);
 }
+.source.real-drafts {
+  text-transform: none;
+  letter-spacing: normal;
+}
 .eyebrow {
   color: var(--accent);
 }

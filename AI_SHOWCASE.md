@@ -1,21 +1,34 @@
-# Passed at Pick | Audit the order before calculating a rate
+# How Passed at Pick 0.4.1 was built
 
-## The obstacle
+An AI lane lead planned and reviewed the work. Junie, JetBrains' coding agent on the free Junie Lite tier, wrote the first version of each task. PyCharm and WebStorm inspected the code. This page says who did what, and where the proof is.
 
-The first sort function used the same short name as an outer game loop. Reading a long chain of draft filters made it hard to tell whether the date, series and game number came from the right record. PyCharm highlighted the ambiguity. The stronger test was whether the team’s actual opening action still agreed with the reconstructed history.
+## The problem that nearly hid a bug
 
-## How the work was divided
+The first goal was to count, for every team and champion, how often the champion was really open at the team's first pick. That needs every complete draft from the real match data, read in the right order, with undone actions removed.
 
-The task was to implement the Passed at Pick design, test its assumptions independently and prepare the judge path. PyCharm 2026.3.1 analyzed the Python code. WebStorm 2026.3.1 examined the TypeScript source. Both used their command-line inspection tools on separate source snapshots. No licensed match archive or prepared study was included in the inspection projects.
+Junie's reader passed its own tests and kept 1,699 drafts. A separate research script had counted 1,709. The 10 missing drafts had a team whose side was sent as the word "none" in one feed event. The reader let that word overwrite the real side "blue", so the game was dropped as having no sides. The lane lead found the gap by comparing the totals, changed the reader to ignore a side that is not blue or red, and wrote a test that sends exactly that event. The test fails without the fix. [Reader](analysis/drafts.py) · [Test](tests/test_drafts.py) · [Real totals test](tests/test_real_totals.py)
 
-The sort key now names its own entry. WebStorm also flagged a compact assignment in the Game 1 filter. The handler now converts the selected scope explicitly. The draft reader separately checks for missing actions and reconciles all 20 actions with the completed lineups.
+## Who did what
 
-## What changed and how to check it
+| Step | Done by | Proof |
+| --- | --- | --- |
+| Task files with a test to write first | AI lane lead | [docs/tasks](docs/tasks) |
+| First version of the code for each task (6 tasks, about 99 minutes of Junie time) | Junie (Junie Lite) | [docs/JETBRAINS-LOG.md](docs/JETBRAINS-LOG.md) |
+| Review of the changes (4 Junie reviews) | Junie review | the same log |
+| Faults fixed by hand (5 log rows) | AI lane lead | the same log, rows marked "by hand" |
+| Code inspection of `analysis` and `src` | PyCharm 2026.3.1 and WebStorm 2026.3.1 | [docs/INSPECTIONS.json](docs/INSPECTIONS.json) |
+| Rules Junie follows in this repo | Written by the lane lead | [.junie/guidelines.md](.junie/guidelines.md) |
 
-PyCharm reported one shadowed name at 17:01:43 on December 13. The 17:04:47 and 17:37:42 analysis reports list none. WebStorm flagged the assignment at 17:23:37. It cleared in the 17:35:15 report, which still lists four HTML findings. The [sequence tests](tests/test_sequences.py) check ordering independently. The [verification record](docs/VERIFICATION.md) describes the draft replay and comparison checks.
+## Two mistakes that were caught
 
-Read the [implementation](analysis/audit.py), [regression test](tests/test_sequences.py), [inspection profile](.idea/inspectionProfiles/Contest.xml) and [verification notes](docs/VERIFICATION.md). See the [dated inspection index](docs/INSPECTIONS.json) and [Windows inspection launcher](scripts/inspect.ps1). The index records the tool, start time, area, diagnostic line numbers and hash of each private completion log. The line numbers refer to each original inspection snapshot. The command sequence in the [README](README.md) reproduces the practice exercise and tests. An editor user can inspect the analysis folder in PyCharm and the src folder in WebStorm with the same Contest profile. The recorded findings apply to the dated snapshots and can change with tool versions.
+A Junie review of the reader noticed that picks from a complete draft with no usable sides were not added to the Fearless history of the next games. Those champions would then look open when they were not. The fix keeps those picks in the history. A Junie review of the main screen reported that a filtered headline used a different ranking than the counting code, so the page could name another champion than the data supports. The headline now comes straight from the counting code. [Counting code](src/wide-core.ts)
 
-## Limits of the evidence
+The lane lead looked at the first screenshot of the table and saw that the champions never picked came first. The "gap" column had been built as the share of games where the champion was open and not picked. It is now the open pick rate minus the raw pick rate, as described in the task, and the test that had copied the wrong formula was corrected. [Test](tests/wide-core.test.mjs)
 
-The code review, first-use exercise and recorded tests were automated. They measure software behavior. They provide no evidence of time saved by a human coach, player endorsement or any change in match results. Historical checks used local code. The practice exercise uses invented examples.
+## What the IDE checks found
+
+PyCharm and WebStorm ran headless on the same Contest profile. The first PyCharm run on `analysis` reported redundant parentheses and one unclear sentence. They were fixed and the next run reported nothing. WebStorm reports 19 HTML attribute findings inside template strings. They are not defects in the rendered page, which the browser tests check with axe.
+
+## Limits
+
+These checks show that the software does what its tests say. They do not show that a coach saves time or that a decision improves a result. The outside check compared 10 drafts with the public Leaguepedia record and all 10 matched on picks, bans, sides and winner.

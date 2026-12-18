@@ -1,5 +1,9 @@
 # Development record · December 18, 2026
 
+## 0.4.1
+
+The pair study at `/pairs.html` now runs on real LCS 2026 drafts from `public-data/pairs.json`. The made up cards are used only by tests, through `serve.py --fixture`. The team table shows the top 15 rows with a `Show all` button and prints in full. The app has a favicon. The README and the workflow story are rewritten from the log.
+
 ## 0.4.0
 
 The main page now opens on real public draft data in a wide table. The pair study has its own page and keeps its practice exercises. The static package includes the public data files.

@@ -24,6 +24,7 @@ WEB_FILES = {
     "style.css": "style.css",
     "mark.svg": "mark.svg",
     "dispenser.svg": "dispenser.svg",
+    "favicon.ico": "favicon.ico",
 }
 DATA_FILES = {
     "data/drafts.json": "drafts.json",
@@ -40,7 +41,19 @@ FILES = set(WEB_FILES) | set(DATA_FILES) | {
 BIND = ("127.0.0.1", 9283)
 
 
+def keys(value):
+    if isinstance(value, dict):
+        yield from value
+        for item in value.values():
+            yield from keys(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from keys(item)
+
+
 class Quiet(SimpleHTTPRequestHandler):
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".ico": "image/x-icon"}
+
     def log_message(self, *_args):
         pass
 
@@ -61,15 +74,22 @@ def check():
             assert (folder / name).read_bytes() == (ROOT / "web" / source).read_bytes()
         for name, source in DATA_FILES.items():
             assert (folder / name).read_bytes() == (ROOT / "public-data" / source).read_bytes()
+        assert (folder / "cases").read_bytes() == (ROOT / "public-data" / "pairs.json").read_bytes()
         assert (folder / "LICENSE").read_bytes() == (ROOT / "LICENSE").read_bytes()
         headers = (folder / "_headers").read_text(encoding="utf-8")
         assert "Cache-Control: no-store" in headers
         assert "Content-Security-Policy:" in headers
         assert "default-src 'self'" in headers
-        assert json.loads((folder / "status").read_bytes()) == {"kind": "practice"}
-        data = json.loads((folder / "cases").read_bytes())
-        assert data["kind"] == "practice" and not data["report"]
-        assert [card["team"] for card in data["cards"]] == ["Northstar", "Southbank"]
+        assert json.loads((folder / "status").read_bytes()) == {"kind": "public"}
+        case_bytes = (folder / "cases").read_bytes()
+        data = json.loads(case_bytes)
+        drafts = json.loads((folder / "data" / "drafts.json").read_bytes())
+        assert data["kind"] == "public" and data["cards"]
+        assert len(case_bytes) < 100 * 1024
+        assert len(data["cards"]) >= 7
+        assert {"match", "series_id", "game_id"}.isdisjoint(keys(data))
+        assert all(card["team"] in drafts["teams"] for card in data["cards"])
+        assert all(set(card["pair"]).issubset(drafts["champions"]) for card in data["cards"])
         assert all("match" not in row for card in data["cards"] for row in card["rows"])
         print(len(FILES), "files", hashlib.sha256(ARCHIVE.read_bytes()).hexdigest(), flush=True)
         with ThreadingHTTPServer(BIND, partial(Quiet, directory=tmp)) as server:

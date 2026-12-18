@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from analysis.sample import sample_cases
 from prepare_public import main, prepare
 from tests.feed_fixture import game_spec, write_feed
 
@@ -19,6 +20,16 @@ def has_id_key(value):
     return False
 
 
+def all_keys(value):
+    if isinstance(value, dict):
+        yield from value
+        for item in value.values():
+            yield from all_keys(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from all_keys(item)
+
+
 class PublicPreparation(unittest.TestCase):
     def test_outputs_are_valid_stable_and_only_contain_public_fields(self):
         with TemporaryDirectory() as tmp:
@@ -28,29 +39,57 @@ class PublicPreparation(unittest.TestCase):
                 [game_spec("game-a", event="LEC - LEC Versus 2026")],
             )
             output_dir = temp_root / "public-data"
-            prepare(data_dir, output_dir=output_dir)
+            dataset = {"games": [], "labels": {}, "report": {"included series": 1}}
+            card = sample_cases()[0]
+            card["pair"] = ["Champion-game-a-6", "Champion-game-a-8"]
+            with (
+                patch("prepare_public.collect", return_value=dataset) as collect,
+                patch("prepare_public.shortlist", return_value=[card]) as shortlist,
+            ):
+                prepare(data_dir, output_dir=output_dir)
+                collect.assert_called_once_with()
+                shortlist.assert_called_once_with(dataset, scope=None, local_refs=False)
 
             drafts_path = output_dir / "drafts.json"
             wide_path = output_dir / "wide.json"
-            first_bytes = (drafts_path.read_bytes(), wide_path.read_bytes())
+            pairs_path = output_dir / "pairs.json"
+            first_bytes = (drafts_path.read_bytes(), wide_path.read_bytes(), pairs_path.read_bytes())
             drafts = json.loads(first_bytes[0])
             wide = json.loads(first_bytes[1])
+            pairs = json.loads(first_bytes[2])
             notice = (output_dir / "DATA-NOTICE.md").read_text(encoding="utf-8")
-            prepare(data_dir, output_dir=output_dir)
-            second_bytes = (drafts_path.read_bytes(), wide_path.read_bytes())
+            with (
+                patch("prepare_public.collect", return_value=dataset),
+                patch("prepare_public.shortlist", return_value=[card]),
+            ):
+                prepare(data_dir, output_dir=output_dir)
+            second_bytes = (drafts_path.read_bytes(), wide_path.read_bytes(), pairs_path.read_bytes())
 
             self.assertEqual(first_bytes, second_bytes)
             self.assertEqual(drafts["version"], 1)
             self.assertEqual(drafts["events"][0]["split"], "LEC Versus")
             self.assertEqual(wide["version"], 1)
+            self.assertEqual(
+                pairs,
+                {
+                    "version": 1,
+                    "kind": "public",
+                    "cards": [json.loads(json.dumps(card))],
+                    "report": dataset["report"],
+                },
+            )
+            self.assertLess(len(first_bytes[2]), 100 * 1024)
+            self.assertFalse(any(key in {"match", "series_id", "game_id"} for key in all_keys(pairs)))
+            self.assertTrue(set(pairs["cards"][0]["pair"]).issubset(drafts["champions"]))
             self.assertFalse(has_id_key(drafts))
             self.assertFalse(has_id_key(wide))
             self.assertNotIn("{{", notice)
             self.assertIn("Series: 1.", notice)
             self.assertIn("Games: 1 complete drafts.", notice)
+            self.assertIn("Pair study: 1 studies from LCS 2026 drafts.", notice)
             self.assertEqual(
                 {path.name for path in output_dir.iterdir()},
-                {"drafts.json", "wide.json", "DATA-NOTICE.md"},
+                {"drafts.json", "wide.json", "pairs.json", "DATA-NOTICE.md"},
             )
             forbidden = {".zst", ".jsonl", ".parquet", ".sqlite", ".duckdb"}
             self.assertFalse(any(path.suffix.lower() in forbidden for path in output_dir.iterdir()))

@@ -11,7 +11,7 @@ const option = (id, text, current) => '<option value="' +
     '>' +
     esc(text) +
     '</option>';
-let cards = [], historyMode = false, report = {}, ix = 0;
+let cards = [], historyMode = false, publicMode = false, report = {}, ix = 0;
 function redraw(source) {
     const oldId = source?.id || document.activeElement?.id;
     const x = window.scrollX, y = window.scrollY;
@@ -35,8 +35,12 @@ function redraw(source) {
     window.scrollTo(x, y);
 }
 function notice() {
-    return ('<span class="source">' +
-        (historyMode ? 'Historical study · Local use' : 'Practice · Invented data') +
+    return ('<span class="source' + (publicMode ? ' real-drafts' : '') + '">' +
+        (historyMode
+            ? 'Historical study · Local use'
+            : publicMode
+                ? 'Real drafts · ' + esc(cards[ix]?.event || '')
+                : 'Fixture study · Test data') +
         '</span>');
 }
 function method(text) {
@@ -49,12 +53,15 @@ function method(text) {
                     .map(([k, n]) => '<li>' + esc(k) + ' · ' + esc(n) + '</li>')
                     .join('') +
                 '</ul>'
-            : '<p>Names and events in practice mode are invented. This exercise demonstrates the calculation. It does not describe a real match.</p>') +
+            : publicMode
+                ? '<p>Open means the champion was still present in the recorded draft when the opening turn began. Only observed removals count. These are a few champion pairs from real drafts.</p>'
+                : '<p>This fixture is test data. It shows the calculation and describes no real match.</p>') +
         '</details>');
 }
 function showRecovery(message = 'Check the local server and case file, then retry.') {
     cards = [];
     historyMode = false;
+    publicMode = false;
     report = {};
     pinned.clear();
     root.innerHTML =
@@ -85,17 +92,18 @@ async function boot() {
         if (!r.ok)
             return showRecovery();
         const d = await r.json();
-        if (d?.kind !== 'practice' && d?.kind !== 'historical')
+        if (d?.kind !== 'practice' && d?.kind !== 'historical' && d?.kind !== 'public')
             return showRecovery();
-        if (d.kind === 'historical' && (!d.report || typeof d.report !== 'object' || Array.isArray(d.report) ||
+        if (d.kind !== 'practice' && (!d.report || typeof d.report !== 'object' || Array.isArray(d.report) ||
             !Object.values(d.report).every(count)))
             return showRecovery();
         if (!Array.isArray(d.cards) || !d.cards.length ||
-            !d.cards.every((c) => usableStudy(c, d.kind === 'historical')))
+            !d.cards.every((c) => usableStudy(c, d.kind === 'historical', d.kind === 'public')))
             return showRecovery(d.kind === 'historical'
                 ? 'Rebuild this local study with --prepare to include match references, then retry.'
                 : undefined);
         historyMode = d.kind === 'historical';
+        publicMode = d.kind === 'public';
         cards = d.cards;
         report = d.report ?? {};
         const param = Number(new URLSearchParams(location.search).get('case'));
@@ -257,7 +265,7 @@ function uniqueGames(c, historical) {
     return true;
 }
 const earlierPick = /^Game ([1-4])(?: · (Own team|Rival))?$/;
-function validTurn(row, first, historical) {
+function validTurn(row, first, observedOnly) {
     const slots = new Set();
     for (const [key, detail] of row.outcomes) {
         // analysis.audit.classify names the first applicable step of the draft.
@@ -268,7 +276,7 @@ function validTurn(row, first, historical) {
         }
         else if (key === 'passed') {
             if (detail === 'Unused') {
-                if (historical)
+                if (observedOnly)
                     return false;
             }
             else if (!['Banned later', 'Selected later', 'Rival took later'].includes(detail))
@@ -339,7 +347,7 @@ function consistentPriors(rows) {
     }
     return true;
 }
-function usableStudy(c, historical) {
+function usableStudy(c, historical, publicStudy = false) {
     return (!!c && [c.team, c.event, c.patch].every(label) && c.roster === 5 &&
         (c.role === 'First pick' || c.role === 'Second pick') &&
         [c.dates, c.pair].every((pair) => Array.isArray(pair) && pair.length === 2 && pair.every(label)) &&
@@ -351,7 +359,7 @@ function usableStudy(c, historical) {
             typeof row.independent === 'boolean' && (row.side === 'blue' || row.side === 'red') &&
             Array.isArray(row.outcomes) && row.outcomes.length === 2 &&
             row.outcomes.every((o) => Array.isArray(o) && o.length === 2 && keys.includes(o[0]) && label(o[1])) &&
-            validTurn(row, c.role === 'First pick', historical)) &&
+            validTurn(row, c.role === 'First pick', historical || publicStudy)) &&
         uniqueGames(c, historical) && consistentPriors(c.rows) &&
         c.scopes.every((summary, i) => summary.counts.every(v => v.open > 0) &&
             reconciles(c.rows.filter((r) => inScope(i, r.n)), summary)) &&
@@ -433,7 +441,7 @@ function render() {
     })
         .join('');
     const scopeName = scope === 2 && games.length && games.every((r) => r.n === 2)
-        ? 'Game 2 only in this sample' : ['All games', 'Game 1', 'Games 2–5'][scope];
+        ? `Game 2 only in this ${publicMode ? 'study' : 'fixture'}` : ['All games', 'Game 1', 'Games 2–5'][scope];
     feedback.textContent = [c.team, scopeName, conditional ? 'Open turns' : 'Verified games',
         filter.label, filtered.length + ' of ' + gamesText(summary.games), pinnedRows.length + ' pinned in scope'].join('. ');
     root.innerHTML = `<header><div class="brand"><img src="/mark.svg" alt="">Passed at Pick</div>${notice()}<button id="reset">Reset audit</button></header>
@@ -447,7 +455,7 @@ function render() {
   <p>${conditional ? 'Cards sort by share of open turns.' : 'Each share uses all verified games.'} ${removed ? 'Check the opportunity count before comparing champions.' : 'Both champions were open in every game in this group.'}</p>
   <div class="box"><h3>Both open in ${commonCount} of ${gamesText(summary.games)}</h3>${[co.left, co.right, co.both, co.neither].map((v, i) => `<div class="row"><span>${esc([c.pair[0] + ' alone', c.pair[1] + ' alone', 'Both', 'Neither'][i])}</span><b class="push">${v}</b></div>`).join('')}${sharedButton}</div>
  <p class="warning">${co.left + co.right} one-sided ${co.left + co.right === 1 ? 'choice' : 'choices'}. ${summary.robust ? 'Consistent under the stated checks.' : 'Limited or unstable evidence. Review the drafts before making a tactical choice.'}</p>
-  <p class="muted">${gamesText(c.unresolved.filter(match).length)} excluded for uncertain availability. ${historyMode ? 'Observed removals only. Open means still present in the recorded draft, verified by an action. Later choices affect inclusion. No preference ranking.' : 'Eligibility is defined by the practice scenario.'}</p></aside></div>
+  <p class="muted">${gamesText(c.unresolved.filter(match).length)} excluded for uncertain availability. ${historyMode || publicMode ? 'Observed removals only. Open means still present in the recorded draft, verified by an action. Later choices affect inclusion. No preference ranking.' : 'Eligibility is defined by the fixture.'}</p></aside></div>
   <section class="ledger"><div class="row"><h2>Turn ledger</h2><small id="result-count">${filtered.length} of ${gamesText(summary.games)}</small><label class="push screen-only">Show <select id="filter" aria-label="Show drafts" aria-describedby="result-count">${filters.map((f) => option(f.id, f.label, active)).join('')}</select></label></div>
  <p class="muted">${historyMode ? 'Use the series, game ID and date to find the source draft.' : 'Series and game numbers refer to this study.'} Select drafts for the brief. Ticket counts filter one champion.</p>
  <div class="tableWrap"><table><thead><tr><th>Game</th><th>Side</th><th>${esc(c.pair[0])}</th><th>${esc(c.pair[1])}</th><th>Save</th></tr></thead><tbody>${filtered.map((r) => `<tr><th scope="row" class="match-ref">${esc(stamp(r))}</th><td>${esc(r.side)}</td>${r.outcomes.map(([k, why]) => `<td><strong class="label ${k}">${names[k]}</strong><small>${esc(why)}</small></td>`).join('')}<td><label class="pin"><input id="pick-${r.s}-${r.n}" type="checkbox" aria-label="Save ${esc(stamp(r))}" data-save="${pinKey(r)}" ${pinned.has(pinKey(r)) ? 'checked' : ''}></label></td></tr>`).join('')}</tbody></table></div>${!filtered.length ? `<div class="empty"><p>No drafts match ${esc(filter.label)} in ${scopeName}.</p><button id="clear-filter" data-type="all">Show all outcomes</button></div>` : ''}

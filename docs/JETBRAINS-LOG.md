@@ -13,6 +13,11 @@
 | 2026-12-18 | lane lead, by hand | pap-01 fixes: side value "none" ignored, other side inferred; data notice template moved to analysis/notice-template.md; pick or ban kinds added to drafts.json; Fearless history keeps picks of side-less games | task/01-prepare | tests green, 1,709 drafts | n/a |
 | 2026-12-18 | lane lead, by hand | pap-02 and pap-03 fixes: gap formula (open rate minus raw rate), headline taken from the core, headline ignores rows with no pick | task/03-screen | tests green | n/a |
 | 2026-12-18 | lane lead, by hand | outside check script and story draft | task/03-screen | 10 of 10 games match | n/a |
-| 2026-12-18 | lane lead, by hand | inspection fixes: redundant parentheses, wording, error path in wide.ts | main | PyCharm analysis: 0 findings | n/a |
-| 2026-12-18 | PyCharm 2026.3.1 inspect (headless) | analysis folder, Contest profile | main | 0 findings | 1 |
-| 2026-12-18 | WebStorm 2026.3.1 inspect (headless) | src folder, Contest profile | main | 19 HTML findings inside template strings (known false positives, see VERIFICATION.md) | 1 |
+| 2026-12-18 | lane lead, by hand | inspection fixes: redundant parentheses, wording, error path in wide.ts | default branch | PyCharm analysis: 0 findings | n/a |
+| 2026-12-18 | PyCharm 2026.3.1 inspect (headless) | analysis folder, Contest profile | default branch | 0 findings | 1 |
+| 2026-12-18 | WebStorm 2026.3.1 inspect (headless) | src folder, Contest profile | default branch | 19 HTML findings inside template strings (known false positives, see VERIFICATION.md) | 1 |
+| 2026-12-18 14:06 | Junie task (Junie Lite) | pap-06-pairs | task/06-pairs | finished | 26.3 |
+| 2026-12-18 14:16 | Junie review (Junie Lite) | pap-06-review | task/06-pairs | finished | 5.4 |
+| 2026-12-18 | lane lead, by hand | 0.4.1: fixture wording in app.ts, stylesheet check, README and workflow story from the log | default branch | tests green | n/a |
+| 2026-12-18 | PyCharm 2026.3.1 inspect (headless) | analysis folder, Contest profile, fresh index | default branch | 0 findings | 1 |
+| 2026-12-18 | WebStorm 2026.3.1 inspect (headless) | src folder, Contest profile | default branch | 20 HTML findings inside template strings | 1 |

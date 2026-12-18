@@ -218,6 +218,18 @@ a {
   border-bottom: 1px solid var(--ink);
 }
 
+#table-wrap tbody tr.extra {
+  display: none;
+}
+
+#table-wrap.show-all tbody tr.extra {
+  display: table-row;
+}
+
+#toggle-all-rows {
+  margin: 12px 0;
+}
+
 table {
   width: 100%;
   min-width: 1100px;
@@ -608,5 +620,15 @@ dialog::backdrop {
 
   footer {
     padding: 16px;
+  }
+}
+
+@media print {
+  #table-wrap tbody tr.extra {
+    display: table-row;
+  }
+
+  #toggle-all-rows {
+    display: none;
   }
 }

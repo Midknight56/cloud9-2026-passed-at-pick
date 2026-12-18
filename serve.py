@@ -55,6 +55,9 @@ def run():
         "--source", help="Use a local prepared case file until permission ends"
     )
     parser.add_argument(
+        "--fixture", action="store_true", help="Serve the practice cards for tests"
+    )
+    parser.add_argument(
         "--open", action="store_true", help="Launch your default browser"
     )
     from analysis.scope import FIELDS, parse_scope
@@ -98,21 +101,28 @@ def run():
         target.write_text(json.dumps(item, ensure_ascii=False), encoding="utf-8")
         print(f"Prepared {len(item['cards'])} local cases.")
         return
-    from analysis.sample import sample_cases
+    fixture = None
+    if args.fixture:
+        from analysis.sample import sample_cases
 
-    sample = json.dumps(
-        {"kind": "practice", "cards": sample_cases(), "report": {}}
-    ).encode()
+        fixture = json.dumps(
+            {"kind": "practice", "cards": sample_cases(), "report": {}}
+        ).encode()
     private_file = outside(args.source) if args.source else None
+    public_file = PUBLIC_DATA / "pairs.json"
     if private_file and not private_file.is_file():
         raise SystemExit("Missing local results. Use --prepare first.")
     if is_available(private_file):
         try:
             prepared = json.loads(private_file.read_bytes())
+            required = {
+                "team", "event", "patch", "role", "dates", "pair", "rows",
+                "unresolved", "scopes", "roster",
+            }
             if (
                 prepared.get("kind") != "historical"
                 or not prepared.get("cards")
-                or not set(sample_cases()[0]) <= set(prepared["cards"][0])
+                or not required <= set(prepared["cards"][0])
             ):
                 raise ValueError
         except (ValueError, AttributeError, KeyError, TypeError, IndexError, OSError):
@@ -123,7 +133,11 @@ def run():
         raise SystemExit("Compile the app first with npm run build.")
 
     class Handler(SimpleHTTPRequestHandler):
-        extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".svg": "image/svg+xml"}
+        extensions_map = {
+            **SimpleHTTPRequestHandler.extensions_map,
+            ".ico": "image/x-icon",
+            ".svg": "image/svg+xml",
+        }
 
         def __init__(self, *a, **kw):
             super().__init__(*a, directory=str(WEB), **kw)
@@ -149,18 +163,36 @@ def run():
                 self.send_error(403)
                 return
             path = urlsplit(self.path).path
-            if path in ("/cases", "/status"):
-                data = (
-                    payload(private_file, sample)
-                    if path == "/cases"
-                    else json.dumps(
-                        {
-                            "kind": "historical"
-                            if is_available(private_file)
-                            else "practice"
-                        }
-                    ).encode()
-                )
+            if path == "/cases":
+                if private_file:
+                    data = payload(private_file, fixture)
+                elif fixture is not None:
+                    data = fixture
+                else:
+                    try:
+                        data = public_file.read_bytes()
+                    except OSError:
+                        data = None
+                if data is None:
+                    self.send_error(404)
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+            elif path == "/status":
+                if private_file:
+                    kind = (
+                        "historical" if is_available(private_file)
+                        else "practice" if fixture is not None
+                        else "unavailable"
+                    )
+                elif fixture is not None:
+                    kind = "practice"
+                else:
+                    kind = "public" if public_file.is_file() else "unavailable"
+                data = json.dumps({"kind": kind}).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.send_header("Content-Length", str(len(data)))
@@ -189,6 +221,7 @@ def run():
                 "/style.css",
                 "/mark.svg",
                 "/dispenser.svg",
+                "/favicon.ico",
             ):
                 super().do_GET()
             else:

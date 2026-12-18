@@ -43,6 +43,7 @@ let filters: Filters
 let view: View = 'table'
 let sortKey: SortKey = 'gap'
 let sortDirection: SortDirection = 'descending'
+let showAllRows = false
 let showMode: ShowMode = 'picked'
 let search = ''
 let claimChampion = ''
@@ -111,6 +112,10 @@ function validQueryView(): View {
   return requested === 'fearless' || requested === 'banned' || requested === 'claim' ? requested : 'table'
 }
 
+function validQueryShowAll(nextView: View): boolean {
+  return nextView === 'table' && new URLSearchParams(location.search).get('all') === '1'
+}
+
 function optionList(values: string[], selected: string, anyLabel?: string): string {
   const any = anyLabel === undefined ? '' : `<option value="">${escapeHtml(anyLabel)}</option>`
   return any + values.map((value) => `<option value="${escapeHtml(value)}"${value === selected ? ' selected' : ''}>${escapeHtml(value)}</option>`).join('')
@@ -126,6 +131,7 @@ function queryForView(nextView: View): string {
   if (filters.patch) query.set('patch', filters.patch)
   if (filters.side) query.set('side', filters.side)
   if (filters.order) query.set('order', filters.order)
+  if (nextView === 'table' && showAllRows) query.set('all', '1')
   return query.toString().replace(/\+/g, '%20')
 }
 
@@ -260,12 +266,12 @@ function tableMarkup(table: TeamTable): string {
     { key: 'bannedBy', label: 'Banned by' },
   ]
   const heading = columns.map(({ key, label }) => `<th scope="col"${sortKey === key ? ` aria-sort="${sortDirection}"` : ' aria-sort="none"'}><button type="button" class="sort-button" data-sort="${key}">${label}</button></th>`).join('')
-  const body = rows.map((row) => {
+  const body = rows.map((row, index) => {
     const rawRate = rate(row.picks, table.games)
     const openRate = rate(row.picks, row.open)
     const gapPoints = Math.round(gap(row, table.games))
     const sign = gapPoints > 0 ? '+' : ''
-    return `<tr>
+    return `<tr${index >= 15 ? ' class="extra"' : ''}>
       <th scope="row">${escapeHtml(row.champion)}</th>
       <td>${metricButton(row, table, 'picks', `${row.picks} of ${table.games} · ${rawRate}`, `Picked, ${row.champion}, ${row.picks} of ${table.games} games`)}</td>
       <td>${metricButton(row, table, 'open', `${row.picks} of ${row.open} · ${openRate}`, `When open, ${row.champion}, ${row.picks} of ${row.open}, ${openRate}`, true)}</td>
@@ -280,12 +286,18 @@ function tableMarkup(table: TeamTable): string {
     <caption>Every champion this team had a chance to pick</caption>
     <thead><tr>${heading}</tr></thead>
     <tbody>${body || '<tr><td class="empty-row" colspan="8">No champions match these filters.</td></tr>'}</tbody>
-  </table>`
+  </table>${rows.length > 15
+    ? `<button type="button" id="toggle-all-rows" aria-expanded="${showAllRows}">${showAllRows ? 'Show the top 15' : `Show all ${rows.length}`}</button>`
+    : ''}`
 }
 
 function renderTable(): void {
   const target = document.querySelector<HTMLElement>('#table-wrap')
-  if (target) target.innerHTML = tableMarkup(activeTable())
+  if (target) {
+    target.classList.toggle('show-all', showAllRows)
+    target.innerHTML = tableMarkup(activeTable())
+    writeQuery()
+  }
 }
 
 function fearlessMarkup(table: TeamTable): string {
@@ -522,7 +534,10 @@ root.addEventListener('click', (event) => {
   if (!(target instanceof Element)) return
   const button = target.closest<HTMLButtonElement>('button')
   if (!button) return
-  if (button.dataset.sort) {
+  if (button.id === 'toggle-all-rows') {
+    showAllRows = !showAllRows
+    renderTable()
+  } else if (button.dataset.sort) {
     const key = button.dataset.sort as SortKey
     if (key === sortKey) sortDirection = sortDirection === 'ascending' ? 'descending' : 'ascending'
     else {
@@ -559,6 +574,7 @@ async function boot(): Promise<void> {
     drafts = parseDrafts(draftData)
     filters = validQueryFilters()
     view = validQueryView()
+    showAllRows = validQueryShowAll(view)
     dataReady = true
     writeQuery()
     render()

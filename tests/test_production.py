@@ -93,7 +93,7 @@ class Production(unittest.TestCase):
             with (
                 patch.object(serve, "ThreadingHTTPServer", ProbeServer),
                 patch.object(serve, "scope_allowed", return_value=True),
-                patch("sys.argv", ["serve.py", "--source", str(source), "--port", "0"]),
+                patch("sys.argv", ["serve.py", "--source", str(source), "--fixture", "--port", "0"]),
             ):
                 serve.run()
 

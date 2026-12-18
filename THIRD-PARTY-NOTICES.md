@@ -1,6 +1,6 @@
 # Source and rights
 
-The license at the root covers only the original work in Passed at Pick. The logo is an original geometric mark in [mark.svg](web/mark.svg). The 0.3.0 [ticket dispenser](web/dispenser.svg) uses newly authored SVG paths. It was drawn for this project. Neither illustration encodes study evidence. The interface uses operating system fonts. It has no game art, replay footage, copied champion or character art, music, web fonts, advertising or tracking service. Names and events in the practice exercise are illustrative. References to organizations, competition titles or products do not grant rights in their trademarks.
+The license at the root covers only the original work in Passed at Pick. The logo is an original geometric mark in [mark.svg](web/mark.svg). The 0.3.0 [ticket dispenser](web/dispenser.svg) uses newly authored SVG paths. It was drawn for this project. Neither illustration encodes study evidence. The interface uses operating system fonts. It has no game art, replay footage, copied champion or character art, music, web fonts, advertising or tracking service. Names and events in the test fixtures are made up. References to organizations, competition titles or products do not grant rights in their trademarks.
 
 ## Processing and development dependencies
 
