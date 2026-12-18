@@ -1,0 +1,9 @@
+JetBrains code checks, run headless with the Contest profile
+
+PyCharm 2026.3.1   folder analysis    findings 0
+WebStorm 2026.3.1   folder src         findings 20
+    HtmlUnknownAttribute: 15
+    HtmlWrongAttributeValue: 5
+
+The HTML findings sit inside template strings in the source.
+The browser tests check the rendered pages with axe.

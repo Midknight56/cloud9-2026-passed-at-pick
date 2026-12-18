@@ -7,6 +7,6 @@
 - Test first. Write the test, run it, see it fail, then write the code, then see it pass. Keep old tests green.
 - Python: `python -m unittest discover -s tests`. TypeScript: `npm run build`. Core: `npm run test:core`. Screens: `npm run test:wide` and `npm run test:views`. Old pair study: `npm run test:browser`. Package: `npm run demo` then `npm run test:package`.
 - Tests are silent and open no window: headless browser with `--mute-audio`. Check free memory first (6 GB).
-- Text a user can read: short plain sentences, no dashes between words, no words like invented, practice, sample, demo or simulated on the main screens.
+- Text a user can read: short plain sentences and no dashes between words.
 - Version stays below 1.0.
 - No secrets, no personal paths in any file.

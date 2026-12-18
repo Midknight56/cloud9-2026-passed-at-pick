@@ -1,16 +1,88 @@
 {
-  "status": "draft",
-  "kind": "public source",
-  "note": "This draft uses a public account from the league itself.",
   "who": "A League of Legends coach or analyst who scouts an opponent for a series played with Fearless Draft.",
-  "problem": "In Fearless Draft a champion that was picked in one game of a series cannot be picked again by either team. A team's pick rate for a champion then hides how often the champion was really available to it. A low rate can mean the team passed on it, or that it was banned or already used.",
-  "why_it_matters": "Counting a pass only when the champion was open gives a different answer. In LCS 2026 Team Liquid Alienware picked Orianna in 8 of 56 games, but 8 of the 13 times she was open.",
-  "true_story": "Riot introduced Full Fearless Draft in 2025 to push teams to use their full champion pools. Its own example: a K'Sante and Renekton matchup in Game 1 will not be repeated for the rest of the series.",
-  "source": {
-    "title": "LoL Esports in 2025",
-    "url": "https://lolesports.com/en-US/news/lol-esports-in-2025",
-    "quote": "This format, which bans champions previously picked in a best-of series, is designed to push teams to tap into their full champion pools.",
-    "read_on": "2026-12-18"
+  "problem": "In Fearless Draft a champion used in one game of a series cannot be picked again by either team. A raw pick rate then hides how often the champion was really available. A low rate can mean the team passed, or that the champion was banned or already used.",
+  "why": "Counting a pass only when the champion was open gives a different answer. In LCS 2026 Team Liquid Alienware picked Orianna in 8 of 56 games, but 8 of the 13 times she was open.",
+  "true_story": {
+    "words": "Riot introduced Full Fearless Draft in 2025 to push teams to use their full champion pools. Its own example: a K'Sante and Renekton matchup in Game 1 will not be repeated for the rest of the series. Its quote: This format, which bans champions previously picked in a best-of series, is designed to push teams to tap into their full champion pools.",
+    "source": "https://lolesports.com/en-US/news/lol-esports-in-2025 (a public source, read 18 Dec 2026)"
   },
-  "outside_answer": "docs/OUTSIDE-CHECK.md: 10 of 10 games match the public Leaguepedia record."
+  "said": {
+    "who": "Passed at Pick is for League coaches.",
+    "problem": "A raw pick rate hides that. A champion may be banned, or already used in the series.",
+    "why": "Fearless Draft bars a champion once it is used in a series."
+  },
+  "setting": "A coach scouting an opponent: the team table with a finding, the drafts behind each number, the Fearless view, the under-banned list, the claim check and the pair study.",
+  "place": [
+    {
+      "thing": "Team table with the headline finding",
+      "at": "0:02"
+    },
+    {
+      "thing": "Ledger of the 13 drafts behind a number",
+      "at": "0:14"
+    },
+    {
+      "thing": "Gap column ranking the champions",
+      "at": "0:57"
+    },
+    {
+      "thing": "Team picker and filters",
+      "at": "1:04"
+    },
+    {
+      "thing": "Fearless view",
+      "at": "1:16"
+    },
+    {
+      "thing": "Under-banned list",
+      "at": "1:24"
+    },
+    {
+      "thing": "Pair study on real drafts",
+      "at": "1:38"
+    }
+  ],
+  "full_use": [
+    {
+      "step": "Read the finding for a team",
+      "at": "0:02"
+    },
+    {
+      "step": "Open the drafts behind a number",
+      "at": "0:14"
+    },
+    {
+      "step": "Rank champions by the gap",
+      "at": "0:57"
+    },
+    {
+      "step": "Switch team and filters",
+      "at": "1:04"
+    },
+    {
+      "step": "Check a claim before a ban",
+      "at": "1:31"
+    },
+    {
+      "step": "Run the pair study",
+      "at": "1:38"
+    }
+  ],
+  "real_data": {
+    "what": "745 League series from the Cloud9 x JetBrains GRID starter data: 1,709 complete drafts, counts only",
+    "source": "https://github.com/cloud9esports/stl-hackathon-2026-grid-starter",
+    "at": "0:02"
+  },
+  "outside_check": {
+    "answer_by": "Leaguepedia editors (a public wiki)",
+    "source": "https://lol.fandom.com/wiki/LCS/2026_Season",
+    "total": 10,
+    "matched": 10,
+    "refused": 0,
+    "wrong": 0,
+    "said": "We checked 10 drafts against the public Leaguepedia record. All 10 match.",
+    "proof": "docs/OUTSIDE-CHECK.md"
+  },
+  "status": "draft",
+  "kind": "public source"
 }
