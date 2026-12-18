@@ -93,6 +93,7 @@ def _public_drafts(games):
         if first_pick not in sides:
             raise ValueError(f"Game in series {game['series_id']} has no first pick side")
         action_sides = "".join(sides[team_id] for team_id, _, _ in game["actions"])
+        action_kinds = "".join("b" if kind == "ban" else "p" for _, kind, _ in game["actions"])
         action_champions = [
             champion_indexes[champion] for _, _, champion in game["actions"]
         ]
@@ -115,6 +116,7 @@ def _public_drafts(games):
                 "w": winner,
                 "f": sides[first_pick],
                 "o": action_sides,
+                "k": action_kinds,
                 "a": action_champions,
             }
         )

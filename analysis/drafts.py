@@ -302,6 +302,10 @@ def load_all(data_dir, progress=None):
             sides = _team_sides(raw_game)
             if sides is None:
                 report["no sides"] += 1
+                # The picks still close those champions for later games (Fearless).
+                earlier_picks.update(
+                    champion for _, kind, champion in actions if kind == "pick"
+                )
                 continue
 
             blue_id, red_id = sides
