@@ -25,3 +25,8 @@ playwright-report/
 !.idea/inspectionProfiles/Contest.xml
 .ruff_cache/
 *.pyc
+
+# JetBrains tool folders: keep only the guidelines file
+.junie/*
+!.junie/guidelines.md
+.air/cache/

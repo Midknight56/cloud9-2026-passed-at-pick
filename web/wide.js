@@ -504,14 +504,23 @@ root.addEventListener('click', (event) => {
 });
 ledger.addEventListener('close', () => returnFocus?.focus({ preventScroll: true }));
 ledgerClose.addEventListener('click', () => ledger.close());
+function showLoadError() {
+    root.innerHTML = `<section class="load-error" role="alert"><h1>Data could not load</h1><p>Check the local server, then try again.</p><button type="button" id="retry">Retry</button></section>`;
+    document.querySelector('#retry')?.addEventListener('click', () => {
+        if (!dataReady)
+            void boot();
+    });
+}
 async function boot() {
     try {
         const [draftResponse, wideResponse] = await Promise.all([
             fetch('/data/drafts.json', { cache: 'no-store' }),
             fetch('/data/wide.json', { cache: 'no-store' }),
         ]);
-        if (!draftResponse.ok || !wideResponse.ok)
-            throw new Error('Data could not load.');
+        if (!draftResponse.ok || !wideResponse.ok) {
+            showLoadError();
+            return;
+        }
         const [draftData] = await Promise.all([draftResponse.json(), wideResponse.json()]);
         drafts = parseDrafts(draftData);
         filters = validQueryFilters();
@@ -521,11 +530,7 @@ async function boot() {
         render();
     }
     catch {
-        root.innerHTML = `<section class="load-error" role="alert"><h1>Data could not load</h1><p>Check the local server, then try again.</p><button type="button" id="retry">Retry</button></section>`;
-        document.querySelector('#retry')?.addEventListener('click', () => {
-            if (!dataReady)
-                void boot();
-        });
+        showLoadError();
     }
 }
 void boot();

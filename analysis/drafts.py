@@ -194,14 +194,14 @@ def _scheduled_date(value):
 
 
 def _series_sort_key(row):
-    return (_scheduled_date(row.get("scheduled_start")), str(row.get("series_id", "")))
+    return _scheduled_date(row.get("scheduled_start")), str(row.get("series_id", ""))
 
 
 def _game_sort_key(game):
     number = game.get("number")
     if number is not None:
-        return (0, number)
-    return (1, game.get("started") or "")
+        return 0, number
+    return 1, game.get("started") or ""
 
 
 def _team_sides(game):

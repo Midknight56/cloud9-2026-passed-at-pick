@@ -86,6 +86,13 @@ try {
   await page.addInitScript({ path: require.resolve('axe-core/axe.min.js') })
   await page.goto(`${url}/`)
   await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 10000 })
+  // The stylesheet must parse and apply: a broken block leaves the page with no styles.
+  const styled = await page.evaluate(() => {
+    const heading = getComputedStyle(document.querySelector('h1'))
+    return { rules: [...document.styleSheets].reduce((sum, sheet) => sum + sheet.cssRules.length, 0), font: heading.fontFamily, size: parseFloat(heading.fontSize), color: heading.color }
+  })
+  check(styled.rules > 50, `stylesheet parsed with ${styled.rules} rules`)
+  check(/serif/i.test(styled.font) && styled.size >= 28 && styled.color === 'rgb(49, 27, 34)', `headline has its own style: ${JSON.stringify(styled)}`)
   equal(
     (await page.getByRole('heading', { level: 1 }).innerText()).trim(),
     'Team Liquid Alienware picked Orianna in 14% of games. When it was open: 8 of 13.',

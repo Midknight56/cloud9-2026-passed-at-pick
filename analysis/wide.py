@@ -20,7 +20,7 @@ Banned_by: bans made by the team (any of its ban actions) of that champion
 in its games. Banned_against: bans made by the OTHER team of that champion
 in the team's games (any ban position).
 
-Game 1 means game number 1 of the series. Later means game number 2 or more.
+Game 1 is game number 1 of the series. Later games are numbers 2 and up.
 """
 
 import re
