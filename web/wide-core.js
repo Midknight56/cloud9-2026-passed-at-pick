@@ -1,0 +1,447 @@
+const tableMeasures = new WeakMap();
+function isRecord(value) {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+function requireRecord(value, label) {
+    if (!isRecord(value))
+        throw new Error(`${label} must be an object`);
+    return value;
+}
+function requireString(value, label) {
+    if (typeof value !== 'string')
+        throw new Error(`${label} must be a string`);
+    return value;
+}
+function requireInteger(value, label) {
+    if (typeof value !== 'number' || !Number.isInteger(value))
+        throw new Error(`${label} must be an integer`);
+    return value;
+}
+function requireNames(value, label) {
+    if (!Array.isArray(value))
+        throw new Error(`${label} must be a list`);
+    const names = value.map((name, index) => requireString(name, `${label}[${index}]`));
+    if (names.some((name) => name.length === 0))
+        throw new Error(`${label} names must not be empty`);
+    if (new Set(names).size !== names.length)
+        throw new Error(`${label} names must be unique`);
+    return names;
+}
+function compareText(left, right) {
+    return left < right ? -1 : left > right ? 1 : 0;
+}
+function parseEvent(value, index) {
+    const event = requireRecord(value, `events[${index}]`);
+    return {
+        name: requireString(event.name, `events[${index}].name`),
+        league: requireString(event.league, `events[${index}].league`),
+        year: requireInteger(event.year, `events[${index}].year`),
+        split: requireString(event.split, `events[${index}].split`),
+    };
+}
+function parseGame(value, index, drafts) {
+    const game = requireRecord(value, `games[${index}]`);
+    const s = requireInteger(game.s, `games[${index}].s`);
+    const n = requireInteger(game.n, `games[${index}].n`);
+    const e = requireInteger(game.e, `games[${index}].e`);
+    const d = requireString(game.d, `games[${index}].d`);
+    const p = requireString(game.p, `games[${index}].p`);
+    const b = requireInteger(game.b, `games[${index}].b`);
+    const r = requireInteger(game.r, `games[${index}].r`);
+    const w = requireInteger(game.w, `games[${index}].w`);
+    const f = game.f;
+    const o = requireString(game.o, `games[${index}].o`);
+    const k = requireString(game.k, `games[${index}].k`);
+    if (e < 0 || e >= drafts.events.length)
+        throw new Error(`games[${index}].e is outside the events list`);
+    if (b < 0 || b >= drafts.teams.length || r < 0 || r >= drafts.teams.length || b === r) {
+        throw new Error(`games[${index}] has an invalid team index`);
+    }
+    if (w !== -1 && (w < 0 || w >= drafts.teams.length))
+        throw new Error(`games[${index}].w is outside the teams list`);
+    if (f !== 'b' && f !== 'r')
+        throw new Error(`games[${index}].f must be b or r`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d))
+        throw new Error(`games[${index}].d must use YYYY-MM-DD`);
+    if (o.length !== 20)
+        throw new Error(`games[${index}].o must contain exactly 20 characters`);
+    if (k.length !== 20)
+        throw new Error(`games[${index}].k must contain exactly 20 characters`);
+    if (![...o].every((side) => side === 'b' || side === 'r'))
+        throw new Error(`games[${index}].o may contain only b or r`);
+    if (![...k].every((kind) => kind === 'b' || kind === 'p'))
+        throw new Error(`games[${index}].k may contain only b or p`);
+    if (!Array.isArray(game.a) || game.a.length !== 20)
+        throw new Error(`games[${index}].a must contain exactly 20 champion indexes`);
+    const a = game.a.map((champion, position) => {
+        const championIndex = requireInteger(champion, `games[${index}].a[${position}]`);
+        if (championIndex < 0 || championIndex >= drafts.champions.length) {
+            throw new Error(`games[${index}].a[${position}] has a champion index outside the champions list`);
+        }
+        return championIndex;
+    });
+    return { s, n, e, d, p, b, r, w, f, o, k, a };
+}
+export function parseDrafts(value) {
+    const source = requireRecord(value, 'Draft data');
+    const champions = requireNames(source.champions, 'champions');
+    const teams = requireNames(source.teams, 'teams');
+    if (!Array.isArray(source.events))
+        throw new Error('events must be a list');
+    const events = source.events.map(parseEvent);
+    if (!Array.isArray(source.games))
+        throw new Error('games must be a list');
+    const partial = { champions, teams, events };
+    const games = source.games.map((game, index) => parseGame(game, index, partial));
+    return { champions, teams, events, games };
+}
+function priorPicks(drafts) {
+    const bySeries = new Map();
+    drafts.games.forEach((game, index) => {
+        const games = bySeries.get(game.s) ?? [];
+        games.push({ game, index });
+        bySeries.set(game.s, games);
+    });
+    const priorByIndex = new Map();
+    for (const games of bySeries.values()) {
+        games.sort((left, right) => left.game.n - right.game.n || left.index - right.index);
+        const pickedBefore = new Set();
+        let cursor = 0;
+        while (cursor < games.length) {
+            const currentNumber = games[cursor].game.n;
+            let end = cursor + 1;
+            while (end < games.length && games[end].game.n === currentNumber)
+                end += 1;
+            const prior = new Set(pickedBefore);
+            for (let position = cursor; position < end; position += 1) {
+                priorByIndex.set(games[position].index, prior);
+            }
+            for (let position = cursor; position < end; position += 1) {
+                const { game } = games[position];
+                for (let action = 0; action < 20; action += 1) {
+                    if (game.k[action] === 'p')
+                        pickedBefore.add(game.a[action]);
+                }
+            }
+            cursor = end;
+        }
+    }
+    return priorByIndex;
+}
+// The compact source omits team IDs, so these scope specific names retain the verified public table grouping.
+const teamAliasesByScope = new Map([
+    [JSON.stringify(['LCK', 2025]), new Map([
+            ['HANJIN BRION', 'OKSavingsBank BRION'],
+            ['KIWOOM DRX', 'DRX'],
+        ])],
+    [JSON.stringify(['LEC', 2025]), new Map([
+            ['MAD Lions KOI', 'Movistar KOI'],
+        ])],
+    [JSON.stringify(['LTA North', 2025]), new Map([
+            ['Team Liquid Honda', 'Team Liquid'],
+        ])],
+    [JSON.stringify(['LTA South', 2025]), new Map([
+            ['Fluxo', 'Fluxo W7M'],
+            ['Isurus Estral', 'Isurus'],
+            ['Leviatán Esports', 'LEVIATÁN'],
+        ])],
+]);
+function teamNameInScope(name, league, year) {
+    return teamAliasesByScope.get(JSON.stringify([league, year]))?.get(name) ?? name;
+}
+function teamIndexesInScope(drafts, league, year) {
+    const indexes = new Map();
+    drafts.teams.forEach((name, index) => {
+        const canonicalName = teamNameInScope(name, league, year);
+        const group = indexes.get(canonicalName) ?? new Set();
+        group.add(index);
+        indexes.set(canonicalName, group);
+    });
+    return indexes;
+}
+function selectedGames(drafts, filters, teamIndexes) {
+    const result = [];
+    if (!teamIndexes)
+        return result;
+    drafts.games.forEach((game, index) => {
+        const event = drafts.events[game.e];
+        if (event.league !== filters.league || event.year !== filters.year)
+            return;
+        if (filters.split !== undefined && event.split !== filters.split)
+            return;
+        if (filters.patch !== undefined && game.p !== filters.patch)
+            return;
+        const side = teamIndexes.has(game.b)
+            ? 'b'
+            : teamIndexes.has(game.r)
+                ? 'r'
+                : null;
+        if (side === null)
+            return;
+        if (filters.side !== undefined && side !== filters.side)
+            return;
+        const order = game.f === side ? 'first' : 'second';
+        if (filters.order !== undefined && order !== filters.order)
+            return;
+        result.push({ game, index, side });
+    });
+    return result;
+}
+function countGameMeasures(game, side, prior, championCount) {
+    let firstPickTurn = -1;
+    for (let position = 0; position < 20; position += 1) {
+        if (game.k[position] === 'p' && game.o[position] === side) {
+            firstPickTurn = position;
+            break;
+        }
+    }
+    const unavailableBefore = new Set();
+    for (let position = 0; position < firstPickTurn; position += 1)
+        unavailableBefore.add(game.a[position]);
+    const open = new Set();
+    if (firstPickTurn >= 0) {
+        for (let champion = 0; champion < championCount; champion += 1) {
+            if (!unavailableBefore.has(champion) && !prior.has(champion))
+                open.add(champion);
+        }
+    }
+    const otherSide = side === 'b' ? 'r' : 'b';
+    const picks = new Set();
+    const bannedBy = new Set();
+    const bannedAgainst = new Set();
+    const picked = [];
+    for (let position = 0; position < 20; position += 1) {
+        const champion = game.a[position];
+        if (game.k[position] === 'p' && game.o[position] === side) {
+            if (!picks.has(champion))
+                picked.push(champion);
+            picks.add(champion);
+        }
+        else if (game.k[position] === 'b') {
+            if (game.o[position] === side)
+                bannedBy.add(champion);
+            else if (game.o[position] === otherSide)
+                bannedAgainst.add(champion);
+        }
+    }
+    return { open, picks, bannedBy, bannedAgainst, firstPickTurn, picked };
+}
+function gameBucket(number) {
+    if (number === 1)
+        return '1';
+    if (number >= 2)
+        return 'L';
+    return null;
+}
+function entryFor(drafts, game, index, side, measures, teamNames) {
+    const teamIndex = side === 'b' ? game.b : game.r;
+    const opponentIndex = side === 'b' ? game.r : game.b;
+    return {
+        index,
+        date: game.d,
+        opponent: teamNames[opponentIndex],
+        number: game.n,
+        side,
+        order: game.f === side ? 'first' : 'second',
+        result: game.w === -1 ? '?' : game.w === teamIndex ? 'W' : game.w === opponentIndex ? 'L' : '?',
+        picked: measures.picked.map((championIndex) => drafts.champions[championIndex]),
+        firstPickTurn: measures.firstPickTurn,
+    };
+}
+export function tableFor(drafts, filters) {
+    const teamIndexes = teamIndexesInScope(drafts, filters.league, filters.year);
+    const allGames = selectedGames(drafts, filters, teamIndexes.get(filters.team));
+    const teamNames = drafts.teams.map((name) => teamNameInScope(name, filters.league, filters.year));
+    const priorByIndex = priorPicks(drafts);
+    const values = drafts.champions.map(() => ({
+        open: 0,
+        picks: 0,
+        open1: 0,
+        picks1: 0,
+        openL: 0,
+        picksL: 0,
+        bannedBy: 0,
+        bannedAgainst: 0,
+    }));
+    const measuresByIndex = new Map();
+    const byGame = [];
+    for (const { game, index, side } of allGames) {
+        const measures = countGameMeasures(game, side, priorByIndex.get(index) ?? new Set(), drafts.champions.length);
+        const bucket = gameBucket(game.n);
+        for (const champion of measures.open) {
+            values[champion].open += 1;
+            if (bucket === '1')
+                values[champion].open1 += 1;
+            if (bucket === 'L')
+                values[champion].openL += 1;
+        }
+        for (const champion of measures.picks) {
+            values[champion].picks += 1;
+            if (bucket === '1')
+                values[champion].picks1 += 1;
+            if (bucket === 'L')
+                values[champion].picksL += 1;
+        }
+        for (const champion of measures.bannedBy)
+            values[champion].bannedBy += 1;
+        for (const champion of measures.bannedAgainst)
+            values[champion].bannedAgainst += 1;
+        measuresByIndex.set(index, measures);
+        byGame.push(entryFor(drafts, game, index, side, measures, teamNames));
+    }
+    byGame.sort((left, right) => compareText(left.date, right.date) ||
+        drafts.games[left.index].s - drafts.games[right.index].s ||
+        left.number - right.number || left.index - right.index);
+    const rows = drafts.champions
+        .map((champion, index) => ({ champion, ...values[index] }))
+        .filter((row) => row.open > 0 || row.bannedBy > 0 || row.bannedAgainst > 0)
+        .sort((left, right) => compareText(left.champion, right.champion));
+    const table = { team: filters.team, games: allGames.length, rows, byGame };
+    tableMeasures.set(table, {
+        byGame: measuresByIndex,
+        championIndexes: new Map(drafts.champions.map((champion, index) => [champion, index])),
+    });
+    return table;
+}
+export function leagueYears(drafts) {
+    const counts = new Map();
+    for (const game of drafts.games) {
+        const event = drafts.events[game.e];
+        const key = `${event.league}\u0000${event.year}`;
+        const scope = counts.get(key) ?? { league: event.league, year: event.year, games: 0 };
+        scope.games += 1;
+        counts.set(key, scope);
+    }
+    return [...counts.values()].sort((left, right) => compareText(left.league, right.league) || left.year - right.year);
+}
+function teamsForGames(drafts, games, league, year) {
+    const names = new Set();
+    for (const game of games) {
+        names.add(teamNameInScope(drafts.teams[game.b], league, year));
+        names.add(teamNameInScope(drafts.teams[game.r], league, year));
+    }
+    return [...names].sort(compareText);
+}
+function gamesInScope(drafts, league, year) {
+    return drafts.games.filter((game) => {
+        const event = drafts.events[game.e];
+        return event.league === league && event.year === year;
+    });
+}
+export function teamsIn(drafts, league, year) {
+    return teamsForGames(drafts, gamesInScope(drafts, league, year), league, year);
+}
+export function splitsIn(drafts, league, year) {
+    const splits = new Set();
+    for (const game of gamesInScope(drafts, league, year))
+        splits.add(drafts.events[game.e].split);
+    return [...splits].sort(compareText);
+}
+export function patchesIn(drafts, league, year) {
+    return [...new Set(gamesInScope(drafts, league, year).map((game) => game.p))].sort(compareText);
+}
+export function rate(n, d) {
+    if (d === 0)
+        return 'no chances';
+    return `${Math.floor((n * 100) / d + 0.5)}%`;
+}
+export function gap(row, games) {
+    if (row.open === 0 || games === 0)
+        return 0;
+    return ((row.open - row.picks) * 100) / games;
+}
+export function headline(table, minOpen = 10) {
+    const best = table.rows
+        .filter((row) => row.open >= minOpen)
+        .sort((left, right) => gap(right, table.games) - gap(left, table.games) ||
+        right.open - left.open || compareText(left.champion, right.champion))[0];
+    if (!best)
+        return null;
+    return `${table.team} picked ${best.champion} in ${rate(best.picks, table.games)} of games. When it was open: ${best.picks} of ${best.open}.`;
+}
+export function underBanned(table, opts = {}) {
+    const minOpen = opts.minOpen ?? 8;
+    const minRate = opts.minRate ?? 0.4;
+    const maxBanShare = opts.maxBanShare ?? 0.15;
+    if (table.games === 0)
+        return [];
+    return table.rows
+        .filter((row) => row.open >= minOpen && row.picks / row.open >= minRate && row.bannedAgainst / table.games <= maxBanShare)
+        .sort((left, right) => right.picks / right.open - left.picks / left.open || compareText(left.champion, right.champion));
+}
+function indexForChampion(drafts, champion) {
+    return drafts.champions.indexOf(champion);
+}
+export function fearless(drafts, filters) {
+    const table = tableFor(drafts, filters);
+    const priorByIndex = priorPicks(drafts);
+    const pickedTotals = new Map();
+    for (const game of table.byGame) {
+        for (const champion of game.picked)
+            pickedTotals.set(champion, (pickedTotals.get(champion) ?? 0) + 1);
+    }
+    const topFive = [...pickedTotals]
+        .sort(([leftName, leftPicks], [rightName, rightPicks]) => rightPicks - leftPicks || compareText(leftName, rightName))
+        .slice(0, 5)
+        .map(([champion]) => champion);
+    const groups = [
+        { label: 'Game 1', matches: (number) => number === 1 },
+        { label: 'Games 2 and 3', matches: (number) => number === 2 || number === 3 },
+        { label: 'Games 4 and 5', matches: (number) => number === 4 || number === 5 },
+    ];
+    return {
+        buckets: groups.map(({ label, matches }) => {
+            const bucketGames = table.byGame.filter((game) => matches(game.number));
+            const picks = new Map();
+            let closed = 0;
+            for (const game of bucketGames) {
+                for (const champion of game.picked)
+                    picks.set(champion, (picks.get(champion) ?? 0) + 1);
+                const prior = priorByIndex.get(game.index) ?? new Set();
+                closed += topFive.reduce((count, champion) => count + (prior.has(indexForChampion(drafts, champion)) ? 1 : 0), 0);
+            }
+            const top = [...picks]
+                .sort(([leftName, leftPicks], [rightName, rightPicks]) => rightPicks - leftPicks || compareText(leftName, rightName))
+                .slice(0, 5)
+                .map(([champion, count]) => ({ champion, picks: count }));
+            return {
+                label,
+                games: bucketGames.length,
+                top,
+                closedTopFive: bucketGames.length === 0 ? 0 : Math.round((closed / bucketGames.length) * 10) / 10,
+            };
+        }),
+    };
+}
+export function claim(table, champion) {
+    const row = table.rows.find((candidate) => candidate.champion === champion);
+    if (!row)
+        return null;
+    return {
+        sentence: `${table.team} picked ${champion} in ${rate(row.picks, table.games)} of games. When it was open: ${row.picks} of ${row.open}.`,
+        picked: row.picks,
+        open: row.open,
+        games: table.games,
+        passed: row.open - row.picks,
+    };
+}
+export function draftsBehind(table, champion, measure) {
+    if (!table.rows.some((row) => row.champion === champion))
+        return [];
+    const details = tableMeasures.get(table);
+    const championIndex = details?.championIndexes.get(champion);
+    if (!details || championIndex === undefined)
+        return [];
+    const target = new Set();
+    for (const game of table.byGame) {
+        const measures = details.byGame.get(game.index);
+        if (!measures)
+            continue;
+        const included = measure === 'passed'
+            ? measures.open.has(championIndex) && !measures.picks.has(championIndex)
+            : measures[measure].has(championIndex);
+        if (included)
+            target.add(game.index);
+    }
+    return table.byGame.filter((game) => target.has(game.index));
+}

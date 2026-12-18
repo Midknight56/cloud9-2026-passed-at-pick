@@ -6,6 +6,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && python -m unittest discover -s tests",
+    "test:core": "npm run build && node --test tests/wide-core.test.mjs",
     "start": "python serve.py",
     "test:browser": "node tests/flows.mjs",
     "demo": "npm run build && python package_demo.py",
