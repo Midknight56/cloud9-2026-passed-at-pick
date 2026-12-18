@@ -348,11 +348,12 @@ export function rate(n, d) {
 export function gap(row, games) {
     if (row.open === 0 || games === 0)
         return 0;
-    return ((row.open - row.picks) * 100) / games;
+    // Open rate (picks of open chances) minus raw rate (picks of games), in percentage points.
+    return (row.picks * 100) / row.open - (row.picks * 100) / games;
 }
 export function headline(table, minOpen = 10) {
     const best = table.rows
-        .filter((row) => row.open >= minOpen)
+        .filter((row) => row.open >= minOpen && row.picks > 0)
         .sort((left, right) => gap(right, table.games) - gap(left, table.games) ||
         right.open - left.open || compareText(left.champion, right.champion))[0];
     if (!best)

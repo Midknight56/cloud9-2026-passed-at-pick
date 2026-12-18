@@ -1,0 +1,192 @@
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import fs from 'node:fs/promises'
+import os from 'node:os'
+import { createRequire } from 'node:module'
+import { createServer } from 'node:net'
+import { chromium } from 'playwright'
+
+const require = createRequire(import.meta.url)
+const minimumMemory = 6 * 1024 * 1024 * 1024
+if (os.freemem() < minimumMemory) {
+  console.error(`Not enough free memory for the browser test: ${Math.floor(os.freemem() / 1024 / 1024)} MB available, 6144 MB required.`)
+  process.exit(1)
+}
+
+let assertions = 0
+const check = (condition, message) => {
+  assertions += 1
+  assert.ok(condition, message)
+}
+const equal = (actual, expected, message) => {
+  assertions += 1
+  assert.equal(actual, expected, message)
+}
+const deepEqual = (actual, expected, message) => {
+  assertions += 1
+  assert.deepEqual(actual, expected, message)
+}
+
+const portProbe = createServer()
+await new Promise((resolve, reject) => {
+  portProbe.once('error', reject)
+  portProbe.listen(0, '127.0.0.1', resolve)
+})
+const port = portProbe.address().port
+await new Promise((resolve, reject) => portProbe.close((error) => error ? reject(error) : resolve()))
+const url = `http://127.0.0.1:${port}`
+const run = spawn(process.env.PYTHON_EXE || 'python', ['serve.py', '--port', String(port)], {
+  windowsHide: true,
+  stdio: ['ignore', 'pipe', 'pipe'],
+})
+const done = new Promise((resolve) => run.once('exit', resolve))
+const folder = 'test-results'
+const errors = []
+let serverErrors = ''
+let browser
+
+try {
+  await fs.mkdir(folder, { recursive: true })
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(Error('Server start timeout')), 8000)
+    run.stdout.on('data', (data) => {
+      if (data.toString().includes(url)) {
+        clearTimeout(timer)
+        resolve()
+      }
+    })
+    run.stderr.on('data', (data) => { serverErrors += data.toString() })
+    run.once('exit', (code) => {
+      clearTimeout(timer)
+      reject(Error(`Server exited before starting with code ${code}: ${serverErrors}`))
+    })
+  })
+
+  equal((await fetch(`${url}/pairs.html`)).status, 200, 'pair study route is available')
+  for (const file of ['drafts.json', 'wide.json']) {
+    const response = await fetch(`${url}/data/${file}`)
+    equal(response.status, 200, `${file} route is available`)
+    check(/application\/json;\s*charset=utf-8/i.test(response.headers.get('content-type') || ''), `${file} has JSON content type`)
+    check(/no-store/i.test(response.headers.get('cache-control') || ''), `${file} is not cached`)
+    check(await response.json(), `${file} contains JSON`)
+  }
+  for (const path of ['/public-data/drafts.json', '/serve.py', '/analysis/wide.py']) {
+    equal((await fetch(`${url}${path}`)).status, 404, `${path} is not served`)
+  }
+
+  browser = await chromium.launch({ headless: true, args: ['--disable-gpu', '--mute-audio'] })
+  const page = await browser.newPage({ viewport: { width: 1440, height: 950 }, reducedMotion: 'reduce' })
+  page.on('pageerror', (error) => errors.push(error.stack || error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(`console: ${message.text()}`)
+  })
+  page.on('request', (request) => {
+    if (new URL(request.url()).origin !== url) errors.push(`external request: ${request.url()}`)
+  })
+  await page.addInitScript({ path: require.resolve('axe-core/axe.min.js') })
+  await page.goto(`${url}/`)
+  await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 10000 })
+  equal(
+    (await page.getByRole('heading', { level: 1 }).innerText()).trim(),
+    'Team Liquid Alienware picked Orianna in 14% of games. When it was open: 8 of 13.',
+    'default finding headline',
+  )
+  const orianna = page.getByRole('row').filter({ hasText: 'Orianna' })
+  check(await orianna.count() === 1, 'Orianna row appears once')
+  check((await orianna.innerText()).includes('8 of 13'), 'Orianna open count is displayed')
+  check((await orianna.innerText()).includes('62%'), 'Orianna open rate is displayed')
+  await page.screenshot({ path: `${folder}/main-1440.png`, fullPage: true })
+  const openCount = orianna.getByRole('button', { name: /8 of 13/ })
+  await openCount.click()
+  const dialog = page.getByRole('dialog')
+  await dialog.waitFor({ state: 'visible' })
+  check((await dialog.locator('h2').innerText()).includes('13'), 'ledger title includes the clicked count')
+  equal(await dialog.locator('tbody tr').count(), 13, 'ledger has 13 games')
+  equal(await dialog.getByRole('cell', { name: 'Picked', exact: true }).count(), 8, 'ledger has eight picked outcomes')
+  equal(await dialog.getByRole('cell', { name: 'Passed', exact: true }).count(), 5, 'ledger has five passed outcomes')
+  await page.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } }))
+    .then((result) => check(!result.violations.some((item) => ['serious', 'critical'].includes(item.impact)), `dialog axe violations: ${JSON.stringify(result.violations)}`))
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'hidden' })
+  equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), (await openCount.innerText()).trim(), 'Escape returns focus to the opened count')
+
+  const axePage = await page.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } }))
+  check(!axePage.violations.some((item) => ['serious', 'critical'].includes(item.impact)), `page axe violations: ${JSON.stringify(axePage.violations)}`)
+
+  await page.locator('#team').selectOption({ label: 'Cloud9 Kia' })
+  await page.getByRole('heading', { level: 1 }).waitFor()
+  check((await page.getByRole('heading', { level: 1 }).innerText()).includes('Cloud9 Kia'), 'team change updates finding')
+  equal(new URL(page.url()).searchParams.get('team'), 'Cloud9 Kia', 'team change updates query')
+  await page.reload()
+  equal(await page.locator('#team').inputValue(), 'Cloud9 Kia', 'reload preserves team selection')
+  const lcsTeams = await page.locator('#team option').allTextContents()
+  await page.locator('#league').selectOption('LEC')
+  await page.locator('#year').selectOption('2026')
+  const lecTeams = await page.locator('#team option').allTextContents()
+  check(JSON.stringify(lecTeams) !== JSON.stringify(lcsTeams), 'league selection changes the available teams')
+  check(!errors.length, `browser errors: ${errors.join('\n')}`)
+
+  await page.goto(`${url}/`)
+  await page.getByRole('heading', { level: 1 }).waitFor()
+  const firstChampion = async () => (await page.locator('tbody tr').first().locator('th,td').first().innerText()).trim()
+  const initialChampion = await firstChampion()
+  const pickedHeader = page.getByRole('button', { name: 'Picked', exact: true })
+  await pickedHeader.click()
+  const pickedColumn = pickedHeader.locator('xpath=..')
+  const ascendingSort = await pickedColumn.getAttribute('aria-sort')
+  const ascendingChampion = await firstChampion()
+  await pickedHeader.click()
+  const descendingSort = await pickedColumn.getAttribute('aria-sort')
+  const descendingChampion = await firstChampion()
+  check(initialChampion !== ascendingChampion || ascendingChampion !== descendingChampion, 'sorting changes the first row')
+  check(ascendingSort !== descendingSort, 'sort direction toggles')
+
+  const visibleText = await page.locator('body').innerText()
+  check(!/invented|practice|sample|demo|simulated/i.test(visibleText), 'visible text has none of the prohibited words')
+  check(!/\s-\s|\p{L}\s*[–—]\s*\p{L}/u.test(visibleText), 'visible text has no dash between words')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.waitForTimeout(100)
+  const mobile = await page.evaluate(() => {
+    const visible = (element) => {
+      const style = getComputedStyle(element)
+      const rect = element.getBoundingClientRect()
+      return style.visibility !== 'hidden' && style.display !== 'none' && rect.width > 0 && rect.height > 0
+    }
+    const buttons = [...document.querySelectorAll('button')].filter(visible).map((button) => {
+      const rect = button.getBoundingClientRect()
+      return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, height: rect.height, row: button.closest('tr') || button.parentElement }
+    })
+    const overlaps = []
+    for (let left = 0; left < buttons.length; left += 1) {
+      for (let right = left + 1; right < buttons.length; right += 1) {
+        if (buttons[left].row === buttons[right].row && buttons[left].left < buttons[right].right && buttons[right].left < buttons[left].right && buttons[left].top < buttons[right].bottom && buttons[right].top < buttons[left].bottom) overlaps.push([left, right])
+      }
+    }
+    const h1 = document.querySelector('h1')
+    const h1Rect = h1.getBoundingClientRect()
+    const main = document.querySelector('.site-header').getBoundingClientRect()
+    return {
+      width: document.documentElement.scrollWidth,
+      buttons,
+      overlaps,
+      h1: { height: h1Rect.height, scrollHeight: h1.scrollHeight, clientHeight: h1.clientHeight },
+      main: { left: main.left, right: main.right },
+      wrapperScrolls: document.querySelector('.table-wrap').scrollWidth > document.querySelector('.table-wrap').clientWidth,
+    }
+  })
+  check(mobile.width <= 390, `mobile page scroll width is ${mobile.width}`)
+  check(mobile.buttons.every((button) => button.height >= 44), 'every visible button is at least 44 pixels tall')
+  deepEqual(mobile.overlaps, [], 'visible buttons do not overlap within a row')
+  check(mobile.h1.clientHeight === mobile.h1.scrollHeight, `mobile headline is not clipped: ${JSON.stringify(mobile.h1)}`)
+  check(mobile.main.left >= 16 && mobile.main.right <= 374, 'mobile content keeps 16 pixel side margins')
+  check(mobile.wrapperScrolls, 'mobile table scrolls within its wrapper')
+  check(!errors.length, `browser errors: ${errors.join('\n')}`)
+  console.log(`wide-flow passed ${assertions} assertions; screenshot: ${folder}/main-1440.png`)
+} catch (error) {
+  console.error(`wide-flow failed after ${assertions} assertions`)
+  throw error
+} finally {
+  await browser?.close()
+  run.kill()
+  await done
+}

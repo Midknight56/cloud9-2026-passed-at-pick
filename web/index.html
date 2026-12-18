@@ -3,22 +3,42 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Passed at Pick · Coaching study</title>
+    <title>Passed at Pick · Who passes on a champion?</title>
     <link rel="icon" href="/mark.svg" />
-    <link rel="stylesheet" href="/style.css" />
-    <script type="module" src="/app.js"></script>
+    <link rel="stylesheet" href="/wide.css" />
+    <script type="module" src="/wide.js"></script>
   </head>
   <body>
-    <main id="app">
-      <div class="empty" role="status">
-        <h1>Opening Passed at Pick…</h1>
-        <p>If this page stays here, check the local server and allow scripts.</p>
-        <a href="">Try again</a>
+    <main id="app" aria-live="polite">
+      <div class="loading" role="status">
+        <h1>Opening Passed at Pick</h1>
+        <p>Loading league drafts.</p>
       </div>
     </main>
-    <div id="feedback" class="sr-only" role="status" aria-atomic="true"></div>
+    <dialog id="ledger" aria-labelledby="ledger-title">
+      <div class="ledger-heading">
+        <h2 id="ledger-title"></h2>
+        <button id="ledger-close" type="button">Close</button>
+      </div>
+      <div class="ledger-wrap">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Against</th>
+              <th scope="col">Game</th>
+              <th scope="col">Side</th>
+              <th scope="col">Pick order</th>
+              <th scope="col">Result</th>
+              <th scope="col">This champion</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-body"></tbody>
+        </table>
+      </div>
+    </dialog>
     <footer>
-      Passed at Pick 0.3.1 is a League of Legends coaching tool. Passed at Pick isn't endorsed
+      Passed at Pick 0.4.0 is a League of Legends coaching tool. Passed at Pick isn't endorsed
       by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially
       involved in producing or managing Riot Games properties. Riot Games, and all associated
       properties are trademarks or registered trademarks of Riot Games, Inc.

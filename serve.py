@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 PROJECT = Path(__file__).resolve().parent
 WEB = PROJECT / "web"
+PUBLIC_DATA = PROJECT / "public-data"
 CLOSE = datetime(2027, 2, 3, 23, tzinfo=timezone.utc)
 
 
@@ -165,7 +166,30 @@ def run():
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)
-            elif path in ("/", "/index.html", "/app.js", "/style.css", "/mark.svg", "/dispenser.svg"):
+            elif path in ("/data/drafts.json", "/data/wide.json"):
+                filename = path.rsplit("/", 1)[-1]
+                try:
+                    data = (PUBLIC_DATA / filename).read_bytes()
+                except OSError:
+                    self.send_error(404)
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+            elif path in (
+                "/pairs.html",
+                "/wide.js",
+                "/wide-core.js",
+                "/wide.css",
+                "/",
+                "/index.html",
+                "/app.js",
+                "/style.css",
+                "/mark.svg",
+                "/dispenser.svg",
+            ):
                 super().do_GET()
             else:
                 self.send_error(404)

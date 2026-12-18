@@ -58,7 +58,7 @@ try {
     if (!q.url().startsWith(url + '/')) errors.push('remote dependency')
   })
   if (!historical) await page.addInitScript({ path: require.resolve('axe-core/axe.min.js') })
-  await page.goto(url + '/?case=999999')
+  await page.goto(url + '/pairs.html?case=999999')
   await page.locator('#study').waitFor({ timeout: 8000 })
   const click = async (s) => page.locator(s).click({ timeout: 4000 })
   const select = async (s, v) => page.locator(s).selectOption(String(v), { timeout: 4000 })
@@ -377,7 +377,7 @@ try {
       return r.fulfill({ json: { kind: 'historical' } })
     })
     await page.route('**/cases', (r) => r.fulfill({ json: local }))
-    await page.goto(url)
+    await page.goto(url + '/pairs.html')
     await page.locator('#study').waitFor({ timeout: 5000 })
     const beforeInterval = renewals
     await page.clock.fastForward(15001)
@@ -392,7 +392,7 @@ try {
     await page.locator('#pick-1-1').check()
     await click('#k0-passed')
     assert.ok((await label('.pinned-draft')).includes(reference))
-    assert.equal(page.url(), url + '/?case=1')
+    assert.equal(page.url(), url + '/pairs.html?case=1')
     await page.emulateMedia({ media: 'print' })
     assert.ok(await page.locator('.pinned-draft').isVisible())
     assert.ok((await label('.pinned-draft')).includes(reference))
@@ -415,7 +415,7 @@ try {
     await page.unroute('**/status')
     await page.unroute('**/cases')
     await page.route('**/app.js', r => r.abort())
-    await page.goto(url)
+    await page.goto(url + '/pairs.html')
     assert.ok(await page.getByText('Try again').isVisible())
     await page.unroute('**/app.js')
     await page.route('**/cases', () => {})
@@ -432,7 +432,7 @@ try {
     for (const [index, data] of variants.entries()) {
       const expected = index === 0
       await page.route('**/cases', (r) => r.fulfill({ json: data }))
-      await page.goto(url)
+      await page.goto(url + '/pairs.html')
       await page.locator('#study').waitFor({ timeout: 5000 })
       for (const group of [0, 1, 2]) {
         assert.equal(data.cards[0].scopes[group].robust, expected)
@@ -472,14 +472,14 @@ try {
     ]
     for (const data of broken) {
       await page.route('**/cases', (r) => r.fulfill({ json: data }))
-      await page.goto(url) // Start at the intact first card.
+      await page.goto(url + '/pairs.html') // Start at the intact first card.
       await page.locator('#retry').waitFor({ timeout: 5000 })
       assert.equal(await page.locator('#study, #print, .ledger, .brief').count(), 0)
       await page.unroute('**/cases')
     }
     console.log('PASS 6 Python confidence labels in 3 groups, 6 opposite labels rejected,',
       broken.length, 'damaged payloads blocked')
-    await checkLedger({ page, url, cases, folder })
+    await checkLedger({ page, url: url + '/pairs.html', cases, folder })
     const long = structuredClone(cases)
     long.cards[0].team = 'Home'.repeat(22)
     long.cards[0].pair[0] = 'Champion'.repeat(11)
@@ -490,7 +490,7 @@ try {
     await page.unroute('**/cases')
     const single = { ...cases, cards: [{ ...cases.cards[0], optionalNote: null }] }
     await page.route('**/cases', (r) => r.fulfill({ json: single }))
-    await page.goto(url)
+    await page.goto(url + '/pairs.html')
     await page.locator('#study').waitFor({ timeout: 5000 })
     assert.equal(await page.locator('#study option').count(), 1)
     await click('#s2')

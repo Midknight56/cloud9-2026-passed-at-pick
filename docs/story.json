@@ -1,0 +1,16 @@
+{
+  "status": "draft",
+  "kind": "public source",
+  "note": "This draft uses a public account from the league itself.",
+  "who": "A League of Legends coach or analyst who scouts an opponent for a series played with Fearless Draft.",
+  "problem": "In Fearless Draft a champion that was picked in one game of a series cannot be picked again by either team. A team's pick rate for a champion then hides how often the champion was really available to it. A low rate can mean the team passed on it, or that it was banned or already used.",
+  "why_it_matters": "Counting a pass only when the champion was open gives a different answer. In LCS 2026 Team Liquid Alienware picked Orianna in 8 of 56 games, but 8 of the 13 times she was open.",
+  "true_story": "Riot introduced Full Fearless Draft in 2025 to push teams to use their full champion pools. Its own example: a K'Sante and Renekton matchup in Game 1 will not be repeated for the rest of the series.",
+  "source": {
+    "title": "LoL Esports in 2025",
+    "url": "https://lolesports.com/en-US/news/lol-esports-in-2025",
+    "quote": "This format, which bans champions previously picked in a best-of series, is designed to push teams to tap into their full champion pools.",
+    "read_on": "2026-12-18"
+  },
+  "outside_answer": "docs/OUTSIDE-CHECK.md: 10 of 10 games match the public Leaguepedia record."
+}
