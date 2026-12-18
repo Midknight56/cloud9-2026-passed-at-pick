@@ -12,10 +12,31 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = json.loads((ROOT / "package.json").read_bytes())["version"]
-ARCHIVE = ROOT / "dist" / f"passed-at-pick-{VERSION}-practice.zip"
+ARCHIVE = ROOT / "dist" / f"passed-at-pick-{VERSION}.zip"
 TESTS = ROOT / "test-results" / VERSION
-ASSETS = {"app.js", "style.css", "mark.svg", "dispenser.svg", "index.html"}
-FILES = ASSETS | {"status", "cases", "_headers", "LICENSE", "THIRD-PARTY-NOTICES.md"}
+WEB_FILES = {
+    "index.html": "index.html",
+    "pairs.html": "pairs.html",
+    "wide.js": "wide.js",
+    "wide-core.js": "wide-core.js",
+    "wide.css": "wide.css",
+    "app.js": "app.js",
+    "style.css": "style.css",
+    "mark.svg": "mark.svg",
+    "dispenser.svg": "dispenser.svg",
+}
+DATA_FILES = {
+    "data/drafts.json": "drafts.json",
+    "data/wide.json": "wide.json",
+    "DATA-NOTICE.md": "DATA-NOTICE.md",
+}
+FILES = set(WEB_FILES) | set(DATA_FILES) | {
+    "cases",
+    "status",
+    "_headers",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md",
+}
 BIND = ("127.0.0.1", 9283)
 
 
@@ -25,28 +46,37 @@ class Quiet(SimpleHTTPRequestHandler):
 
 
 def check():
+    if not ARCHIVE.is_file():
+        raise FileNotFoundError(f"Build the release archive first: {ARCHIVE}")
     TESTS.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="practice-", dir=TESTS) as tmp:
+    with tempfile.TemporaryDirectory(prefix="package-", dir=TESTS) as tmp:
         folder = Path(tmp).resolve()
         assert folder.parent == TESTS.resolve()
         with ZipFile(ARCHIVE) as archive:
-            assert sorted(archive.namelist()) == sorted(FILES)
-            for name in FILES:
-                archive.extract(name, tmp)
-        for name in ASSETS:
-            assert (folder / name).read_bytes() == (ROOT / "web" / name).read_bytes()
-        assert "no-store" in (folder / "_headers").read_text()
+            names = archive.namelist()
+            assert names == sorted(FILES)
+            assert len(names) == len(set(names))
+            archive.extractall(tmp)
+        for name, source in WEB_FILES.items():
+            assert (folder / name).read_bytes() == (ROOT / "web" / source).read_bytes()
+        for name, source in DATA_FILES.items():
+            assert (folder / name).read_bytes() == (ROOT / "public-data" / source).read_bytes()
+        assert (folder / "LICENSE").read_bytes() == (ROOT / "LICENSE").read_bytes()
+        headers = (folder / "_headers").read_text(encoding="utf-8")
+        assert "Cache-Control: no-store" in headers
+        assert "Content-Security-Policy:" in headers
+        assert "default-src 'self'" in headers
         assert json.loads((folder / "status").read_bytes()) == {"kind": "practice"}
         data = json.loads((folder / "cases").read_bytes())
         assert data["kind"] == "practice" and not data["report"]
-        assert [c["team"] for c in data["cards"]] == ["Northstar", "Southbank"]
-        assert all("match" not in row for c in data["cards"] for row in c["rows"])
+        assert [card["team"] for card in data["cards"]] == ["Northstar", "Southbank"]
+        assert all("match" not in row for card in data["cards"] for row in card["rows"])
         print(len(FILES), "files", hashlib.sha256(ARCHIVE.read_bytes()).hexdigest(), flush=True)
         with ThreadingHTTPServer(BIND, partial(Quiet, directory=tmp)) as server:
             worker = Thread(target=server.serve_forever, daemon=True)
             worker.start()
             try:
-                subprocess.run(["node", "tests/package.mjs", str(TESTS)], cwd=ROOT, check=True)
+                subprocess.run(["node", "tests/package.mjs", str(folder)], cwd=ROOT, check=True)
             finally:
                 server.shutdown()
                 worker.join()

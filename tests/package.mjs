@@ -1,22 +1,63 @@
 import assert from 'node:assert/strict'
+import os from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { checkArtwork } from './artwork.mjs'
 
-const url = 'http://127.0.0.1:9283/'
+const origin = 'http://127.0.0.1:9283'
 const folder = process.argv[2]
-const browser = await chromium.launch({ headless: true, args: ['--disable-gpu'] })
+const minimumMemory = 8 * 1024 * 1024 * 1024
+if (os.freemem() < minimumMemory) {
+  throw new Error(`Not enough free memory for the browser test: ${Math.floor(os.freemem() / 1024 / 1024)} MB available, 8192 MB required.`)
+}
+const browser = await chromium.launch({ headless: true, args: ['--disable-gpu', '--mute-audio'] })
 try {
-  const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } })
+  const context = await browser.newContext({ hasTouch: true, viewport: { width: 1440, height: 950 } })
+  const page = await context.newPage()
   const errors = []
+  const externalRequests = []
   page.setDefaultTimeout(6000)
-  page.on('pageerror', (e) => errors.push(e.name))
-  await page.route('**/*', (r) => {
-    if (r.request().url().startsWith(url)) return r.continue()
-    errors.push('remote request')
-    return r.abort()
+  page.on('pageerror', (error) => errors.push(error.name))
+  page.on('request', (request) => {
+    if (new URL(request.url()).origin !== origin) externalRequests.push(request.url())
   })
-  await page.goto(url)
+  await page.route('**/*', (route) => {
+    if (new URL(route.request().url()).origin === origin) return route.continue()
+    return route.abort()
+  })
+
+  await page.goto(origin + '/')
+  await page.locator('#app tbody tr').first().waitFor()
+  assert.equal(
+    (await page.getByRole('heading', { level: 1 }).innerText()).trim(),
+    'Team Liquid Alienware picked Orianna in 14% of games. When it was open: 8 of 13.',
+  )
+  const orianna = page.getByRole('row').filter({ hasText: 'Orianna' })
+  assert.equal(await orianna.count(), 1)
+  const openCount = orianna.getByRole('button', { name: /8 of 13/ })
+  assert.equal(await openCount.count(), 1)
+  await openCount.click()
+  const dialog = page.getByRole('dialog')
+  await dialog.waitFor({ state: 'visible' })
+  assert.equal(await dialog.locator('tbody tr').count(), 13)
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'hidden' })
+
+  const mainText = await page.locator('body').innerText()
+  assert.doesNotMatch(mainText, /invented|practice|sample|demo|simulated/i)
+  await page.setViewportSize({ width: 390, height: 844 })
+  const mobileWidth = await page.evaluate(() => document.documentElement.scrollWidth)
+  assert.ok(mobileWidth <= 390, `The main page scrolls horizontally at 390 pixels: ${mobileWidth}`)
+  assert.deepEqual(await context.cookies(), [])
+  assert.deepEqual(await page.evaluate(async () => [
+    document.cookie,
+    localStorage.length,
+    (await navigator.serviceWorker.getRegistrations()).length,
+  ]), ['', 0, 0])
+  assert.deepEqual(errors, [])
+  assert.deepEqual(externalRequests, [])
+
+  await page.goto(origin + '/pairs.html')
   const tap = (selector) => page.locator(selector).tap()
   const tickets = () => page.locator('.ticket').evaluateAll((items) => items.map((item) => [
     item.querySelector('h2').textContent, item.querySelector('.basis').firstChild.textContent,
@@ -56,8 +97,8 @@ try {
   }
   await page.setViewportSize({ width: 1440, height: 950 })
   await checkArtwork(page)
-  await page.route('**/dispenser.svg', (r) => r.abort())
-  await page.route('**/cases', (r) => r.fulfill({ status: 404 }))
+  await page.route('**/dispenser.svg', (route) => route.abort())
+  await page.route('**/cases', (route) => route.fulfill({ status: 404 }))
   await page.reload()
   await page.locator('#retry:focus').waitFor()
   assert.equal(await page.locator('.brief').count(), 0)
@@ -78,7 +119,8 @@ try {
   await page.locator('#study').waitFor()
   await checkArtwork(page)
   assert.deepEqual(errors, [])
-  console.log('PASS two packaged exercises, mobile touch, 3 groups, 4 pins, 2 A4 sheets, 404 recovery, missing art, no stored data', browser.version())
+  assert.deepEqual(externalRequests, [])
+  console.log('PASS real data headline and ledger, 390 pixel layout, no storage or external requests, two packaged exercises, mobile touch, 3 groups, 4 pins, 2 A4 sheets, 404 recovery and artwork recovery', browser.version())
 } finally {
   await browser.close()
 }

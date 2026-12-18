@@ -1,4 +1,8 @@
-# Development record · December 14, 2026
+# Development record · December 18, 2026
+
+## 0.4.0
+
+The main page now opens on real public draft data in a wide table. The pair study has its own page and keeps its practice exercises. The static package includes the public data files.
 
 ## 0.3.1 local review
 

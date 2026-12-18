@@ -12,9 +12,9 @@
 
 ## In short
 
-Before interpreting a low opening pick count, ask how many times the team could actually have chosen that champion. An ordered draft ledger separates prior uses, bans and a rival opener from a real opening pass. Pin the records that change the question for practice.
+Before interpreting a low opening pick count, ask how many times the team could actually have chosen that champion. An ordered draft ledger separates prior uses, bans and a rival opener from a real opening pass. Pin the records that change the question in the pair study.
 
-For a Cloud9 coach in the League of Legends category. The default is an invented, fully interactive exercise. A licensed participant can prepare private historical studies from the [official GRID starter](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter). Python handles analysis and local serving. TypeScript drives the interface. Development used PyCharm and WebStorm. See the [workflow evidence](AI_SHOWCASE.md), [checks](docs/VERIFICATION.md) and [print example](docs/evidence/0.3.1/handout.pdf).
+For a Cloud9 coach in the League of Legends category. The main page shows team and champion counts from public draft data. The pair study at `/pairs.html` is an interactive practice exercise. A licensed participant can prepare private historical studies from the [official GRID starter](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter). Python handles analysis and local serving. TypeScript drives the interface. See the [workflow evidence](AI_SHOWCASE.md), [checks](docs/VERIFICATION.md) and [print example](docs/evidence/0.3.1/handout.pdf).
 
 ![Passed at Pick practice study](docs/evidence/0.3.1/desktop.png)
 
@@ -22,7 +22,7 @@ The optional desktop dispenser is a native SVG drawing. It stays out of the prin
 
 ## One minute with the coach
 
-On Windows with Python 3.12 installed, double-click **run.cmd** or run the command below from the project folder. Go to [the local study](http://127.0.0.1:9183/). Ctrl+C in the server window stops it. Practice works offline with the checked-in JavaScript and the standard Python library. It needs no sign-in or match archive.
+On Windows with Python 3.12 installed, double-click **run.cmd** or run the command below from the project folder. Go to [the main table](http://127.0.0.1:9183/) or [the pair study](http://127.0.0.1:9183/pairs.html). Ctrl+C in the server window stops it. The pair study works offline with the checked-in JavaScript and the standard Python library. It needs no sign-in or match archive.
 
 ```powershell
 python serve.py
@@ -40,7 +40,7 @@ Ticket counts filter only the named champion. Click the same count again to clea
 
 ### Check the ledger first
 
-Version 0.3.1 checks both champion names, the five-player roster, pick order, side, date range, ban ownership, opening slots and earlier picks. In each local historical study a series number must identify exactly one source series and vice versa. Game IDs and game numbers must each be unique within that series. The same game ID can occur in a different series. Excluded drafts can leave gaps in the numbering.
+Version 0.4.0 checks both champion names, the five-player roster, pick order, side, date range, ban ownership, opening slots and earlier picks. In each local historical study a series number must identify exactly one source series and vice versa. Game IDs and game numbers must each be unique within that series. The same game ID can occur in a different series. Excluded drafts can leave gaps in the numbering.
 
 The interface recounts every outcome and shared choice by game group before displaying any study. It checks the confidence label in both directions, including stability after each series is removed. The historical preparation has no separate eligibility list. A claim of independent availability or an unobserved pass in that mode blocks display. If the checks disagree, the old brief disappears and Retry becomes available.
 
@@ -74,7 +74,7 @@ npm.cmd run demo
 npm.cmd run test:package
 ```
 
-The archive `dist/passed-at-pick-0.3.1-practice.zip` contains an explicit list of web assets, a fresh practice study, the license and third-party notices. Extract it to an empty folder and serve the folder at the root of a local origin with `python -m http.server 9283 --bind 127.0.0.1`. Then open [the static demo](http://127.0.0.1:9283/). It has no private mode. Do not serve the project or data directory with a general web server.
+The archive `dist/passed-at-pick-0.4.0.zip` contains the main page, the pair study, public data files, the license and third-party notices. Extract it to an empty folder and serve the folder at the root of a local origin with `python -m http.server 9283 --bind 127.0.0.1`. Then open [the main page](http://127.0.0.1:9283/) or [the pair study](http://127.0.0.1:9283/pairs.html). It has no private mode. Do not serve the project or data directory with a general web server.
 
 ## Prepare an authorized local study
 

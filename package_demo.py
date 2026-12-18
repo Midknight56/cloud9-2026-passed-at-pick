@@ -1,4 +1,4 @@
-"""Create a deterministic, fixture-only deployment. Never reads a prepared study."""
+"""Create a deterministic static package from checked in public assets."""
 
 import json
 from hashlib import sha256
@@ -8,20 +8,48 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from analysis.sample import sample_cases
 
 PROJECT = Path(__file__).resolve().parent
-FILES = ["index.html", "style.css", "mark.svg", "dispenser.svg", "app.js"]
+WEB_FILES = {
+    "index.html": PROJECT / "web" / "index.html",
+    "pairs.html": PROJECT / "web" / "pairs.html",
+    "wide.js": PROJECT / "web" / "wide.js",
+    "wide-core.js": PROJECT / "web" / "wide-core.js",
+    "wide.css": PROJECT / "web" / "wide.css",
+    "app.js": PROJECT / "web" / "app.js",
+    "style.css": PROJECT / "web" / "style.css",
+    "mark.svg": PROJECT / "web" / "mark.svg",
+    "dispenser.svg": PROJECT / "web" / "dispenser.svg",
+}
+PUBLIC_FILES = {
+    "data/drafts.json": PROJECT / "public-data" / "drafts.json",
+    "data/wide.json": PROJECT / "public-data" / "wide.json",
+    "DATA-NOTICE.md": PROJECT / "public-data" / "DATA-NOTICE.md",
+}
+ROOT_FILES = {
+    "LICENSE": PROJECT / "LICENSE",
+    "THIRD-PARTY-NOTICES.md": PROJECT / "THIRD-PARTY-NOTICES.md",
+}
+FILES = set(WEB_FILES) | set(PUBLIC_FILES) | set(ROOT_FILES) | {
+    "cases",
+    "status",
+    "_headers",
+}
 
 
 def build():
     info = json.loads((PROJECT / "package.json").read_text())
     folder = PROJECT / "dist"
     folder.mkdir(exist_ok=True)
-    output = folder / (info["name"] + "-" + info["version"] + "-practice.zip")
-    items = {name: (PROJECT / "web" / name).read_bytes() for name in FILES}
-    items["LICENSE"] = (PROJECT / "LICENSE").read_bytes()
-    notices = (PROJECT / "THIRD-PARTY-NOTICES.md").read_text(encoding="utf-8")
-    items["THIRD-PARTY-NOTICES.md"] = notices.replace(
-        "(web/", "("
-    ).encode("utf-8")
+    output = folder / (info["name"] + "-" + info["version"] + ".zip")
+    sources = {**WEB_FILES, **PUBLIC_FILES, **ROOT_FILES}
+    for destination, source in sources.items():
+        if not source.is_file():
+            raise FileNotFoundError(f"Missing package source for {destination}: {source}")
+    items = {
+        destination: source.read_bytes()
+        for destination, source in {**WEB_FILES, **PUBLIC_FILES, "LICENSE": ROOT_FILES["LICENSE"]}.items()
+    }
+    notices = ROOT_FILES["THIRD-PARTY-NOTICES.md"].read_text(encoding="utf-8")
+    items["THIRD-PARTY-NOTICES.md"] = notices.replace("(web/", "(").encode("utf-8")
     items["cases"] = json.dumps(
         {"kind": "practice", "cards": sample_cases(), "report": {}},
         separators=(",", ":"),
@@ -31,6 +59,8 @@ def build():
     items["_headers"] = (
         b"/*\n  Cache-Control: no-store\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'\n"
     )
+    if set(items) != FILES:
+        raise RuntimeError("The package file list does not match the release manifest.")
     with ZipFile(output, "w") as archive:
         for name, content in sorted(items.items()):
             record = ZipInfo(name, (2026, 11, 18, 0, 0, 0))
