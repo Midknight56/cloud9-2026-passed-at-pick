@@ -68,7 +68,7 @@ await beat('Every number opens its drafts: picks, bans against the team, and ban
 })
 await beat('Why does it matter? Fearless Draft bars a champion once it is used in a series.', async () => {
   await click(film, 'dialog[open] button:has-text("Close")', { ms: 700 })
-  await page.goto(viewer('docs/story.json', '&from=1&to=22&hl=6' + what('the true story, with its source')))
+  await moveTo(film, 'th:has-text("Banned against")', 1300)
 })
 await beat('The table lists every champion with the same two rates side by side.', async () => {
   await page.goto(base + '/'); await page.waitForSelector('#finding-headline'); await moveTo(film, 'th:has-text("Picked")', 1200)
@@ -89,6 +89,10 @@ await pick('#order', 'Any')
 await beat('The Fearless view shows what a team takes in Game 1, and what is left in Games 4 and 5.', async () => {
   await nav('Fearless'); await sleep(1.0); await moveTo(film, 'h2:has-text("Games 4 and 5"), h3:has-text("Games 4 and 5")', 1400).catch(() => {})
 }, 8.4)
+await beat('Click any count to see its drafts. Here, what Cloud9 Kia took in Games 2 and 3.', async () => {
+  await click(film, 'button >> nth=7', { ms: 1200 }).catch(() => {}); await sleep(1.5)
+  await click(film, 'dialog[open] button:has-text("Close")', { ms: 800 }).catch(() => {})
+})
 await beat('Under-banned lists champions a team takes when open, that rivals rarely ban. Here: Rumble.', async () => {
   await nav('Under-banned'); await pick('#team', 'Shopify Rebellion'); await sleep(0.8)
 })
@@ -96,32 +100,33 @@ await beat('Check a claim before you spend a ban: pick a champion and read the n
   await nav('Check a claim'); await sleep(0.6)
   await show(film, 'h2:has-text("Picked in"), h3:has-text("Picked in")', 1100, 200)
 })
+await beat('Pick another champion and the sentence and both lists change at once.', async () => {
+  await top(film, 500); await moveTo(film, '#claim-champion', 900); await page.locator('#claim-champion').selectOption({ index: 1 }); await sleep(1.0)
+  await show(film, 'h2:has-text("Picked in"), h3:has-text("Picked in")', 1000, 200); await sleep(0.8)
+})
 await beat('The pair study asks the same question about two champions at once, on real LCS drafts.', async () => {
   await page.goto(base + '/pairs.html'); await page.waitForSelector('#study'); await sleep(0.8)
 }, 7.6)
 await beat('It shows who passed and who lost access, with the drafts behind each count.', async () => {
   await moveTo(film, '.ticket >> nth=0', 1200); await show(film, '.ticket >> nth=0', 900, 100)
 }, 7.2)
-await beat('Filter the drafts to the passes only, and read the games where a pair was open.', async () => {
-  await show(film, '#filter', 900, 320); await moveTo(film, '#filter', 900); await page.locator('#filter').selectOption('passed'); await sleep(1.0)
-})
 await beat('We checked 10 drafts against the public Leaguepedia record. <b>All 10 match.</b>', async () => {
   await page.goto(viewer('docs/OUTSIDE-CHECK.md', '&from=1&to=20' + what('a record written by others')))
 })
-await beat('The counting is written twice, in Python and in TypeScript. All <b>11,387 rows</b> agree.', async () => {
-  await page.goto(viewer('tests/wide-core.test.mjs', '&from=192&to=216&hl=192' + what('a test on the real file')))
-}, 7.6)
-await beat('<b>Junie</b>, the JetBrains coding agent, wrote each piece from a task file, test first.', async () => {
+await beat('Counted twice, in Python and TypeScript. All <b>11,387 rows</b> agree.', async () => {
+  await page.goto(base + '/'); await page.waitForSelector('#finding-headline'); await show(film, 'th:has-text("Banned by")', 1000, 300); await sleep(0.6)
+}, 7)
+await beat('<b>Junie</b>, the JetBrains agent, wrote each piece from a task file.', async () => {
   await page.goto(viewer('docs/tasks/03-main-screen.md', '&from=1&to=24' + what('one task file')))
 })
-await beat('One run: tests first, then the code, then the checks.', async () => {
+await beat('One run: tests first, then the code.', async () => {
   await page.goto(viewer('docs/film/junie-run.txt', '&from=1&to=28' + what('the real console log of one run')))
 })
-await beat(`Every run is logged: <b>${tasks} tasks</b>, ${reviews} reviews. The agent follows rules kept in the repo.`, async () => {
-  await page.goto(viewer('docs/JETBRAINS-LOG.md', '&from=1&to=24' + what('the tool log'))); await sleep(3.0)
+await beat(`Every run is logged: <b>${tasks} tasks</b>, ${reviews} reviews. Rules live in the repo.`, async () => {
+  await page.goto(viewer('docs/JETBRAINS-LOG.md', '&from=1&to=24' + what('the tool log'))); await sleep(2.6)
   await page.goto(viewer('.junie/guidelines.md', '&from=1&to=7' + what('rules for the agent')))
 })
-await beat('PyCharm and WebStorm checked the code. Each finding is listed.', async () => {
+await beat('PyCharm and WebStorm checked the code.', async () => {
   await page.goto(viewer('docs/film/inspections.txt', what('JetBrains code checks')))
 })
 await beat('Passed at Pick counts a pass only when the champion was open.', async () => {

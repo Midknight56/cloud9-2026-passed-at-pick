@@ -16,15 +16,16 @@ Times come from `captions.srt`. Every shot is a real recording of the packaged b
 | 1:03 | 1:07 | Same screen for any team. Here is Cloud9 Kia. |
 | 1:07 | 1:15 | Filter by side, or by first or second pick. |
 | 1:15 | 1:23 | The Fearless view shows what a team takes in Game 1, and what is left in Games 4 and 5. |
-| 1:23 | 1:30 | Under-banned lists champions a team takes when open, that rivals rarely ban. Here: Rumble. |
-| 1:30 | 1:37 | Check a claim before you spend a ban: pick a champion and read the numbers. |
-| 1:37 | 1:45 | The pair study asks the same question about two champions at once, on real LCS drafts. |
-| 1:45 | 1:52 | It shows who passed and who lost access, with the drafts behind each count. |
-| 1:52 | 2:00 | Filter the drafts to the passes only, and read the games where a pair was open. |
-| 2:00 | 2:06 | We checked 10 drafts against the public Leaguepedia record. All 10 match. |
-| 2:06 | 2:13 | The counting is written twice, in Python and in TypeScript. All 11,387 rows agree. |
-| 2:13 | 2:20 | Junie, the JetBrains coding agent, wrote each piece from a task file, test first. |
-| 2:20 | 2:25 | One run: tests first, then the code, then the checks. |
-| 2:25 | 2:33 | Every run is logged: 6 tasks, 4 reviews. The agent follows rules kept in the repo. |
-| 2:33 | 2:38 | PyCharm and WebStorm checked the code. Each finding is listed. |
+| 1:23 | 1:31 | Click any count to see its drafts. Here, what Cloud9 Kia took in Games 2 and 3. |
+| 1:31 | 1:38 | Under-banned lists champions a team takes when open, that rivals rarely ban. Here: Rumble. |
+| 1:38 | 1:45 | Check a claim before you spend a ban: pick a champion and read the numbers. |
+| 1:45 | 1:51 | Pick another champion and the sentence and both lists change at once. |
+| 1:51 | 1:59 | The pair study asks the same question about two champions at once, on real LCS drafts. |
+| 1:59 | 2:06 | It shows who passed and who lost access, with the drafts behind each count. |
+| 2:06 | 2:12 | We checked 10 drafts against the public Leaguepedia record. All 10 match. |
+| 2:12 | 2:19 | Counted twice, in Python and TypeScript. All 11,387 rows agree. |
+| 2:19 | 2:24 | Junie, the JetBrains agent, wrote each piece from a task file. |
+| 2:25 | 2:28 | One run: tests first, then the code. |
+| 2:28 | 2:35 | Every run is logged: 6 tasks, 4 reviews. Rules live in the repo. |
+| 2:35 | 2:38 | PyCharm and WebStorm checked the code. |
 | 2:38 | 2:45 | Passed at Pick counts a pass only when the champion was open.  |

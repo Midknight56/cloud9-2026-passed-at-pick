@@ -1,95 +1,99 @@
 1
-00:00:00,465 --> 00:00:08,411
+00:00:00,514 --> 00:00:08,452
 Passed at Pick is for League coaches. Team Liquid Alienware picked Orianna in 14 percent of games.
 
 2
-00:00:08,461 --> 00:00:14,325
+00:00:08,502 --> 00:00:14,367
 But when she was open, they took her 8 times in 13.
 
 3
-00:00:14,375 --> 00:00:22,320
+00:00:14,417 --> 00:00:22,365
 A raw pick rate hides that. A champion may be banned, or already used in the series.
 
 4
-00:00:22,370 --> 00:00:28,333
+00:00:22,415 --> 00:00:28,370
 Here are the 13 drafts: eight picked, five passed.
 
 5
-00:00:28,383 --> 00:00:35,494
+00:00:28,420 --> 00:00:35,523
 Every number opens its drafts: picks, bans against the team, and bans by the team.
 
 6
-00:00:35,544 --> 00:00:43,060
+00:00:35,573 --> 00:00:43,090
 Why does it matter? Fearless Draft bars a champion once it is used in a series.
 
 7
-00:00:43,110 --> 00:00:49,389
+00:00:43,140 --> 00:00:49,408
 The table lists every champion with the same two rates side by side.
 
 8
-00:00:49,439 --> 00:00:57,595
+00:00:49,458 --> 00:00:57,610
 Open means not banned, not picked before the team's first pick, and not used earlier in the series.
 
 9
-00:00:57,645 --> 00:01:03,083
+00:00:57,660 --> 00:01:03,107
 The table ranks champions by the gap between the two rates.
 
 10
-00:01:03,133 --> 00:01:07,744
+00:01:03,157 --> 00:01:07,761
 Same screen for any team. Here is Cloud9 Kia.
 
 11
-00:01:07,794 --> 00:01:15,495
+00:01:07,811 --> 00:01:15,530
 Filter by side, or by first or second pick.
 
 12
-00:01:15,545 --> 00:01:23,902
+00:01:15,580 --> 00:01:23,945
 The Fearless view shows what a team takes in Game 1, and what is left in Games 4 and 5.
 
 13
-00:01:23,952 --> 00:01:30,641
-Under-banned lists champions a team takes when open, that rivals rarely ban. Here: Rumble.
+00:01:23,995 --> 00:01:31,943
+Click any count to see its drafts. Here, what Cloud9 Kia took in Games 2 and 3.
 
 14
-00:01:30,691 --> 00:01:37,792
-Check a claim before you spend a ban: pick a champion and read the numbers.
+00:01:31,993 --> 00:01:38,691
+Under-banned lists champions a team takes when open, that rivals rarely ban. Here: Rumble.
 
 15
-00:01:37,842 --> 00:01:45,393
-The pair study asks the same question about two champions at once, on real LCS drafts.
+00:01:38,741 --> 00:01:45,842
+Check a claim before you spend a ban: pick a champion and read the numbers.
 
 16
-00:01:45,443 --> 00:01:52,600
-It shows who passed and who lost access, with the drafts behind each count.
+00:01:45,892 --> 00:01:51,755
+Pick another champion and the sentence and both lists change at once.
 
 17
-00:01:52,650 --> 00:02:00,179
-Filter the drafts to the passes only, and read the games where a pair was open.
+00:01:51,805 --> 00:01:59,368
+The pair study asks the same question about two champions at once, on real LCS drafts.
 
 18
-00:02:00,229 --> 00:02:06,086
-We checked 10 drafts against the public Leaguepedia record. All 10 match.
+00:01:59,418 --> 00:02:06,579
+It shows who passed and who lost access, with the drafts behind each count.
 
 19
-00:02:06,136 --> 00:02:13,689
-The counting is written twice, in Python and in TypeScript. All 11,387 rows agree.
+00:02:06,629 --> 00:02:12,480
+We checked 10 drafts against the public Leaguepedia record. All 10 match.
 
 20
-00:02:13,739 --> 00:02:20,427
-Junie, the JetBrains coding agent, wrote each piece from a task file, test first.
+00:02:12,530 --> 00:02:19,485
+Counted twice, in Python and TypeScript. All 11,387 rows agree.
 
 21
-00:02:20,477 --> 00:02:25,498
-One run: tests first, then the code, then the checks.
+00:02:19,535 --> 00:02:24,981
+Junie, the JetBrains agent, wrote each piece from a task file.
 
 22
-00:02:25,548 --> 00:02:33,075
-Every run is logged: 6 tasks, 4 reviews. The agent follows rules kept in the repo.
+00:02:25,031 --> 00:02:28,812
+One run: tests first, then the code.
 
 23
-00:02:33,125 --> 00:02:38,150
-PyCharm and WebStorm checked the code. Each finding is listed.
+00:02:28,862 --> 00:02:35,131
+Every run is logged: 6 tasks, 4 reviews. Rules live in the repo.
 
 24
-00:02:38,200 --> 00:02:45,276
+00:02:35,181 --> 00:02:38,537
+PyCharm and WebStorm checked the code.
+
+25
+00:02:38,587 --> 00:02:45,654
 Passed at Pick counts a pass only when the champion was open.

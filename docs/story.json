@@ -19,7 +19,7 @@
     },
     {
       "thing": "Ledger of the 13 drafts behind a number",
-      "at": "0:14"
+      "at": "0:22"
     },
     {
       "thing": "Gap column ranking the champions",
@@ -35,11 +35,15 @@
     },
     {
       "thing": "Under-banned list",
-      "at": "1:24"
+      "at": "1:32"
+    },
+    {
+      "thing": "Claim check with both lists",
+      "at": "1:39"
     },
     {
       "thing": "Pair study on real drafts",
-      "at": "1:38"
+      "at": "1:52"
     }
   ],
   "full_use": [
@@ -49,7 +53,7 @@
     },
     {
       "step": "Open the drafts behind a number",
-      "at": "0:14"
+      "at": "0:22"
     },
     {
       "step": "Rank champions by the gap",
@@ -61,11 +65,11 @@
     },
     {
       "step": "Check a claim before a ban",
-      "at": "1:31"
+      "at": "1:39"
     },
     {
       "step": "Run the pair study",
-      "at": "1:38"
+      "at": "1:52"
     }
   ],
   "real_data": {
