@@ -10,6 +10,7 @@
     "start": "python serve.py",
     "test:browser": "node tests/flows.mjs",
     "test:wide": "npm run build && node tests/wide-flow.mjs",
+    "test:views": "npm run build && node tests/wide-views.mjs",
     "demo": "npm run build && python package_demo.py",
     "test:package": "python tests/check_package.py"
   },

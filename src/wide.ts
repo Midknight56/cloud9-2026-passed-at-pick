@@ -1,5 +1,7 @@
 import {
+  claim,
   draftsBehind,
+  fearless,
   gap,
   headline,
   leagueYears,
@@ -9,6 +11,7 @@ import {
   splitsIn,
   tableFor,
   teamsIn,
+  underBanned,
   type Drafts,
   type Filters,
   type GameEntry,
@@ -19,6 +22,8 @@ import {
 type Measure = 'picks' | 'open' | 'bannedAgainst' | 'bannedBy'
 type SortKey = 'champion' | 'picks' | 'open' | 'gap' | 'picks1' | 'picksL' | 'bannedAgainst' | 'bannedBy'
 type SortDirection = 'ascending' | 'descending'
+type View = 'table' | 'fearless' | 'banned' | 'claim'
+type ShowMode = 'picked' | '5' | '10' | 'all'
 
 function required<T extends HTMLElement>(selector: string): T {
   const element = document.querySelector<T>(selector)
@@ -35,11 +40,15 @@ const ledgerClose = required<HTMLButtonElement>('#ledger-close')
 let drafts: Drafts
 let dataReady = false
 let filters: Filters
+let view: View = 'table'
 let sortKey: SortKey = 'gap'
 let sortDirection: SortDirection = 'descending'
-let showMinimum = 5
+let showMode: ShowMode = 'picked'
 let search = ''
+let claimChampion = ''
 let returnFocus: HTMLElement | null = null
+
+const underBannedThresholds = { minOpen: 8, minRate: 0.4, maxBanShare: 0.15 }
 
 const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, (character) => ({
   '&': '&amp;',
@@ -97,13 +106,19 @@ function validQueryFilters(): Filters {
   }
 }
 
+function validQueryView(): View {
+  const requested = new URLSearchParams(location.search).get('view')
+  return requested === 'fearless' || requested === 'banned' || requested === 'claim' ? requested : 'table'
+}
+
 function optionList(values: string[], selected: string, anyLabel?: string): string {
   const any = anyLabel === undefined ? '' : `<option value="">${escapeHtml(anyLabel)}</option>`
   return any + values.map((value) => `<option value="${escapeHtml(value)}"${value === selected ? ' selected' : ''}>${escapeHtml(value)}</option>`).join('')
 }
 
-function writeQuery(): void {
+function queryForView(nextView: View): string {
   const query = new URLSearchParams()
+  query.set('view', nextView)
   query.set('league', filters.league)
   query.set('year', String(filters.year))
   query.set('team', filters.team)
@@ -111,8 +126,11 @@ function writeQuery(): void {
   if (filters.patch) query.set('patch', filters.patch)
   if (filters.side) query.set('side', filters.side)
   if (filters.order) query.set('order', filters.order)
-  const searchText = query.toString().replace(/\+/g, '%20')
-  history.replaceState(null, '', `${location.pathname}?${searchText}`)
+  return query.toString().replace(/\+/g, '%20')
+}
+
+function writeQuery(): void {
+  history.replaceState(null, '', `${location.pathname}?${queryForView(view)}`)
 }
 
 function activeTable(): TeamTable {
@@ -153,27 +171,35 @@ function controlMarkup(): string {
 }
 
 function screenMarkup(): string {
+  const table = activeTable()
+  const tableHeadline = headline(table) || `${filters.team} has too few open chances for a finding in this filter.`
+  const title = view === 'table'
+    ? tableHeadline
+    : view === 'fearless'
+      ? `What ${filters.team} takes in Game 1, and what is left later.`
+      : view === 'banned'
+        ? `Champions ${filters.team} takes when open, that rivals rarely ban.`
+        : `Check a claim for ${filters.team}.`
+  const note = view === 'table'
+    ? `<p class="finding-note">${table.games} games of ${escapeHtml(filters.team)} in ${escapeHtml(filters.league)} ${filters.year} · picks counted at the team's first pick turn</p>`
+    : ''
+  const links: { view: View; label: string }[] = [
+    { view: 'table', label: 'Table' },
+    { view: 'fearless', label: 'Fearless' },
+    { view: 'banned', label: 'Under-banned' },
+    { view: 'claim', label: 'Check a claim' },
+  ]
   return `<div class="page-shell">
     <header class="site-header">
       <a class="brand" href="/" aria-label="Passed at Pick home"><img src="/mark.svg" alt="" />Passed at Pick</a>
-      <nav aria-label="Main navigation"><a href="/" aria-current="page">Table</a><a href="/pairs.html">Pair study</a></nav>
+      <nav aria-label="Main navigation">${links.map((link) => `<a href="/?${queryForView(link.view)}"${view === link.view ? ' aria-current="page"' : ''}>${link.label}</a>`).join('')}<a href="/pairs.html">Pair study</a></nav>
     </header>
     ${controlMarkup()}
     <section class="finding" aria-live="polite">
-      <h1 id="finding-headline"></h1>
-      <p class="finding-note" id="finding-note"></p>
+      <h1 id="finding-headline">${escapeHtml(title)}</h1>
+      ${note}
     </section>
-    <section class="table-section" aria-label="Champion table">
-      <div class="table-tools">
-        <label>Find a champion<input id="find-champion" type="search" value="${escapeHtml(search)}" /></label>
-        <label>Show<select id="show-minimum">
-          <option value="5"${showMinimum === 5 ? ' selected' : ''}>5 or more open chances</option>
-          <option value="10"${showMinimum === 10 ? ' selected' : ''}>10 or more</option>
-          <option value="0"${showMinimum === 0 ? ' selected' : ''}>Every row</option>
-        </select></label>
-      </div>
-      <div class="table-wrap" id="table-wrap"></div>
-    </section>
+    ${viewMarkup(table)}
     <details class="method">
       <summary>How to read this</summary>
       <div class="method-copy">
@@ -191,15 +217,32 @@ function score(row: Row, table: TeamTable, key: SortKey): number | string {
   return row[key]
 }
 
-function metricButton(row: Row, table: TeamTable, measure: Measure, text: string, label: string, ticket = false): string {
-  return `<button type="button" class="metric-button${ticket ? ' open-ticket' : ''}" data-ledger="${measure}" data-champion="${escapeHtml(row.champion)}" aria-label="${escapeHtml(label)}">${escapeHtml(text)}</button>`
+function metricButton(
+  row: Pick<Row, 'champion'>,
+  table: TeamTable,
+  measure: Measure,
+  text: string,
+  label: string,
+  ticket = false,
+  bucket?: string,
+): string {
+  const bucketAttribute = bucket ? ` data-bucket="${escapeHtml(bucket)}"` : ''
+  return `<button type="button" class="metric-button${ticket ? ' open-ticket' : ''}" data-ledger="${measure}" data-champion="${escapeHtml(row.champion)}"${bucketAttribute} aria-label="${escapeHtml(label)}">${escapeHtml(text)}</button>`
 }
 
 function tableMarkup(table: TeamTable): string {
-  const minOpen = showMinimum
   const query = search.trim().toLocaleLowerCase()
   const rows = table.rows
-    .filter((row) => row.open >= minOpen && row.champion.toLocaleLowerCase().includes(query))
+    .filter((row) => {
+      const meetsShowMode = showMode === 'picked'
+        ? row.picks >= 1
+        : showMode === '5'
+          ? row.open >= 5
+          : showMode === '10'
+            ? row.open >= 10
+            : true
+      return meetsShowMode && row.champion.toLocaleLowerCase().includes(query)
+    })
     .sort((left, right) => {
       const a = score(left, table, sortKey)
       const b = score(right, table, sortKey)
@@ -241,14 +284,117 @@ function tableMarkup(table: TeamTable): string {
 }
 
 function renderTable(): void {
-  const table = activeTable()
   const target = document.querySelector<HTMLElement>('#table-wrap')
-  const title = document.querySelector<HTMLElement>('#finding-headline')
-  const note = document.querySelector<HTMLElement>('#finding-note')
-  if (!target || !title || !note) return
-  title.textContent = headline(table) || `${filters.team} has too few open chances for a finding in this filter.`
-  note.textContent = `${table.games} games of ${filters.team} in ${filters.league} ${filters.year} · picks counted at the team's first pick turn`
-  target.innerHTML = tableMarkup(table)
+  if (target) target.innerHTML = tableMarkup(activeTable())
+}
+
+function fearlessMarkup(table: TeamTable): string {
+  const viewData = fearless(drafts, filters)
+  const buckets = viewData.buckets.map((bucket, index) => {
+    if (bucket.games === 0) {
+      return `<article class="fearless-column"><h2>${bucket.label}</h2><p>No games in this filter</p></article>`
+    }
+    const bucketKey = index === 0 ? '1' : index === 1 ? '2,3' : '4,5'
+    const picks = bucket.top.map((pick) => `<li>
+      <span>${escapeHtml(pick.champion)}</span>
+      ${metricButton({ champion: pick.champion }, table, 'picks', String(pick.picks), `${pick.champion}, ${pick.picks} picks in ${bucket.label}`, false, bucketKey)}
+    </li>`).join('')
+    return `<article class="fearless-column">
+      <h2>${bucket.label}</h2>
+      <p class="fearless-games">${bucket.games} ${bucket.games === 1 ? 'game' : 'games'}</p>
+      <ol>${picks}</ol>
+      <p class="fearless-closed">${bucket.closedTopFive} of their five most picked champions were closed on average</p>
+    </article>`
+  }).join('')
+  const gameOne = table.byGame.filter((game) => game.number === 1)
+  const lateGames = table.byGame.filter((game) => game.number === 4 || game.number === 5)
+  const gameOneChampions = new Set(gameOne.flatMap((game) => game.picked)).size
+  const lateChampions = new Set(lateGames.flatMap((game) => game.picked)).size
+  return `<section class="fearless-view" aria-label="Fearless draft view">
+    <div class="fearless-grid">${buckets}</div>
+    <p class="fearless-summary">Game 1 uses ${gameOneChampions} different champions in ${gameOne.length} games. Games 4 and 5 use ${lateChampions} different champions in ${lateGames.length} games.</p>
+  </section>`
+}
+
+function underBannedMarkup(table: TeamTable): string {
+  const rows = underBanned(table, underBannedThresholds)
+  if (rows.length === 0) {
+    const minRate = Math.round(underBannedThresholds.minRate * 100)
+    const maxBanShare = Math.round(underBannedThresholds.maxBanShare * 100)
+    return `<section class="under-banned-view" aria-label="Under-banned champions">
+      <p class="under-banned-empty">No champion passes the filter: at least ${underBannedThresholds.minOpen} open chances, picked in ${minRate}% of them, banned in at most ${maxBanShare}% of games.</p>
+    </section>`
+  }
+  const items = rows.map((row) => `<li class="under-banned-row">
+    <strong class="under-banned-champion">${escapeHtml(row.champion)}</strong>
+    <p>picked ${row.picks} of ${row.open} when open · ${rate(row.picks, row.open)}</p>
+    <p>banned against in ${row.bannedAgainst} of ${table.games} games</p>
+    ${metricButton(row, table, 'open', 'Show the drafts', `Show the drafts for ${row.champion}`, true)}
+  </li>`).join('')
+  return `<section class="under-banned-view" aria-label="Under-banned champions"><ol class="under-banned-list">${items}</ol></section>`
+}
+
+function claimLedgerMarkup(table: TeamTable, champion: string, measure: 'picks' | 'passed', title: string): string {
+  const entries = draftsBehind(table, champion, measure)
+  const headingId = measure === 'picks' ? 'picked-in-heading' : 'passed-in-heading'
+  const rows = entries.map((entry) => `<tr>
+    <td>${escapeHtml(entry.date)}</td>
+    <td>${escapeHtml(entry.opponent)}</td>
+    <td>${entry.number}</td>
+    <td>${entry.side === 'b' ? 'Blue' : 'Red'}</td>
+    <td>${entry.order === 'first' ? 'First pick' : 'Second pick'}</td>
+    <td>${entry.result === 'W' ? 'Win' : entry.result === 'L' ? 'Loss' : 'Not recorded'}</td>
+  </tr>`).join('')
+  return `<section class="claim-ledger">
+    <h2 id="${headingId}">${title}</h2>
+    <div class="claim-table-wrap" role="region" aria-label="${title} games" tabindex="0"><table aria-labelledby="${headingId}">
+      <caption class="visually-hidden">${title}</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col">Against</th><th scope="col">Game</th><th scope="col">Side</th><th scope="col">Pick order</th><th scope="col">Result</th></tr></thead>
+      <tbody>${rows || '<tr><td class="empty-row" colspan="6">No games in this filter.</td></tr>'}</tbody>
+    </table></div>
+  </section>`
+}
+
+function claimMarkup(table: TeamTable): string {
+  if (!claimChampion) {
+    const finding = headline(table)
+    claimChampion = table.rows.find((row) => finding?.startsWith(`${table.team} picked ${row.champion} in `))?.champion || table.rows[0]?.champion || drafts.champions[0] || ''
+  }
+  const claimResult = claim(table, claimChampion)
+  const resultMarkup = claimResult
+    ? `<p class="claim-sentence">${escapeHtml(claimResult.sentence)}</p>
+      <p class="claim-passed">Passed ${claimResult.passed} times when open</p>
+      <div class="claim-ledgers">
+        ${claimLedgerMarkup(table, claimChampion, 'picks', 'Picked in')}
+        ${claimLedgerMarkup(table, claimChampion, 'passed', 'Passed in')}
+      </div>`
+    : `<p class="claim-sentence">${escapeHtml(table.team)} never had a chance to pick ${escapeHtml(claimChampion)} in this filter.</p>`
+  return `<section class="claim-view" aria-label="Check a claim">
+    <form class="claim-form">
+      <label>Champion<select id="claim-champion">${optionList(drafts.champions, claimChampion)}</select></label>
+    </form>
+    <section class="claim-output" id="claim-output" aria-live="polite">${resultMarkup}</section>
+  </section>`
+}
+
+function viewMarkup(table: TeamTable): string {
+  if (view === 'table') {
+    return `<section class="table-section" aria-label="Champion table">
+      <div class="table-tools">
+        <label>Find a champion<input id="find-champion" type="search" value="${escapeHtml(search)}" /></label>
+        <label>Show<select id="show-minimum">
+          <option value="picked"${showMode === 'picked' ? ' selected' : ''}>Picked at least once</option>
+          <option value="5"${showMode === '5' ? ' selected' : ''}>5 or more open chances</option>
+          <option value="10"${showMode === '10' ? ' selected' : ''}>10 or more open chances</option>
+          <option value="all"${showMode === 'all' ? ' selected' : ''}>Every row</option>
+        </select></label>
+      </div>
+      <div class="table-wrap" id="table-wrap"></div>
+    </section>`
+  }
+  if (view === 'fearless') return fearlessMarkup(table)
+  if (view === 'banned') return underBannedMarkup(table)
+  return claimMarkup(table)
 }
 
 function stateFor(entry: GameEntry, champion: string, measure: Measure): string {
@@ -264,7 +410,9 @@ function showLedger(button: HTMLButtonElement): void {
   const measure = button.dataset.ledger as Measure
   const row = table.rows.find((item) => item.champion === champion)
   if (!row) return
-  const entries = draftsBehind(table, champion, measure)
+  const bucket = button.dataset.bucket
+  const entries = draftsBehind(table, champion, measure).filter((entry) => !bucket || bucket.split(',').includes(String(entry.number)))
+  const bucketLabel = bucket ? ` · ${bucket === '1' ? 'Game 1' : bucket === '2,3' ? 'Games 2 and 3' : 'Games 4 and 5'}` : ''
   const label = measure === 'open'
     ? `When open, ${row.picks} picked of ${row.open} chances`
     : measure === 'picks'
@@ -272,7 +420,7 @@ function showLedger(button: HTMLButtonElement): void {
       : measure === 'bannedAgainst'
         ? `Banned against, ${row.bannedAgainst} games`
         : `Banned by, ${row.bannedBy} games`
-  ledgerTitle.textContent = `${filters.team} · ${champion} · ${label}`
+  ledgerTitle.textContent = `${filters.team} · ${champion} · ${label}${bucketLabel}`
   ledgerBody.innerHTML = entries.map((entry) => `<tr>
     <td>${entry.date}</td>
     <td>${escapeHtml(entry.opponent)}</td>
@@ -359,26 +507,33 @@ function render(activeId?: string): void {
     renderTable()
   })
   document.querySelector<HTMLSelectElement>('#show-minimum')?.addEventListener('change', (event) => {
-    showMinimum = Number((event.currentTarget as HTMLSelectElement).value)
+    showMode = (event.currentTarget as HTMLSelectElement).value as ShowMode
     renderTable()
   })
-  document.querySelector<HTMLElement>('#table-wrap')?.addEventListener('click', (event) => {
-    const target = event.target
-    if (!(target instanceof HTMLButtonElement)) return
-    if (target.dataset.sort) {
-      const key = target.dataset.sort as SortKey
-      if (key === sortKey) sortDirection = sortDirection === 'ascending' ? 'descending' : 'ascending'
-      else {
-        sortKey = key
-        sortDirection = 'ascending'
-      }
-      renderTable()
-    } else if (target.dataset.ledger) {
-      showLedger(target)
-    }
+  document.querySelector<HTMLSelectElement>('#claim-champion')?.addEventListener('change', (event) => {
+    claimChampion = (event.currentTarget as HTMLSelectElement).value
+    render('claim-champion')
   })
   if (activeId) document.getElementById(activeId)?.focus({ preventScroll: true })
 }
+
+root.addEventListener('click', (event) => {
+  const target = event.target
+  if (!(target instanceof Element)) return
+  const button = target.closest<HTMLButtonElement>('button')
+  if (!button) return
+  if (button.dataset.sort) {
+    const key = button.dataset.sort as SortKey
+    if (key === sortKey) sortDirection = sortDirection === 'ascending' ? 'descending' : 'ascending'
+    else {
+      sortKey = key
+      sortDirection = 'ascending'
+    }
+    renderTable()
+  } else if (button.dataset.ledger) {
+    showLedger(button)
+  }
+})
 
 ledger.addEventListener('close', () => returnFocus?.focus({ preventScroll: true }))
 ledgerClose.addEventListener('click', () => ledger.close())
@@ -393,7 +548,9 @@ async function boot(): Promise<void> {
     const [draftData] = await Promise.all([draftResponse.json(), wideResponse.json()])
     drafts = parseDrafts(draftData)
     filters = validQueryFilters()
+    view = validQueryView()
     dataReady = true
+    writeQuery()
     render()
   } catch {
     root.innerHTML = `<section class="load-error" role="alert"><h1>Data could not load</h1><p>Check the local server, then try again.</p><button type="button" id="retry">Retry</button></section>`
