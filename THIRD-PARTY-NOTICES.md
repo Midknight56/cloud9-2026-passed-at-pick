@@ -11,6 +11,7 @@ The license at the root covers only the original work in Passed at Pick. The log
 | [axe-core](https://github.com/dequelabs/axe-core) | 4.11.0 | MPL 2.0 | Automated accessibility checks |
 | [orjson](https://github.com/ijl/orjson) | 3.13.0 | MPL 2.0 AND (Apache 2.0 OR MIT) | Read historical inputs |
 | [python-zstandard](https://github.com/indygreg/python-zstandard) | 0.26.0 | BSD 3-Clause | Stream compressed feeds |
+| [Pillow](https://github.com/python-pillow/Pillow) | 12.3.0 | MIT-CMU | Resize the champion pictures (`tools/bundle_icons.py`, development only) |
 
 The runtime practice files exclude those dependencies. Python and Node.js are installed separately. The original license and notices of each dependency remain with that package. Prettier 3.6.2 and Ruff 0.14.6 formatted source during development. No editor, dependency distribution, private study or historical file is bundled with the practice site.
 
