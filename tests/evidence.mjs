@@ -87,6 +87,9 @@ try {
     await page.locator('#finding-headline').waitFor()
     await shot(`${name}-1920`)
   }
+  await page.goto(`${origin}/pairs.html`)
+  await page.locator('.ticket').first().waitFor()
+  await shot('pair-study-1920')
   await page.goto(`${origin}/`)
   await page.locator('#app tbody tr').first().waitFor()
   await page.locator('.metric-button.open-ticket').first().click()
