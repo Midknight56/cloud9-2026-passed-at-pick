@@ -87,7 +87,11 @@ try {
   page.on('request', (request) => {
     if (new URL(request.url()).origin !== url) errors.push(`external request: ${request.url()}`)
   })
-  page.on('requestfailed', (request) => failedRequests.push(`${request.url()}: ${request.failure()?.errorText}`))
+  // A champion picture dropped by a redraw while it loads is not a failure. Anything else is.
+  page.on('requestfailed', (request) => {
+    if (/\/c-[a-z0-9]+\.webp$/u.test(request.url()) && request.failure()?.errorText === 'net::ERR_ABORTED') return
+    failedRequests.push(`${request.url()}: ${request.failure()?.errorText}`)
+  })
   await page.addInitScript({ path: require.resolve('axe-core/axe.min.js') })
   await page.goto(`${url}/`)
   await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 10000 })
@@ -100,13 +104,32 @@ try {
   const totalTableRows = await page.locator('#table-wrap tbody tr').count()
   check(totalTableRows > 15, `default table has ${totalTableRows} rows`)
   equal(await visibleTableRows(), 15, 'default table shows exactly the top 15 rows')
+  // The Table look (0.5.0): one big champion, the open chances as dots, portraits in the ledger, bundled fonts
+  equal((await page.locator('.spotlight .spot-name').textContent()).trim(), 'Orianna', 'the spotlight names the biggest gap')
+  equal(await page.locator('.spotlight .dot').count(), 13, 'one dot per open chance')
+  equal(await page.locator('.spotlight .dot.picked').count(), 8, 'eight picked')
+  equal((await page.locator('.rate.open b').textContent()).trim(), '62%', 'the rate when open')
+  check((await page.locator('.spotlight img.champ').first().getAttribute('src')).endsWith('/c-orianna.webp'), 'the big portrait is the bundled file')
+  check(await page.locator('#table-wrap tbody tr:first-child img.champ').evaluate((image) => image.complete && image.naturalWidth === 72), 'a ledger row shows its portrait')
+  const lookFonts = await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family) })
+  check(lookFonts.includes('Playfair Display') && lookFonts.includes('DM Sans'), `bundled fonts load: ${lookFonts}`)
+  equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor !== 'rgb(255, 255, 255)' && getComputedStyle(document.querySelector('.brand')).backgroundColor), 'rgb(255, 61, 127)', 'the brand tab is hot pink')
+  for (const [width, height] of [[1920, 1080], [1366, 768], [1280, 720]]) {
+    const desk = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
+    await desk.goto(`${url}/`)
+    await desk.locator('#finding-headline').waitFor()
+    equal(await desk.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, `no sideways scroll at ${width}x${height}`)
+    check(await desk.evaluate((h) => document.querySelector('.spot-name').getBoundingClientRect().bottom < h, height), `the biggest gap is on the first screen at ${width}x${height}`)
+    await desk.screenshot({ path: `test-results/look-${width}.png` })
+    await desk.close()
+  }
   const showAll = page.getByRole('button', { name: `Show all ${totalTableRows}`, exact: true })
   equal(await showAll.count(), 1, 'show all button reports the filtered row count')
   await showAll.click()
   equal(await visibleTableRows(), totalTableRows, 'show all reveals every row')
   equal(new URL(page.url()).searchParams.get('all'), '1', 'show all is saved in the URL')
   await page.reload()
-  await page.getByRole('heading', { level: 1 }).waitFor()
+  await page.locator('#finding-headline').waitFor()
   equal(await visibleTableRows(), totalTableRows, 'reload preserves show all')
   equal(await page.getByRole('button', { name: 'Show the top 15', exact: true }).count(), 1, 'button offers the top 15 view')
   await page.getByRole('button', { name: 'Picked', exact: true }).click()
@@ -136,7 +159,7 @@ try {
     return { rules: [...document.styleSheets].reduce((sum, sheet) => sum + sheet.cssRules.length, 0), font: heading.fontFamily, size: parseFloat(heading.fontSize), color: heading.color }
   })
   check(styled.rules > 50, `stylesheet parsed with ${styled.rules} rules`)
-  check(/serif/i.test(styled.font) && styled.size >= 28 && styled.color === 'rgb(49, 27, 34)', `headline has its own style: ${JSON.stringify(styled)}`)
+  check(/Playfair Display/.test(styled.font) && styled.size >= 22 && styled.color === 'rgb(255, 240, 245)', `headline has its own style: ${JSON.stringify(styled)}`)
   equal(
     (await page.getByRole('heading', { level: 1 }).innerText()).trim(),
     'Team Liquid Alienware picked Orianna in 14% of games. When it was open: 8 of 13.',
@@ -165,7 +188,7 @@ try {
   check(!axePage.violations.some((item) => ['serious', 'critical'].includes(item.impact)), `page axe violations: ${JSON.stringify(axePage.violations)}`)
 
   await page.locator('#team').selectOption({ label: 'Cloud9 Kia' })
-  await page.getByRole('heading', { level: 1 }).waitFor()
+  await page.locator('#finding-headline').waitFor()
   check((await page.getByRole('heading', { level: 1 }).innerText()).includes('Cloud9 Kia'), 'team change updates finding')
   equal(new URL(page.url()).searchParams.get('team'), 'Cloud9 Kia', 'team change updates query')
   await page.reload()
@@ -179,7 +202,7 @@ try {
   check(!failedRequests.length, `failed requests: ${failedRequests.join('\n')}`)
 
   await page.goto(`${url}/`)
-  await page.getByRole('heading', { level: 1 }).waitFor()
+  await page.locator('#finding-headline').waitFor()
   const firstChampion = async () => (await page.locator('tbody tr').first().locator('th,td').first().innerText()).trim()
   const initialChampion = await firstChampion()
   const pickedHeader = page.getByRole('button', { name: 'Picked', exact: true })

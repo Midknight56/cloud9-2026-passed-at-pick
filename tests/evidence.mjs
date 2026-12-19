@@ -64,23 +64,43 @@ try {
   await page.goto(origin + '/')
   await page.locator('#app tbody tr').first().waitFor({ timeout: 15000 })
   assert.equal(
-    (await page.getByRole('heading', { level: 1 }).innerText()).trim(),
+    (await page.locator('#finding-headline').innerText()).trim(),
     'Team Liquid Alienware picked Orianna in 14% of games. When it was open: 8 of 13.',
   )
   assert.ok(await page.locator('#league').isVisible())
   assert.ok(await page.locator('#team').isVisible())
 
-  const directory = join(root, 'docs', 'evidence', '0.4.1')
+  const version = JSON.parse(await fs.readFile(join(root, 'package.json'), 'utf8')).version
+  const directory = join(root, 'docs', 'evidence', version)
   await fs.mkdir(directory, { recursive: true })
-  await page.screenshot({ path: join(directory, 'main-screen.png'), fullPage: true })
+  const shot = async (name, options = {}) => { await page.waitForTimeout(500); await page.screenshot({ path: join(directory, `${name}.png`), ...options }) }
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  await shot('main-screen-1920')
+  await shot('main-screen-1920-full', { fullPage: true })
+  for (const [width, height] of [[1440, 900], [1366, 768], [1280, 720]]) {
+    await page.setViewportSize({ width, height })
+    await shot(`main-screen-${width}`)
+  }
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  for (const [name, view] of [['fearless', 'fearless'], ['under-banned', 'banned'], ['claim', 'claim']]) {
+    await page.goto(`${origin}/?view=${view}&league=LCS&year=2026&team=Team%20Liquid%20Alienware`)
+    await page.locator('#finding-headline').waitFor()
+    await shot(`${name}-1920`)
+  }
+  await page.goto(`${origin}/`)
+  await page.locator('#app tbody tr').first().waitFor()
+  await page.locator('.metric-button.open-ticket').first().click()
+  await page.locator('#ledger[open]').waitFor()
+  await shot('ledger-1920')
+  await page.locator('#ledger-close').click()
   await page.setViewportSize({ width: 390, height: 844 })
   assert.ok((await page.locator('#app tbody tr').count()) > 0)
   const mobileWidth = await page.evaluate(() => document.documentElement.scrollWidth)
   assert.ok(mobileWidth <= 390, `The main page scrolls horizontally at 390 pixels: ${mobileWidth}`)
-  await page.screenshot({ path: join(directory, 'main-screen-390.png'), fullPage: true })
+  await shot('main-screen-390', { fullPage: true })
   assert.deepEqual(errors, [])
   assert.deepEqual(externalRequests, [])
-  console.log('Saved docs/evidence/0.4.1/main-screen.png and docs/evidence/0.4.1/main-screen-390.png')
+  console.log('Evidence pictures saved in docs/evidence/' + version)
 } finally {
   await browser?.close()
   if (server.exitCode === null) server.kill()

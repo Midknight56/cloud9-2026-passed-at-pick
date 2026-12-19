@@ -478,13 +478,23 @@ export function gap(row: Row, games: number): number {
   return (row.picks * 100) / row.open - (row.picks * 100) / games
 }
 
-export function headline(table: TeamTable, minOpen = 10): string | null {
-  const best = table.rows
+/** The row the headline is about: the biggest gap between the raw rate and the rate when open. */
+export function spotlight(table: TeamTable, minOpen = 10): Row | null {
+  return table.rows
     .filter((row) => row.open >= minOpen && row.picks > 0)
     .sort((left, right) => gap(right, table.games) - gap(left, table.games) ||
-      right.open - left.open || compareText(left.champion, right.champion))[0]
+      right.open - left.open || compareText(left.champion, right.champion))[0] ?? null
+}
+
+export function headline(table: TeamTable, minOpen = 10): string | null {
+  const best = spotlight(table, minOpen)
   if (!best) return null
   return `${table.team} picked ${best.champion} in ${rate(best.picks, table.games)} of games. When it was open: ${best.picks} of ${best.open}.`
+}
+
+/** The name of a champion's bundled picture file is c-<slug>.webp. */
+export function iconSlug(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]/gu, '')
 }
 
 export function underBanned(

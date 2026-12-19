@@ -4,11 +4,13 @@ import {
   fearless,
   gap,
   headline,
+  iconSlug,
   leagueYears,
   parseDrafts,
   patchesIn,
   rate,
   splitsIn,
+  spotlight,
   tableFor,
   teamsIn,
   underBanned,
@@ -58,6 +60,12 @@ const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, (charact
   '"': '&quot;',
   "'": '&#39;',
 }[character] || character))
+
+function portrait(champion: string, size = 40, tone = ''): string {
+  const slug = iconSlug(champion)
+  if (!slug) return ''
+  return `<img class="champ${tone ? ` is-${tone}` : ''}" src="/c-${slug}.webp" alt="" width="${size}" height="${size}" style="--size:${size}px" />`
+}
 
 function sortedTeams(league: string, year: number): string[] {
   return teamsIn(drafts, league, year).sort((left, right) => {
@@ -176,6 +184,43 @@ function controlMarkup(): string {
   </section>`
 }
 
+function spotlightMarkup(table: TeamTable, title: string, note: string): string {
+  const best = spotlight(table)
+  if (!best) {
+    return `<aside class="spotlight"><section class="finding" aria-live="polite"><h1 id="finding-headline">${escapeHtml(title)}</h1>${note}</section></aside>`
+  }
+  const chances = draftsBehind(table, best.champion, 'open')
+  const dots = chances.map((entry, index) => {
+    const picked = entry.picked.includes(best.champion)
+    return `<li class="dot ${picked ? 'picked' : 'passed'}" aria-label="${picked ? 'Picked' : 'Passed'}, ${escapeHtml(entry.date)} against ${escapeHtml(entry.opponent)}, game ${entry.number}" title="${escapeHtml(entry.date)} · ${escapeHtml(entry.opponent)}"><span aria-hidden="true">${picked ? '✓' : '✕'}</span><span class="visually-hidden">${index + 1}</span></li>`
+  }).join('')
+  const tickets = underBanned(table, underBannedThresholds).slice(0, 3).map((row) => `<li>
+      ${portrait(row.champion, 36)}<strong>${escapeHtml(row.champion)}</strong>
+      <span>${row.picks} of ${row.open} when open</span><b>${row.bannedAgainst}</b>
+    </li>`).join('')
+  const barRaw = Math.round((best.picks * 100) / Math.max(table.games, 1))
+  const barOpen = Math.round((best.picks * 100) / Math.max(best.open, 1))
+  return `<aside class="spotlight" aria-label="Biggest gap between raw and open">
+    <p class="spot-label">Biggest gap between raw and open</p>
+    <div class="spot-id">${portrait(best.champion, 120, 'hero')}<div><strong class="spot-name">${escapeHtml(best.champion)}</strong><p>Banned against ${escapeHtml(filters.team)} ${best.bannedAgainst} times, by them ${best.bannedBy}.</p></div></div>
+    <div class="spot-rates">
+      <div class="rate raw"><small>Raw rate</small><b data-count="${barRaw}" data-suffix="%">${barRaw}%</b><span>${best.picks} of ${table.games} games</span></div>
+      <div class="rate open"><small>When open</small><b data-count="${barOpen}" data-suffix="%">${barOpen}%</b><span>${best.picks} of ${best.open} chances</span></div>
+    </div>
+    <section class="finding" aria-live="polite">
+      <h1 id="finding-headline">${escapeHtml(title)}</h1>
+      ${note}
+    </section>
+    <h2 class="spot-sub">The ${chances.length} times ${escapeHtml(best.champion)} was open <span>✓ picked · ✕ passed</span></h2>
+    <ol class="dots">${dots}</ol>
+    <div class="spot-split">
+      <div><small>Game 1</small><b>${best.picks1} of ${best.open1}</b></div>
+      <div><small>Later games · Fearless</small><b>${best.picksL} of ${best.openL}</b></div>
+    </div>
+    ${tickets ? `<h2 class="spot-sub">Under-banned <span>Banned against them</span></h2><ol class="tickets">${tickets}</ol>` : ''}
+  </aside>`
+}
+
 function screenMarkup(): string {
   const table = activeTable()
   const tableHeadline = headline(table) || `${filters.team} has too few open chances for a finding in this filter.`
@@ -195,17 +240,23 @@ function screenMarkup(): string {
     { view: 'banned', label: 'Under-banned' },
     { view: 'claim', label: 'Check a claim' },
   ]
+  const finding = view === 'table'
+    ? ''
+    : `<section class="finding" aria-live="polite">
+      <h1 id="finding-headline">${escapeHtml(title)}</h1>
+      ${note}
+    </section>`
+  const body = view === 'table'
+    ? `<div class="desk">${spotlightMarkup(table, title, note)}${viewMarkup(table)}</div>`
+    : `${finding}${viewMarkup(table)}`
   return `<div class="page-shell">
     <header class="site-header">
-      <a class="brand" href="/" aria-label="Passed at Pick home"><img src="/mark.svg" alt="" />Passed at Pick</a>
+      <a class="brand" href="/" aria-label="Passed at Pick home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="6" width="30" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="3"/><rect x="5" y="17" width="30" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="3"/><rect x="5" y="28" width="20" height="6" rx="2" fill="none" stroke="currentColor" stroke-width="3"/></svg><span>Passed at Pick</span></a>
+      <p class="context"><strong>${escapeHtml(filters.team)}</strong><i aria-hidden="true">&#9656;</i><span>${escapeHtml(filters.league)} ${filters.year}</span><i aria-hidden="true">&#9656;</i><span>${table.games} games</span></p>
       <nav aria-label="Main navigation">${links.map((link) => `<a href="/?${queryForView(link.view)}"${view === link.view ? ' aria-current="page"' : ''}>${link.label}</a>`).join('')}<a href="/pairs.html">Pair study</a></nav>
     </header>
     ${controlMarkup()}
-    <section class="finding" aria-live="polite">
-      <h1 id="finding-headline">${escapeHtml(title)}</h1>
-      ${note}
-    </section>
-    ${viewMarkup(table)}
+    ${body}
     <details class="method">
       <summary>How to read this</summary>
       <div class="method-copy">
@@ -272,10 +323,10 @@ function tableMarkup(table: TeamTable): string {
     const gapPoints = Math.round(gap(row, table.games))
     const sign = gapPoints > 0 ? '+' : ''
     return `<tr${index >= 15 ? ' class="extra"' : ''}>
-      <th scope="row">${escapeHtml(row.champion)}</th>
-      <td>${metricButton(row, table, 'picks', `${row.picks} of ${table.games} · ${rawRate}`, `Picked, ${row.champion}, ${row.picks} of ${table.games} games`)}</td>
-      <td>${metricButton(row, table, 'open', `${row.picks} of ${row.open} · ${openRate}`, `When open, ${row.champion}, ${row.picks} of ${row.open}, ${openRate}`, true)}</td>
-      <td class="number">${sign}${gapPoints}</td>
+      <th scope="row"><span class="champ-cell">${portrait(row.champion, 44)}<span>${escapeHtml(row.champion)}</span></span></th>
+      <td class="bar-cell">${metricButton(row, table, 'picks', `${row.picks} of ${table.games} · ${rawRate}`, `Picked, ${row.champion}, ${row.picks} of ${table.games} games`)}<i class="bar raw" style="width:${Math.min(100, Math.round((row.picks * 100) / Math.max(table.games, 1)))}%"></i></td>
+      <td class="bar-cell">${metricButton(row, table, 'open', `${row.picks} of ${row.open} · ${openRate}`, `When open, ${row.champion}, ${row.picks} of ${row.open}, ${openRate}`, true)}<i class="bar open" style="width:${Math.min(100, Math.round((row.picks * 100) / Math.max(row.open, 1)))}%"></i></td>
+      <td class="number gap-number">${sign}${gapPoints}</td>
       <td class="number">${row.picks1} of ${row.open1}</td>
       <td class="number">${row.picksL} of ${row.openL}</td>
       <td>${metricButton(row, table, 'bannedAgainst', `${row.bannedAgainst} of ${table.games}`, `Banned against, ${row.champion}, ${row.bannedAgainst} games`)}</td>
@@ -308,7 +359,7 @@ function fearlessMarkup(table: TeamTable): string {
     }
     const bucketKey = index === 0 ? '1' : index === 1 ? '2,3' : '4,5'
     const picks = bucket.top.map((pick) => `<li>
-      <span>${escapeHtml(pick.champion)}</span>
+      <span class="champ-cell">${portrait(pick.champion, 36)}<span>${escapeHtml(pick.champion)}</span></span>
       ${metricButton({ champion: pick.champion }, table, 'picks', String(pick.picks), `${pick.champion}, ${pick.picks} picks in ${bucket.label}`, false, bucketKey)}
     </li>`).join('')
     return `<article class="fearless-column">
@@ -338,7 +389,7 @@ function underBannedMarkup(table: TeamTable): string {
     </section>`
   }
   const items = rows.map((row) => `<li class="under-banned-row">
-    <strong class="under-banned-champion">${escapeHtml(row.champion)}</strong>
+    <strong class="under-banned-champion">${portrait(row.champion, 56, 'hero')}<span>${escapeHtml(row.champion)}</span></strong>
     <p>picked ${row.picks} of ${row.open} when open · ${rate(row.picks, row.open)}</p>
     <p>banned against in ${row.bannedAgainst} of ${table.games} games</p>
     ${metricButton(row, table, 'open', 'Show the drafts', `Show the drafts for ${row.champion}`, true)}
@@ -383,6 +434,7 @@ function claimMarkup(table: TeamTable): string {
     : `<p class="claim-sentence">${escapeHtml(table.team)} never had a chance to pick ${escapeHtml(claimChampion)} in this filter.</p>`
   return `<section class="claim-view" aria-label="Check a claim">
     <form class="claim-form">
+      ${portrait(claimChampion, 72, 'hero')}
       <label>Champion<select id="claim-champion">${optionList(drafts.champions, claimChampion)}</select></label>
     </form>
     <section class="claim-output" id="claim-output" aria-live="polite">${resultMarkup}</section>
@@ -452,12 +504,29 @@ function preferredTeamInFilters(): string {
   return preferredTeam(names)
 }
 
+let counted = false
+function countUp(): void {
+  if (counted) return
+  counted = true
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const targets = [...document.querySelectorAll<HTMLElement>('[data-count]')]
+  const start = performance.now()
+  const tick = (now: number) => {
+    const k = Math.min(1, (now - start) / 900)
+    for (const el of targets) el.textContent = `${Math.round(Number(el.dataset.count) * (1 - (1 - k) ** 3))}${el.dataset.suffix ?? ''}`
+    if (k < 1) requestAnimationFrame(tick)
+  }
+  for (const el of targets) el.textContent = `0${el.dataset.suffix ?? ''}`
+  requestAnimationFrame(tick)
+}
+
 function render(activeId?: string): void {
   const wasOpen = document.querySelector<HTMLDetailsElement>('#more-filters')?.open || false
   root.innerHTML = screenMarkup()
   const details = document.querySelector<HTMLDetailsElement>('#more-filters')
   if (details) details.open = wasOpen
   renderTable()
+  countUp()
   const leagueControl = document.querySelector<HTMLSelectElement>('#league')
   const yearControl = document.querySelector<HTMLSelectElement>('#year')
   const teamControl = document.querySelector<HTMLSelectElement>('#team')

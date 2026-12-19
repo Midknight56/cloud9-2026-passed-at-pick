@@ -21,3 +21,6 @@
 | 2026-12-18 | lane lead, by hand | 0.4.1: fixture wording in app.ts, stylesheet check, README and workflow story from the log | default branch | tests green | n/a |
 | 2026-12-18 | PyCharm 2026.3.1 inspect (headless) | analysis folder, Contest profile, fresh index | default branch | 0 findings | 1 |
 | 2026-12-18 | WebStorm 2026.3.1 inspect (headless) | src folder, Contest profile | default branch | 20 HTML findings inside template strings | 1 |
+| 2026-12-19 11:24 | Junie task (Junie Lite) | pp-09-fonts-test | task/look-050 | finished | 1.4 |
+| 2026-12-19 11:28 | Junie review (Junie Lite) | pp-look-review | task/look-050 | finished | 2.2 |
+| 2026-12-19 12:20 | lane lead, by hand | Table look 0.5.0: spotlight card with dots, ledger with portraits and bars, fonts and pictures bundled (tools/bundle_icons.py); `spotlight` and `iconSlug` written test first | task/look-050 | done | - |

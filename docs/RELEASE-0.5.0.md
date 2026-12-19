@@ -1,0 +1,28 @@
+# Passed at Pick 0.5.0
+
+## Changes from 0.4.1
+
+A new look for every screen: the Table look. Wine black and hot pink, one big champion, a ranked ledger.
+
+The first screen opens on the champion with the biggest gap between how often a team picks it and how often it takes it when it is open. It shows the portrait, the two rates as big numbers (they count up), the headline sentence, one dot for every open chance (a tick when the team picked it, a cross when it passed), Game 1 against later games, and the champions that rivals rarely ban. The ledger beside it has a portrait for every champion, two bars (raw rate and rate when open), the gap as a big number and the same counts as before. The Fearless, Under-banned and Check a claim screens and the draft dialog use the same look and portraits.
+
+The champion pictures are Riot's Data Dragon square icons, bundled in the app (156 files, 292 KB) so the app works offline. Playfair Display and DM Sans are bundled too (SIL Open Font License 1.1, `FONT-LICENSE.txt`). Nothing loads from the web.
+
+No number changed. Every count comes from the same `public-data` as 0.4.1.
+
+## Release package
+
+File: `dist/passed-at-pick-0.5.0.zip` (the hash prints at the end of `npm run demo`).
+
+## Tests
+
+- Python discovery: run with `npm test`.
+- Core: 10 passed (new: `spotlight` is the champion of the headline, `iconSlug`, every champion has a bundled portrait of the right kind and size).
+- Wide flow (`npm run test:wide`): 77 assertions (14 new: the spotlight, 13 dots with 8 ticks, 62% when open, portraits, bundled fonts, no sideways scroll at 1920x1080, 1366x768 and 1280x720).
+- Views (`npm run test:views`): 132 assertions, phone widths, 44 px controls, 16 px margins, no clipped headline.
+- Package (`npm run test:package`): the archive holds the fonts, the pictures and the font license.
+- Pictures of every main screen: `docs/evidence/0.5.0/` (`npm run evidence`).
+
+## Known limits
+
+The public data contains counts and round references, not raw match files. A small number of open chances is a lead, not proof.
