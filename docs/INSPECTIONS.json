@@ -201,5 +201,72 @@
         "count": 5
       }
     ]
+  },
+  {
+    "local_start": "2026-12-19T12:09:31-05:00",
+    "tool": "PyCharm",
+    "version": "2026.3.1",
+    "area": "analysis",
+    "completed": true,
+    "log_sha256": "77b9f37069bc75a62d17faa09c22a42f47504e8e5f7af01b6b6bd6be65d231ba",
+    "reports": []
+  },
+  {
+    "local_start": "2026-12-19T12:11:53-05:00",
+    "tool": "WebStorm",
+    "version": "2026.3.1",
+    "area": "src",
+    "completed": true,
+    "log_sha256": "4b5e9cb472d61fd3b1cf10eab4de3d348d3a99334bd598448c69829e79dd87c1",
+    "reports": [
+      {
+        "inspection": "CssInvalidHtmlTagReference",
+        "lines": [
+          327,
+          328
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "CssInvalidPseudoSelector",
+        "lines": [
+          327,
+          328
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "HtmlUnknownAttribute",
+        "lines": [
+          129,
+          172,
+          173,
+          174,
+          177,
+          178,
+          179,
+          256,
+          287,
+          319,
+          450,
+          451,
+          452,
+          453,
+          486
+        ],
+        "count": 15
+      },
+      {
+        "inspection": "HtmlWrongAttributeValue",
+        "lines": [
+          341,
+          447,
+          465,
+          473,
+          475
+        ],
+        "count": 5
+      }
+    ]
   }
 ]
