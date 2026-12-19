@@ -12,6 +12,8 @@ import {
   parseDrafts,
   patchesIn,
   rate,
+  iconSlug,
+  spotlight,
   splitsIn,
   tableFor,
   teamsIn,
@@ -256,4 +258,31 @@ test('recalculates a team in the largest scope within the performance budget', (
   const elapsed = performance.now() - start
   assert.equal(table.games, largest.teams[0].games)
   assert.ok(elapsed < 500, `tableFor took ${elapsed.toFixed(1)} ms`)
+})
+test('spotlight is the champion the headline talks about', () => {
+  const table = tableFor(tiny, { league: 'Test League', year: 2026, team: 'Team Blue' })
+  assert.equal(spotlight(table), null)
+  assert.equal(spotlight(table, 3).champion, 'Flint')
+  assert.ok(headline(table, 3).includes(spotlight(table, 3).champion))
+  const liquid = tableFor(realDrafts, { league: 'LCS', year: 2026, team: 'Team Liquid Alienware' })
+  const best = spotlight(liquid)
+  assert.equal(best.champion, 'Orianna')
+  assert.deepEqual([best.picks, best.open], [8, 13])
+  assert.ok(headline(liquid).includes('Orianna'))
+})
+
+test('iconSlug names the bundled champion picture file', () => {
+  assert.equal(iconSlug('Orianna'), 'orianna')
+  assert.equal(iconSlug("Kai'Sa"), 'kaisa')
+  assert.equal(iconSlug('Jarvan IV'), 'jarvaniv')
+  assert.equal(iconSlug('Renata Glasc'), 'renataglasc')
+  assert.equal(iconSlug('Nunu & Willump'), 'nunuwillump')
+})
+
+test('every champion in the drafts has a bundled portrait of the right kind and size', async () => {
+  for (const name of realDrafts.champions) {
+    const bytes = await readFile(new URL(`web/c-${iconSlug(name)}.webp`, root))
+    assert.equal(bytes.subarray(0, 4).toString('latin1'), 'RIFF', name)
+    assert.ok(bytes.length < 9000, `${name} stays small`)
+  }
 })

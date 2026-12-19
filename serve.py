@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -137,6 +138,8 @@ def run():
             **SimpleHTTPRequestHandler.extensions_map,
             ".ico": "image/x-icon",
             ".svg": "image/svg+xml",
+            ".webp": "image/webp",
+            ".woff2": "font/woff2",
         }
 
         def __init__(self, *a, **kw):
@@ -210,6 +213,8 @@ def run():
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)
+            elif re.fullmatch(r"/(?:c-[a-z0-9]+\.webp|[a-z0-9-]+\.woff2)", path) and (WEB / path[1:]).is_file():
+                super().do_GET()
             elif path in (
                 "/pairs.html",
                 "/wide.js",

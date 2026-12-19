@@ -26,6 +26,8 @@ WEB_FILES = {
     "dispenser.svg": "dispenser.svg",
     "favicon.ico": "favicon.ico",
 }
+for _asset in sorted((ROOT / "web").glob("*.woff2")) + sorted((ROOT / "web").glob("c-*.webp")):
+    WEB_FILES[_asset.name] = _asset.name
 DATA_FILES = {
     "data/drafts.json": "drafts.json",
     "data/wide.json": "wide.json",
@@ -36,6 +38,7 @@ FILES = set(WEB_FILES) | set(DATA_FILES) | {
     "status",
     "_headers",
     "LICENSE",
+    "FONT-LICENSE.txt",
     "THIRD-PARTY-NOTICES.md",
 }
 BIND = ("127.0.0.1", 9283)
@@ -52,7 +55,7 @@ def keys(value):
 
 
 class Quiet(SimpleHTTPRequestHandler):
-    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".ico": "image/x-icon"}
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".ico": "image/x-icon", ".webp": "image/webp", ".woff2": "font/woff2"}
 
     def log_message(self, *_args):
         pass

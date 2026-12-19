@@ -18,6 +18,8 @@ WEB_FILES = {
     "dispenser.svg": PROJECT / "web" / "dispenser.svg",
     "favicon.ico": PROJECT / "web" / "favicon.ico",
 }
+for _asset in sorted((PROJECT / "web").glob("*.woff2")) + sorted((PROJECT / "web").glob("c-*.webp")):
+    WEB_FILES[_asset.name] = _asset
 PUBLIC_FILES = {
     "data/drafts.json": PROJECT / "public-data" / "drafts.json",
     "data/wide.json": PROJECT / "public-data" / "wide.json",
@@ -25,6 +27,7 @@ PUBLIC_FILES = {
 }
 ROOT_FILES = {
     "LICENSE": PROJECT / "LICENSE",
+    "FONT-LICENSE.txt": PROJECT / "FONT-LICENSE.txt",
     "THIRD-PARTY-NOTICES.md": PROJECT / "THIRD-PARTY-NOTICES.md",
 }
 FILES = set(WEB_FILES) | set(PUBLIC_FILES) | set(ROOT_FILES) | {
@@ -45,7 +48,7 @@ def build():
             raise FileNotFoundError(f"Missing package source for {destination}: {source}")
     items = {
         destination: source.read_bytes()
-        for destination, source in {**WEB_FILES, **PUBLIC_FILES, "LICENSE": ROOT_FILES["LICENSE"]}.items()
+        for destination, source in {**WEB_FILES, **PUBLIC_FILES, "LICENSE": ROOT_FILES["LICENSE"], "FONT-LICENSE.txt": ROOT_FILES["FONT-LICENSE.txt"]}.items()
     }
     notices = ROOT_FILES["THIRD-PARTY-NOTICES.md"].read_text(encoding="utf-8")
     items["THIRD-PARTY-NOTICES.md"] = notices.replace("(web/", "(").encode("utf-8")
