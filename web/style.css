@@ -738,3 +738,34 @@ td small {
     gap: 10px;
   }
 }
+
+/* 0.5.0: the Table look on the pair study. Wine black page, paper tickets. */
+@font-face { font-family: "Playfair Display"; font-weight: 700; font-style: normal; font-display: swap; src: url("/playfair-display-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Playfair Display"; font-weight: 900; font-style: normal; font-display: swap; src: url("/playfair-display-900-normal.woff2") format("woff2"); }
+@font-face { font-family: "Playfair Display"; font-weight: 700; font-style: italic; font-display: swap; src: url("/playfair-display-700-italic.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-weight: 500; font-style: normal; font-display: swap; src: url("/dm-sans-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-weight: 700; font-style: normal; font-display: swap; src: url("/dm-sans-700-normal.woff2") format("woff2"); }
+@media screen {
+  :root { --paper: #14070d; --ink: #fff0f5; --quiet: #dcaabf; --line: #4d1c33; --accent: #ff3d7f; --on: #2a0412; color-scheme: dark; }
+  body { background: radial-gradient(1100px 600px at 90% -10%, #4d123055, transparent 60%), var(--paper); background-attachment: fixed; font-family: "DM Sans", "Segoe UI", system-ui, sans-serif; font-weight: 500; }
+  .brand, h1, h2, .ratio .basis { font-family: "Playfair Display", Georgia, serif; }
+  .brand { font-style: italic; font-weight: 700; color: var(--accent); }
+  header { border-bottom: 3px solid var(--accent); }
+  button, select { background: #260d1b; border-color: #6a2a46; color: var(--ink); border-radius: 8px; }
+  button:hover, select:hover { border-color: var(--accent); }
+  .toolbar select { background: #260d1b; color: var(--ink); }
+  .hero button { background: var(--accent); color: var(--on); box-shadow: none; }
+  .hero button[aria-pressed='true'] { background: #fff0f5; color: #2a0412; }
+  .ticket, .brief { --paper: #fffefd; --ink: #331923; --quiet: #725862; --line: #d8c7ca; --accent: #991b44; --on: #fff; color: #331923; }
+  .ticket button, .ticket select { background: #fffefd; color: #331923; border-color: #cdbbbc; }
+  .ticket .fates button[aria-pressed='true'] { background: #331923; color: #fff; }
+  .tear:before, .tear:after { background: #14070d; border-color: #4d1c33; }
+  .panel .box { border-top-color: var(--accent); }
+  .ledger, .brief { border-top-color: var(--accent); }
+  .brief { border-top: 0; border-radius: 12px; }
+  .ledger .label:not(.selected):not(.passed) { color: #331923; }
+  .ledger input { accent-color: var(--accent); }
+  a { color: #ff8fb3; }
+  .pair-back { color: #ff8fb3; }
+  footer { color: #c799b0; }
+}
