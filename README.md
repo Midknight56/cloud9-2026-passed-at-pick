@@ -1,5 +1,7 @@
 # Passed at Pick
 
+At the 2025 League of Legends World Championship, T1 and Anyone's Legend were tied after four games. In this format, called Fearless Draft, a champion that was picked once is closed to both teams for the rest of the series, so 40 champions were gone. In Game 5, T1's jungler Oner picked Dr. Mundo. He had never practiced the champion since it was remade in 2021, and he read its abilities while the draft was running. T1 won the series 3 to 2. ([Spilled, on Oner's interview](https://spilled.gg/t1s-oner-admits-read-dr-mundos-abilities-draft-worlds-quarterfinals-game-5-asked-coach-runes))
+
 Team Liquid Alienware picked Orianna in 14% of its LCS 2026 games. When she was open, they took her 8 times in 13. A raw pick rate hides this: in a Fearless Draft series a champion can be banned, or already used in an earlier game, and then the team had no chance to pick her. Passed at Pick counts a pass only when the champion was open, for every team and champion in the real match data.
 
 ![Team table on real data](docs/evidence/0.5.0/main-screen-1920.png)
@@ -16,7 +18,7 @@ Team Liquid Alienware picked Orianna in 14% of its LCS 2026 games. When she was 
 
 **Presentation.** Open the page: the headline is the finding. Click `8 of 13` to see the 13 drafts, with 8 picked and 5 passed. The [outside check](docs/OUTSIDE-CHECK.md) compares 10 drafts with the public Leaguepedia record: 10 of 10 match.
 
-## Run it
+## Try it
 
 You need Python 3.12 and Node.js 24.
 
