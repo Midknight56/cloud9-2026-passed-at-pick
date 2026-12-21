@@ -1,4 +1,4 @@
-# How Passed at Pick 0.4.1 was built
+# How Passed at Pick was built
 
 An AI lane lead planned and reviewed the work. Junie, JetBrains' coding agent on the free Junie Lite tier, wrote the first version of each task. PyCharm and WebStorm inspected the code. This page says who did what, and where the proof is.
 
@@ -13,9 +13,9 @@ Junie's reader passed its own tests and kept 1,699 drafts. A separate research s
 | Step | Done by | Proof |
 | --- | --- | --- |
 | Task files with a test to write first | AI lane lead | [docs/tasks](docs/tasks) |
-| First version of the code for each task (6 tasks, about 99 minutes of Junie time) | Junie (Junie Lite) | [docs/JETBRAINS-LOG.md](docs/JETBRAINS-LOG.md) |
-| Review of the changes (4 Junie reviews) | Junie review | the same log |
-| Faults fixed by hand (5 log rows) | AI lane lead | the same log, rows marked "by hand" |
+| First version of the code for each task (7 tasks, about 100 minutes of Junie time) | Junie (Junie Lite) | [docs/JETBRAINS-LOG.md](docs/JETBRAINS-LOG.md) |
+| Review of the changes (5 Junie reviews) | Junie review | the same log |
+| Faults fixed by hand (6 log rows) | AI lane lead | the same log, rows marked "by hand" |
 | Code inspection of `analysis` and `src` | PyCharm 2026.3.1 and WebStorm 2026.3.1 | [docs/INSPECTIONS.json](docs/INSPECTIONS.json) |
 | Rules Junie follows in this repo | Written by the lane lead | [.junie/guidelines.md](.junie/guidelines.md) |
 

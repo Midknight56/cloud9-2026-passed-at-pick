@@ -26,6 +26,6 @@ Times come from `captions.srt`. Every shot is a real recording of the packaged b
 | 2:12 | 2:19 | Counted twice, in Python and TypeScript. All 11,387 rows agree. |
 | 2:19 | 2:24 | Junie, the JetBrains agent, wrote each piece from a task file. |
 | 2:25 | 2:28 | One run: tests first, then the code. |
-| 2:28 | 2:35 | Every run is logged: 6 tasks, 4 reviews. Rules live in the repo. |
+| 2:28 | 2:35 | Every run is logged: 7 tasks, 5 reviews. Rules live in the repo. |
 | 2:35 | 2:38 | PyCharm and WebStorm checked the code. |
 | 2:38 | 2:45 | Passed at Pick counts a pass only when the champion was open.  |

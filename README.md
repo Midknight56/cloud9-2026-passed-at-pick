@@ -2,7 +2,7 @@
 
 Team Liquid Alienware picked Orianna in 14% of its LCS 2026 games. When she was open, they took her 8 times in 13. A raw pick rate hides this: in a Fearless Draft series a champion can be banned, or already used in an earlier game, and then the team had no chance to pick her. Passed at Pick counts a pass only when the champion was open, for every team and champion in the real match data.
 
-![Team table on real data](docs/evidence/0.4.1/main-screen.png)
+![Team table on real data](docs/evidence/0.5.0/main-screen-1920.png)
 
 ## Judging criteria at a glance
 
@@ -28,7 +28,7 @@ npm run build
 python serve.py
 ```
 
-Open http://127.0.0.1:9183/. Stop the server with Ctrl+C. `npm run demo` builds `dist/passed-at-pick-0.4.1.zip`, a static site you can serve from any folder. `npm run test:package` checks it from a clean folder.
+Open http://127.0.0.1:9183/. Stop the server with Ctrl+C. `npm run demo` builds `dist/passed-at-pick-0.5.0.zip`, a static site you can serve from any folder. `npm run test:package` checks it from a clean folder.
 
 ## Data
 

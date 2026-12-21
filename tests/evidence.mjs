@@ -51,7 +51,7 @@ const externalRequests = []
 try {
   await waitForServer()
   browser = await chromium.launch({ headless: true, args: ['--disable-gpu', '--mute-audio'] })
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
+  const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1440, height: 1000 } })
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('request', (request) => {
     if (new URL(request.url()).origin !== origin) externalRequests.push(request.url())
