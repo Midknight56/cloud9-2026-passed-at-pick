@@ -108,6 +108,8 @@ function queryForView(nextView) {
         query.set('side', filters.side);
     if (filters.order)
         query.set('order', filters.order);
+    if (nextView === 'claim' && claimChampion)
+        query.set('champion', claimChampion);
     if (nextView === 'table' && showAllRows)
         query.set('all', '1');
     return query.toString().replace(/\+/g, '%20');
@@ -375,7 +377,7 @@ function claimMarkup(table) {
         claimChampion = table.rows.find((row) => finding?.startsWith(`${table.team} picked ${row.champion} in `))?.champion || table.rows[0]?.champion || drafts.champions[0] || '';
     }
     const claimResult = claim(table, claimChampion);
-    const resultMarkup = claimResult
+    const resultMarkup = claimResult && claimResult.open > 0
         ? `<p class="claim-sentence">${escapeHtml(claimResult.sentence)}</p>
       <p class="claim-passed">Passed ${claimResult.passed} times when open</p>
       <div class="claim-ledgers">
@@ -558,6 +560,7 @@ function render(activeId) {
     });
     document.querySelector('#claim-champion')?.addEventListener('change', (event) => {
         claimChampion = event.currentTarget.value;
+        writeQuery();
         render('claim-champion');
     });
     if (activeId)
@@ -611,6 +614,10 @@ async function boot() {
         drafts = parseDrafts(draftData);
         filters = validQueryFilters();
         view = validQueryView();
+        const requestedChampion = new URLSearchParams(location.search).get('champion');
+        claimChampion = view === 'claim' && requestedChampion && drafts.champions.includes(requestedChampion)
+            ? requestedChampion
+            : '';
         showAllRows = validQueryShowAll(view);
         dataReady = true;
         writeQuery();

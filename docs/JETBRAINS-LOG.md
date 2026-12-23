@@ -26,3 +26,5 @@
 | 2026-12-19 12:20 | lane lead, by hand | Table look 0.5.0: spotlight card with dots, ledger with portraits and bars, fonts and pictures bundled (tools/bundle_icons.py); `spotlight` and `iconSlug` written test first | task/look-050 | done | - |
 | 2026-12-19 12:09 | PyCharm 2026.3.1 inspect (analysis) | Contest profile, fresh index, final 0.5.0 code | main | 0 problems | 1 |
 | 2026-12-19 12:11 | WebStorm 2026.3.1 inspect (src) | Contest profile, fresh index, final 0.5.0 code | main | 24 findings: template string noise; no defect | 1 |
+| 2026-12-23 10:20 | JetBrains Air (command line tool, one coding agent) | docs/tasks/10-air-fault-hunt.md: 8 possible faults checked; the worst one fixed with a test that failed first: a list of drafts in the Fearless view opened under season totals | air-hunt | finished | 2.4 |
+| 2026-12-23 10:39 | Junie task (Junie Lite) | pp-11-claim-link | air-hunt | finished | 6.1 |

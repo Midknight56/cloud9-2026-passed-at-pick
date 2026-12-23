@@ -5,7 +5,7 @@ import os from 'node:os'
 import { createRequire } from 'node:module'
 import { createServer } from 'node:net'
 import { chromium } from 'playwright'
-import { parseDrafts } from '../web/wide-core.js'
+import { parseDrafts, tableFor } from '../web/wide-core.js'
 
 const require = createRequire(import.meta.url)
 const minimumMemory = 8 * 1024 * 1024 * 1024
@@ -200,6 +200,55 @@ try {
   await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur())
   await page.mouse.move(1, 1)
   await page.screenshot({ path: `${folder}/view-claim-1440.png`, fullPage: true })
+
+  const zeroOpenCase = wide.scopes.flatMap((candidateScope) => candidateScope.teams.flatMap((team) => {
+    const table = tableFor(drafts, {
+      league: candidateScope.league,
+      year: candidateScope.year,
+      team: team.team,
+    })
+    return table.rows.filter((row) => row.open === 0).map((row) => ({ scope: candidateScope, team, champion: row.champion }))
+  })).find(Boolean)
+  if (!zeroOpenCase) {
+    console.log('wide-views note: no real-data champion row has zero open chances; zero-open rendering was not exercised here')
+  } else {
+    await page.goto(`${url}/?view=claim&league=${encodeURIComponent(zeroOpenCase.scope.league)}&year=${zeroOpenCase.scope.year}&team=${encodeURIComponent(zeroOpenCase.team.team)}`)
+    await waitForScreen(page)
+    await page.locator('#claim-champion').selectOption({ label: zeroOpenCase.champion })
+    equal(
+      await page.locator('.claim-sentence').innerText(),
+      `${zeroOpenCase.team.team} never had a chance to pick ${zeroOpenCase.champion} in this filter.`,
+      'zero-open claim explains that the champion was never available',
+    )
+    equal(await page.locator('.claim-passed').count(), 0, 'zero-open claim hides passed count')
+    equal(await page.locator('.claim-ledger').count(), 0, 'zero-open claim hides ledgers')
+  }
+
+  await page.goto(`${url}/?view=claim&league=LCS&year=2026&team=Team%20Liquid%20Alienware&champion=Rumble`)
+  await waitForScreen(page)
+  equal(await page.locator('#claim-champion').inputValue(), 'Rumble', 'claim URL selects its champion')
+  check((await page.locator('.claim-sentence').innerText()).includes('Rumble'), 'claim URL sentence names its champion')
+  const tableHref = await page.getByRole('link', { name: 'Table', exact: true }).getAttribute('href')
+  check(!new URL(tableHref, url).searchParams.has('champion'), 'other views omit the claim champion')
+  const claimHref = await page.getByRole('link', { name: 'Check a claim', exact: true }).getAttribute('href')
+  equal(new URL(claimHref, url).searchParams.get('champion'), 'Rumble', 'claim tab link keeps the selected champion')
+
+  check(drafts.champions.includes("Kai'Sa"), 'draft data includes Kai\'Sa')
+  await page.locator('#claim-champion').selectOption({ label: "Kai'Sa" })
+  const championUrl = page.url()
+  equal(new URL(championUrl).searchParams.get('champion'), "Kai'Sa", 'selecting a champion writes its apostrophe to the URL')
+  const championPage = await browser.newPage({ viewport: { width: 1440, height: 950 }, reducedMotion: 'reduce' })
+  championPage.on('pageerror', (error) => errors.push(error.stack || error.message))
+  championPage.on('console', (message) => {
+    if (message.type() === 'error') errors.push(`console: ${message.text()}`)
+  })
+  await championPage.goto(championUrl)
+  await waitForScreen(championPage)
+  equal(await championPage.locator('#claim-champion').inputValue(), "Kai'Sa", 'apostrophe champion survives opening its URL in a new page')
+
+  await page.goto(`${url}/?view=claim&league=LCS&year=2026&team=Team%20Liquid%20Alienware&champion=Nobody`)
+  await waitForScreen(page)
+  equal(await page.locator('#claim-champion').inputValue(), 'Orianna', 'unknown claim champion falls back to the default')
 
   const missingRowCase = wide.scopes.flatMap((candidateScope) => {
     const champions = [...new Set(candidateScope.teams.flatMap((team) => team.rows.map((row) => row.champion)))]
