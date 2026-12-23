@@ -94,6 +94,32 @@ class PublicPreparation(unittest.TestCase):
             forbidden = {".zst", ".jsonl", ".parquet", ".sqlite", ".duckdb"}
             self.assertFalse(any(path.suffix.lower() in forbidden for path in output_dir.iterdir()))
 
+    def test_a_later_game_names_the_champions_closed_by_a_game_outside_the_file(self):
+        # Game 2 was played with a missed ban, so it is not a draft in the file.
+        # Two of its picks are known champions: game 1 banned them.
+        known = {0: "Champion-game-b-6", 1: "Champion-game-b-11"}
+        specs = [
+            game_spec("game-a", 1, overrides=known),
+            game_spec("game-b", 2, undo_actions=[0], winner="red-team"),
+            game_spec("game-c", 3),
+        ]
+        dataset = {"games": [], "labels": {}, "report": {"included series": 1}}
+        with TemporaryDirectory() as tmp:
+            output_dir = Path(tmp) / "public-data"
+            with (
+                patch("prepare_public.collect", return_value=dataset),
+                patch("prepare_public.shortlist", return_value=[]),
+            ):
+                prepare(write_feed(Path(tmp) / "licensed-data", specs), output_dir=output_dir)
+            drafts = json.loads((output_dir / "drafts.json").read_bytes())
+
+        self.assertEqual([game["n"] for game in drafts["games"]], [1, 3])
+        self.assertNotIn("x", drafts["games"][0])
+        self.assertEqual(
+            {drafts["champions"][index] for index in drafts["games"][1]["x"]},
+            set(known.values()),
+        )
+
     def test_command_fails_when_data_environment_variable_is_unset(self):
         with patch.dict(os.environ):
             os.environ.pop("STL_DATA_DIR", None)

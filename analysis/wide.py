@@ -6,8 +6,9 @@ first pick action.
 A champion is open for a team in a game when: it is not banned (by either
 team) at a position before the team's first pick turn, AND it is not picked
 (by either team) at a position before the team's first pick turn, AND it was
-not picked by either team in an earlier complete game of the same series
-(prior).
+not picked by either team in an earlier played game of the same series
+(prior). A played game with a missed ban is not a complete draft, but its
+picks count here.
 
 Every champion that appears anywhere in the data is a candidate. The
 universe is the set of all champion names seen in any complete draft in all

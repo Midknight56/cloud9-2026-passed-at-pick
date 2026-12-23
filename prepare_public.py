@@ -4,6 +4,7 @@ import json
 import os
 import re
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 from analysis.audit import shortlist
@@ -83,6 +84,7 @@ def _public_drafts(games):
     )
 
     compact_games = []
+    picked_in_file = defaultdict(set)
     for game in ordered_games:
         sides = {
             game["blue_team_id"]: "b",
@@ -121,6 +123,18 @@ def _public_drafts(games):
                 "k": action_kinds,
                 "a": action_champions,
             }
+        )
+        # Champions closed by a played game that is not a complete draft.
+        earlier = picked_in_file[game["series_id"]]
+        elsewhere = sorted(
+            champion_indexes[champion]
+            for champion in game["prior"] - earlier
+            if champion in champion_indexes
+        )
+        if elsewhere:
+            compact_games[-1]["x"] = elsewhere
+        earlier.update(
+            champion for _, kind, champion in game["actions"] if kind == "pick"
         )
     return {
         "version": 1,

@@ -31,3 +31,4 @@
 | 2026-12-23 10:55 | Junie review (Junie Lite) | pp-11-review | air-hunt | finished; it read only the loose fault report, not the change | 2.1 |
 | 2026-12-23 11:02 | Junie review (Junie Lite) | pp-11b-review | air-hunt | finished; nothing to read, because all changes were committed | 0.7 |
 | 2026-12-23 11:05 | Junie review (Junie Lite) | pp-11c-review | air-hunt | finished; it read the whole branch: no defect found | 1.9 |
+| 2026-12-23 11:32 | lane lead, by hand | the last open point of task 10: 27 played games have a missed ban, so they are not complete drafts, and their picks did not close champions for the later games. None of the 320 champions they closed was picked again. Now they close, with four tests, three of them failed first. 336 of 11,387 rows have a lower open count; no other column changed | air-hunt | done | - |

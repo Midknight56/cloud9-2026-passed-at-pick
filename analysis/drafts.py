@@ -298,6 +298,12 @@ def load_all(data_dir, progress=None):
             actions = raw_game["actions"]
             if len(actions) != 20:
                 report["skipped games that were not complete"] += 1
+                # A played game with a missed ban still closes its picks (Fearless).
+                # A draft without a winner was stopped, so it closes nothing.
+                if raw_game["winner"]:
+                    earlier_picks.update(
+                        champion for _, kind, champion in actions if kind == "pick"
+                    )
                 continue
             sides = _team_sides(raw_game)
             if sides is None:

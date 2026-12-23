@@ -80,6 +80,33 @@ class DraftReader(unittest.TestCase):
         earlier_bans = {champion for _, kind, champion in first_actions if kind == "ban"}
         self.assertTrue(earlier_bans.isdisjoint(games[1]["prior"]))
 
+    def test_a_played_game_with_a_missed_ban_still_closes_its_picks(self):
+        specs = [
+            game_spec("game-a", 1),
+            game_spec("game-b", 2, undo_actions=[0], winner="blue-team"),
+            game_spec("game-c", 3),
+        ]
+        with TemporaryDirectory() as tmp:
+            games, report = load_all(write_feed(tmp, specs))
+
+        self.assertEqual([game["number"] for game in games], [1, 3])
+        self.assertEqual(report["skipped games that were not complete"], 1)
+        picks = {
+            champion
+            for gid in ("game-a", "game-b")
+            for _, kind, champion in draft_actions(gid)
+            if kind == "pick"
+        }
+        self.assertEqual(games[1]["prior"], picks)
+
+    def test_a_draft_without_a_winner_closes_nothing(self):
+        specs = [game_spec("game-a", 1, undo_actions=[0]), game_spec("game-b", 2)]
+        with TemporaryDirectory() as tmp:
+            games, _ = load_all(write_feed(tmp, specs))
+
+        self.assertEqual([game["number"] for game in games], [2])
+        self.assertEqual(games[0]["prior"], set())
+
     def test_games_with_invalid_sides_are_counted_and_skipped(self):
         spec = game_spec("game-a", sides=("blue", "blue"))
         with TemporaryDirectory() as tmp:

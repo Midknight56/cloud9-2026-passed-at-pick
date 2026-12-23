@@ -129,6 +129,18 @@ test('counts early and late bans, same series closure, game buckets, and filters
   })
 })
 
+test('a champion used in a played game outside the file is not open', () => {
+  const later = { ...tiny.games[2], s: 30, n: 3, e: 0 }
+  const source = { version: 1, champions, teams, events, games: [later] }
+  const filters = { league: 'Test League', year: 2026, team: 'Team Blue' }
+  const open = (drafts, champion) => tableFor(drafts, filters).rows.find((row) => row.champion === champion)?.open ?? 0
+  const poppy = champions.indexOf('Poppy')
+  assert.equal(open(parseDrafts(source), 'Poppy'), 1)
+  assert.equal(open(parseDrafts({ ...source, games: [{ ...later, x: [poppy] }] }), 'Poppy'), 0)
+  assert.throws(() => parseDrafts({ ...source, games: [{ ...later, x: [99] }] }), /games\[0\]\.x\[0\]/)
+  assert.throws(() => parseDrafts({ ...source, games: [{ ...later, x: 'Poppy' }] }), /games\[0\]\.x/)
+})
+
 test('formats rates and claims, and ranks the headline by gap', () => {
   const table = tableFor(tiny, { league: 'Test League', year: 2026, team: 'Team Blue' })
   const ember = table.rows.find((row) => row.champion === 'Ember')
@@ -226,7 +238,7 @@ test('matches named LCS rows', () => {
 
   const cloud9 = tableFor(realDrafts, { league: 'LCS', year: 2026, team: 'Cloud9 Kia' })
   const cloud9Orianna = cloud9.rows.find((row) => row.champion === 'Orianna')
-  assert.deepEqual([cloud9.games, cloud9Orianna.picks, cloud9Orianna.open], [75, 9, 20])
+  assert.deepEqual([cloud9.games, cloud9Orianna.picks, cloud9Orianna.open], [75, 9, 17])
 })
 
 test('rejects malformed draft data with useful errors', () => {

@@ -18,6 +18,7 @@ export interface Game {
   o: string
   k: string
   a: number[]
+  x: number[]
 }
 
 export interface Drafts {
@@ -89,7 +90,7 @@ export interface Claim {
 Definitions:
 - A team's side in a game is `b` if its index equals `b`, else `r`.
 - The team's **first pick turn** is the first position `i` where `k[i] === 'p'` and `o[i]` equals the team's side.
-- A champion is **open** for the team in the game when: no position before the first pick turn holds it (a ban or a pick, by either team), and no earlier game of the SAME series (same `s`, smaller `n`) has it as a pick by either team. Only complete drafts exist in the file, so use only the games in the file for the "earlier games" set. Every champion in `champions` is a candidate.
+- A champion is **open** for the team in the game when: no position before the first pick turn holds it (a ban or a pick, by either team), and no earlier game of the SAME series (same `s`, smaller `n`) has it as a pick by either team. The file holds complete drafts only. A played game with a missed ban is not in the file, so the later games of that series name its picks in `x`. Every champion in `champions` is a candidate.
 - `picks`: the team picked it in this game. `bannedBy`: the team banned it. `bannedAgainst`: the other team banned it. Bans count at any position.
 - Game 1 = `n === 1`. Later = `n >= 2`.
 - Pick order of the team in the game: `first` when `f` equals the team's side, else `second`.
@@ -189,16 +190,19 @@ function parseGame(value: unknown, index: number, drafts: { champions: string[];
   if (k.length !== 20) throw new Error(`games[${index}].k must contain exactly 20 characters`)
   if (![...o].every((side) => side === 'b' || side === 'r')) throw new Error(`games[${index}].o may contain only b or r`)
   if (![...k].every((kind) => kind === 'b' || kind === 'p')) throw new Error(`games[${index}].k may contain only b or p`)
-  if (!Array.isArray(game.a) || game.a.length !== 20) throw new Error(`games[${index}].a must contain exactly 20 champion indexes`)
-  const a = game.a.map((champion, position) => {
-    const championIndex = requireInteger(champion, `games[${index}].a[${position}]`)
+  const championIndexes = (list: unknown[], label: string): number[] => list.map((champion, position) => {
+    const championIndex = requireInteger(champion, `${label}[${position}]`)
     if (championIndex < 0 || championIndex >= drafts.champions.length) {
-      throw new Error(`games[${index}].a[${position}] has a champion index outside the champions list`)
+      throw new Error(`${label}[${position}] has a champion index outside the champions list`)
     }
     return championIndex
   })
+  if (!Array.isArray(game.a) || game.a.length !== 20) throw new Error(`games[${index}].a must contain exactly 20 champion indexes`)
+  const a = championIndexes(game.a, `games[${index}].a`)
+  if (game.x !== undefined && !Array.isArray(game.x)) throw new Error(`games[${index}].x must be a list of champion indexes`)
+  const x = championIndexes(game.x ?? [], `games[${index}].x`)
 
-  return { s, n, e, d, p, b, r, w, f, o, k, a }
+  return { s, n, e, d, p, b, r, w, f, o, k, a, x }
 }
 
 export function parseDrafts(value: unknown): Drafts {
@@ -231,9 +235,8 @@ function priorPicks(drafts: Drafts): Map<number, Set<number>> {
       const currentNumber = games[cursor].game.n
       let end = cursor + 1
       while (end < games.length && games[end].game.n === currentNumber) end += 1
-      const prior = new Set(pickedBefore)
       for (let position = cursor; position < end; position += 1) {
-        priorByIndex.set(games[position].index, prior)
+        priorByIndex.set(games[position].index, new Set([...pickedBefore, ...games[position].game.x]))
       }
       for (let position = cursor; position < end; position += 1) {
         const { game } = games[position]

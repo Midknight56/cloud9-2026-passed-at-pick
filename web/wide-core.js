@@ -71,16 +71,20 @@ function parseGame(value, index, drafts) {
         throw new Error(`games[${index}].o may contain only b or r`);
     if (![...k].every((kind) => kind === 'b' || kind === 'p'))
         throw new Error(`games[${index}].k may contain only b or p`);
-    if (!Array.isArray(game.a) || game.a.length !== 20)
-        throw new Error(`games[${index}].a must contain exactly 20 champion indexes`);
-    const a = game.a.map((champion, position) => {
-        const championIndex = requireInteger(champion, `games[${index}].a[${position}]`);
+    const championIndexes = (list, label) => list.map((champion, position) => {
+        const championIndex = requireInteger(champion, `${label}[${position}]`);
         if (championIndex < 0 || championIndex >= drafts.champions.length) {
-            throw new Error(`games[${index}].a[${position}] has a champion index outside the champions list`);
+            throw new Error(`${label}[${position}] has a champion index outside the champions list`);
         }
         return championIndex;
     });
-    return { s, n, e, d, p, b, r, w, f, o, k, a };
+    if (!Array.isArray(game.a) || game.a.length !== 20)
+        throw new Error(`games[${index}].a must contain exactly 20 champion indexes`);
+    const a = championIndexes(game.a, `games[${index}].a`);
+    if (game.x !== undefined && !Array.isArray(game.x))
+        throw new Error(`games[${index}].x must be a list of champion indexes`);
+    const x = championIndexes(game.x ?? [], `games[${index}].x`);
+    return { s, n, e, d, p, b, r, w, f, o, k, a, x };
 }
 export function parseDrafts(value) {
     const source = requireRecord(value, 'Draft data');
@@ -112,9 +116,8 @@ function priorPicks(drafts) {
             let end = cursor + 1;
             while (end < games.length && games[end].game.n === currentNumber)
                 end += 1;
-            const prior = new Set(pickedBefore);
             for (let position = cursor; position < end; position += 1) {
-                priorByIndex.set(games[position].index, prior);
+                priorByIndex.set(games[position].index, new Set([...pickedBefore, ...games[position].game.x]));
             }
             for (let position = cursor; position < end; position += 1) {
                 const { game } = games[position];

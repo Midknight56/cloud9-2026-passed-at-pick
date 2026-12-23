@@ -52,7 +52,7 @@ class RealDataTotals(unittest.TestCase):
         expected = (
             ("Team Liquid Alienware", "Orianna", 56, 8, 13, 13),
             ("LYON", "Varus", 59, 6, 11, 23),
-            ("Cloud9 Kia", "Orianna", 75, 9, 20, 15),
+            ("Cloud9 Kia", "Orianna", 75, 9, 17, 15),
         )
         for team_name, champion, games, picks, opened, banned_against in expected:
             team = next(team for team in scope["teams"] if team["team"] == team_name)
