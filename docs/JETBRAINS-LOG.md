@@ -1,4 +1,4 @@
-﻿# JetBrains tool log
+# JetBrains tool log
 
 | Date | Tool | Task | Branch | Result | Minutes |
 | --- | --- | --- | --- | --- | --- |
@@ -29,3 +29,5 @@
 | 2026-12-23 10:20 | JetBrains Air (command line tool, one coding agent) | docs/tasks/10-air-fault-hunt.md: 8 possible faults checked; the worst one fixed with a test that failed first: a list of drafts in the Fearless view opened under season totals | air-hunt | finished | 2.4 |
 | 2026-12-23 10:39 | Junie task (Junie Lite) | pp-11-claim-link | air-hunt | finished | 6.1 |
 | 2026-12-23 10:55 | Junie review (Junie Lite) | pp-11-review | air-hunt | finished; it read only the loose fault report, not the change | 2.1 |
+| 2026-12-23 11:02 | Junie review (Junie Lite) | pp-11b-review | air-hunt | finished; nothing to read, because all changes were committed | 0.7 |
+| 2026-12-23 11:05 | Junie review (Junie Lite) | pp-11c-review | air-hunt | finished; it read the whole branch: no defect found | 1.9 |
