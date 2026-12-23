@@ -127,6 +127,25 @@ try {
     await desk.screenshot({ path: `test-results/look-${width}.png` })
     await desk.close()
   }
+  for (const width of [1100, 1349, 1350, 1366, 1440, 1536, 1620, 1799, 1800]) {
+    const laptop = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
+    await laptop.goto(`${url}/`)
+    await laptop.locator('#finding-headline').waitFor()
+    const table = await laptop.evaluate(async () => {
+      await document.fonts.ready
+      const box = document.querySelector('#table-wrap')
+      const broken = [...box.querySelectorAll('td .metric-button, td.number')].filter((cell) => {
+        const text = document.createRange()
+        text.selectNodeContents(cell)
+        return cell.offsetParent && (new Set([...text.getClientRects()].map((line) => Math.round(line.top))).size > 1 || cell.scrollWidth > cell.clientWidth + 1)
+      }).map((cell) => cell.textContent.trim())
+      return { hidden: box.scrollWidth - box.clientWidth, broken, card: document.querySelector('.spotlight').scrollWidth - document.querySelector('.spotlight').clientWidth }
+    })
+    equal(table.hidden, 0, `every table column is in view at ${width} pixels wide`)
+    deepEqual(table.broken, [], `every table number stays on one line at ${width} pixels wide`)
+    equal(table.card, 0, `the big card holds its text at ${width} pixels wide`)
+    await laptop.close()
+  }
   const showAll = page.getByRole('button', { name: `Show all ${totalTableRows}`, exact: true })
   equal(await showAll.count(), 1, 'show all button reports the filtered row count')
   await showAll.click()

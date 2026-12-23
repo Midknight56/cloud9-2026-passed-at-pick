@@ -190,7 +190,20 @@ dialog::backdrop { background: rgb(10 2 6 / 80%); }
 
 footer { width: 100%; max-width: 1920px; margin: 0 auto; padding: 16px clamp(14px, 1.8vw, 32px) 24px; border-top: 1px solid var(--line); color: #c799b0; font-size: .8rem; }
 
-@media (max-width: 1299px) {
+#table-wrap .metric-button { white-space: nowrap; }
+/* laptops: the card and the bars give way, so every column stays in view */
+@media (min-width: 900px) and (max-width: 1799px) {
+  #table-wrap table { min-width: 0; }
+  #table-wrap th, #table-wrap td { padding-inline: 6px; }
+  #table-wrap .bar-cell { min-width: 128px; }
+  #table-wrap .bar-cell .bar { left: 6px; max-width: calc(100% - 12px); }
+  #table-wrap .number { min-width: 0; }
+  #table-wrap .metric-button { padding-inline: 5px; }
+}
+@media (min-width: 1350px) and (max-width: 1799px) {
+  .desk { grid-template-columns: clamp(420px, 30vw, 540px) minmax(0, 1fr); }
+}
+@media (max-width: 1349px) {
   .desk { grid-template-columns: minmax(0, 1fr); }
   .spotlight { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .spotlight > * { grid-column: 1 / -1; }
