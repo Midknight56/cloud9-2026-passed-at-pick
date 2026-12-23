@@ -286,6 +286,8 @@ try {
       const dialog = page.getByRole('dialog')
       await dialog.waitFor({ state: 'visible' })
       equal(await dialog.locator('tbody tr').count(), pickCount, `${bucketNames[index]} pick count opens matching ledger rows`)
+      const ledgerHeading = await dialog.locator('#ledger-title').textContent()
+      check(ledgerHeading.includes(` Picked, ${pickCount} of ${count} games `), `${bucketNames[index]} ledger title counts that bucket only: ${ledgerHeading}`)
       await page.keyboard.press('Escape')
       await dialog.waitFor({ state: 'hidden' })
     }

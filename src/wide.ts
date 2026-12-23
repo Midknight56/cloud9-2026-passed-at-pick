@@ -480,7 +480,8 @@ function showLedger(button: HTMLButtonElement): void {
   const label = measure === 'open'
     ? `When open, ${row.picks} picked of ${row.open} chances`
     : measure === 'picks'
-      ? `Picked, ${row.picks} of ${table.games} games`
+      // A Fearless column opens one bucket of games, so count that bucket, not the season.
+      ? `Picked, ${bucket ? entries.length : row.picks} of ${bucket ? table.byGame.filter((game) => bucket.split(',').includes(String(game.number))).length : table.games} games`
       : measure === 'bannedAgainst'
         ? `Banned against, ${row.bannedAgainst} games`
         : `Banned by, ${row.bannedBy} games`
