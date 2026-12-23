@@ -261,7 +261,7 @@ function screenMarkup(): string {
     <details class="method">
       <summary>How to read this</summary>
       <div class="method-copy">
-        <p>An open chance means the champion was not banned or picked before this team's first pick turn. A champion picked earlier in the series is no longer open because of Fearless Draft.</p>
+        <p>An open chance means the champion was not banned or picked before this team's first pick turn. A champion picked earlier in the series is no longer open because of Fearless Draft. A game played with a missed ban is not in these counts, but its picks still close champions.</p>
         <p>Picks are counted by team and champion. A small number of open chances is a lead, not proof.</p>
         <p>Source: Cloud9 x JetBrains hackathon GRID starter data for League of Legends. Dates: 2025-01-15 to 2026-10-12. Games: 1709 complete drafts.</p>
       </div>

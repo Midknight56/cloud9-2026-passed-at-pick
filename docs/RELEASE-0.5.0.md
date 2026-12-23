@@ -8,7 +8,9 @@ The first screen opens on the champion with the biggest gap between how often a 
 
 The champion pictures are Riot's Data Dragon square icons, bundled in the app (156 files, 292 KB) so the app works offline. Playfair Display and DM Sans are bundled too (SIL Open Font License 1.1, `FONT-LICENSE.txt`). Nothing loads from the web.
 
-No number changed. Every count comes from the same `public-data` as 0.4.1.
+The new look changes no number. One rule of the count did change, on December 23. A game that was played with a missed ban is not a complete draft, so it is not in the tables. But its picks now close those champions for the later games of the series. 336 of the 11,387 rows have a lower "open" count. No other number changed.
+
+Three smaller changes from the same day: a list of drafts in the Fearless view opens under the totals of its own games, the link of Check a claim holds the champion, and a champion that was never open says so in plain words. How they were found: [AIR-FAULT-HUNT.md](AIR-FAULT-HUNT.md).
 
 ## Release package
 
@@ -17,9 +19,9 @@ File: `dist/passed-at-pick-0.5.0.zip` (the hash prints at the end of `npm run de
 ## Tests
 
 - Python discovery: run with `npm test`.
-- Core: 10 passed (new: `spotlight` is the champion of the headline, `iconSlug`, every champion has a bundled portrait of the right kind and size).
-- Wide flow (`npm run test:wide`): 77 assertions (14 new: the spotlight, 13 dots with 8 ticks, 62% when open, portraits, bundled fonts, no sideways scroll at 1920x1080, 1366x768 and 1280x720).
-- Views (`npm run test:views`): 132 assertions, phone widths, 44 px controls, 16 px margins, no clipped headline.
+- Core: 11 passed (new: `spotlight` is the champion of the headline, `iconSlug`, every champion has a bundled portrait of the right kind and size, a champion used in a played game outside the file is not open).
+- Wide flow (`npm run test:wide`): 110 assertions (new: the spotlight, 13 dots with 8 ticks, 62% when open, portraits, bundled fonts, no sideways scroll at 1920x1080, 1366x768 and 1280x720).
+- Views (`npm run test:views`): 158 assertions, phone widths, 44 px controls, 16 px margins, no clipped headline, the totals above each list of drafts, and the champion in the link of a claim.
 - Package (`npm run test:package`): the archive holds the fonts, the pictures and the font license.
 - Pictures of every main screen: `docs/evidence/0.5.0/` (`npm run evidence`).
 

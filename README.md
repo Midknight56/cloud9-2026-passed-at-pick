@@ -8,7 +8,7 @@ Team Liquid Alienware picked Orianna in 14% of its LCS 2026 games. When she was 
 
 ## Judging criteria at a glance
 
-**Technological Implementation.** One counting rule is written twice and the two must agree. [analysis/wide.py](analysis/wide.py) builds the tables from 1,709 complete drafts. [src/wide-core.ts](src/wide-core.ts) recounts every one of the 11,387 team and champion rows from the draft actions, and a test compares them ([tests/wide-core.test.mjs](tests/wide-core.test.mjs)). The data step is tested against hand counted drafts and against the real totals ([tests/test_wide.py](tests/test_wide.py), [tests/test_real_totals.py](tests/test_real_totals.py)). The work used Junie, PyCharm and WebStorm: see [the tool log](docs/JETBRAINS-LOG.md), [the task files](docs/tasks) and [the inspection results](docs/INSPECTIONS.json).
+**Technological Implementation.** One counting rule is written twice and the two must agree. [analysis/wide.py](analysis/wide.py) builds the tables from 1,709 complete drafts. [src/wide-core.ts](src/wide-core.ts) recounts every one of the 11,387 team and champion rows from the draft actions, and a test compares them ([tests/wide-core.test.mjs](tests/wide-core.test.mjs)). The data step is tested against hand counted drafts and against the real totals ([tests/test_wide.py](tests/test_wide.py), [tests/test_real_totals.py](tests/test_real_totals.py)). The work used Junie, JetBrains Air, PyCharm and WebStorm: see [the tool log](docs/JETBRAINS-LOG.md), [the task files](docs/tasks), [the fault hunt in Air](docs/AIR-FAULT-HUNT.md) and [the inspection results](docs/INSPECTIONS.json).
 
 **Design.** The first screen is a finding in one sentence, then the 15 champions with the biggest gap between how often a team picked a champion and how often it did when she was open. Every number opens the drafts behind it. Four views share one set of filters: the table, Fearless, Under-banned and Check a claim. The browser tests check the 390 pixel phone width, print, keyboard use, no outside requests and axe accessibility scans ([tests/wide-flow.mjs](tests/wide-flow.mjs), [tests/wide-views.mjs](tests/wide-views.mjs)).
 
@@ -34,7 +34,7 @@ Open http://127.0.0.1:9183/. Stop the server with Ctrl+C. `npm run demo` builds 
 
 ## Data
 
-`public-data/` holds counts and ordered picks and bans made from the Cloud9 x JetBrains hackathon GRID starter data (LCS, LEC, LCK and LTA, 2025 and 2026). It holds no raw feed files, event ids, timings or player names. [Data notice](public-data/DATA-NOTICE.md). To rebuild it from the starter data:
+`public-data/` holds counts and ordered picks and bans made from the Cloud9 x JetBrains hackathon GRID starter data (LCS, LEC, LCK and LTA, 2025 and 2026). It holds no raw feed files, event ids, timings or player names. A game that was played with a missed ban is not a complete draft, so it is not counted. Its picks still close those champions for the later games of the series. [Data notice](public-data/DATA-NOTICE.md). To rebuild it from the starter data:
 
 ```powershell
 $env:STL_DATA_DIR = "path\to\the\starter\data"
@@ -55,7 +55,7 @@ python prepare_public.py
 
 ## Tools
 
-Built with Python, TypeScript and Node. JetBrains tools: Junie wrote the first version of each task, PyCharm and WebStorm inspected the code with the [Contest profile](.idea/inspectionProfiles/Contest.xml), and the [guidelines Junie follows](.junie/guidelines.md) are in the repo. How the work was done, with the proof: [AI_SHOWCASE.md](AI_SHOWCASE.md).
+Built with Python, TypeScript and Node. JetBrains tools: Junie wrote the first version of each task, a coding agent in JetBrains Air ran [a fault hunt](docs/AIR-FAULT-HUNT.md), PyCharm and WebStorm inspected the code with the [Contest profile](.idea/inspectionProfiles/Contest.xml), and the [guidelines Junie follows](.junie/guidelines.md) are in the repo. How the work was done, with the proof: [AI_SHOWCASE.md](AI_SHOWCASE.md).
 
 Passed at Pick isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
