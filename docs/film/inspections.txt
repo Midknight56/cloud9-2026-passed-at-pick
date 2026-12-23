@@ -1,7 +1,9 @@
-JetBrains code checks, run headless with the Contest profile
+JetBrains code checks after the fault hunt, Contest profile, 23 December 2026
 
-PyCharm 2026.3.1   folder analysis    findings 0
-WebStorm 2026.3.1   folder src         findings 20
+PyCharm 2026.3.1   folder analysis   findings 0
+WebStorm 2026.3.1   folder src        findings 24
+    CssInvalidHtmlTagReference: 2
+    CssInvalidPseudoSelector: 2
     HtmlUnknownAttribute: 15
     HtmlWrongAttributeValue: 5
 
