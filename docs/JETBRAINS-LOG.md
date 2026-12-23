@@ -28,3 +28,4 @@
 | 2026-12-19 12:11 | WebStorm 2026.3.1 inspect (src) | Contest profile, fresh index, final 0.5.0 code | main | 24 findings: template string noise; no defect | 1 |
 | 2026-12-23 10:20 | JetBrains Air (command line tool, one coding agent) | docs/tasks/10-air-fault-hunt.md: 8 possible faults checked; the worst one fixed with a test that failed first: a list of drafts in the Fearless view opened under season totals | air-hunt | finished | 2.4 |
 | 2026-12-23 10:39 | Junie task (Junie Lite) | pp-11-claim-link | air-hunt | finished | 6.1 |
+| 2026-12-23 10:55 | Junie review (Junie Lite) | pp-11-review | air-hunt | finished; it read only the loose fault report, not the change | 2.1 |
