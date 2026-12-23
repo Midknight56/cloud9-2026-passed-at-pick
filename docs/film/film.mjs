@@ -117,7 +117,7 @@ await beat('We checked 10 drafts against the public Leaguepedia record. <b>All 1
 await beat('Counted twice, in Python and TypeScript. All <b>11,387 rows</b> agree.', async () => {
   await page.goto(base + '/'); await page.waitForSelector('#finding-headline'); await show(film, 'th:has-text("Banned by")', 1000, 300); await sleep(0.6)
 }, 7)
-await beat('<b>Junie</b>, the JetBrains agent, wrote each piece from a task file.', async () => {
+await beat('<b>Junie</b>, the JetBrains agent, wrote the first version of each task.', async () => {
   await page.goto(viewer('docs/tasks/03-main-screen.md', '&from=1&to=24' + what('one task file')))
 })
 await beat('One run: tests first, then the code.', async () => {

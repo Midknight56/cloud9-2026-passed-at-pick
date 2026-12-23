@@ -20,7 +20,7 @@ File: `dist/passed-at-pick-0.5.0.zip` (the hash prints at the end of `npm run de
 
 - Python discovery: run with `npm test`.
 - Core: 11 passed (new: `spotlight` is the champion of the headline, `iconSlug`, every champion has a bundled portrait of the right kind and size, a champion used in a played game outside the file is not open).
-- Wide flow (`npm run test:wide`): 110 assertions (new: the spotlight, 13 dots with 8 ticks, 62% when open, portraits, bundled fonts, no sideways scroll at 1920x1080, 1366x768 and 1280x720).
+- Wide flow (`npm run test:wide`): 111 assertions (new: the spotlight, 13 dots with 8 ticks, 62% when open, portraits, bundled fonts, no sideways scroll at 1920x1080, 1366x768 and 1280x720).
 - Views (`npm run test:views`): 158 assertions, phone widths, 44 px controls, 16 px margins, no clipped headline, the totals above each list of drafts, and the champion in the link of a claim.
 - Package (`npm run test:package`): the archive holds the fonts, the pictures and the font license.
 - Pictures of every main screen: `docs/evidence/0.5.0/` (`npm run evidence`).
