@@ -6,6 +6,28 @@ import { createRequire } from 'node:module'
 import { createServer } from 'node:net'
 import { chromium } from 'playwright'
 
+/** Runs in the page. Lists the main numbers ("8 of 13", "13 times", "Games 2 and 3") that a line break parts in two. */
+function tornNumbers(selector) {
+  const torn = []
+  for (const box of document.querySelectorAll(selector)) {
+    if (!box.checkVisibility()) continue
+    const letters = []
+    const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT)
+    for (let text = walk.nextNode(); text; text = walk.nextNode()) for (let i = 0; i < text.data.length; i += 1) letters.push([text, i])
+    const line = letters.map(([text, i]) => text.data[i]).join('')
+    const top = ([text, i]) => {
+      const range = document.createRange()
+      range.setStart(text, i)
+      range.setEnd(text, i + 1)
+      return range.getBoundingClientRect().top
+    }
+    for (const found of line.matchAll(/\d[\d,]* (?:picked )?of \d[\d,]*|Games \d and \d|\d+ (?:games|times|chances)\b/gu)) {
+      if (Math.abs(top(letters[found.index]) - top(letters[found.index + found[0].length - 1])) > 9) torn.push(found[0].trim())
+    }
+  }
+  return torn
+}
+
 const require = createRequire(import.meta.url)
 const minimumMemory = 6 * 1024 * 1024 * 1024
 if (os.freemem() < minimumMemory) {
@@ -146,6 +168,26 @@ try {
     equal(table.card, 0, `the big card holds its text at ${width} pixels wide`)
     await laptop.close()
   }
+  // The main count stays on one line: in the headline, in a checked claim and in the title of the drafts behind a number.
+  const torn = []
+  for (const width of [320, 360, 390, 768, 900, 1024, 1366, 1440, 1920]) {
+    const screen = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
+    const look = async (where) => {
+      await screen.evaluate(() => document.fonts.ready)
+      const found = await screen.evaluate(tornNumbers, '#finding-headline, .claim-sentence, #ledger-title, .spot-id p')
+      if (found.length) torn.push(`${where} ${width}: ${found.join(', ')}`)
+    }
+    await screen.goto(`${url}/`)
+    await screen.locator('#finding-headline').waitFor()
+    await look('table')
+    await screen.locator('#table-wrap [data-ledger="open"]').first().click()
+    await look('drafts')
+    await screen.goto(`${url}/?view=claim`)
+    await screen.locator('.claim-sentence').waitFor()
+    await look('claim')
+    await screen.close()
+  }
+  deepEqual(torn, [], 'no count is parted by a line break')
   const showAll = page.getByRole('button', { name: `Show all ${totalTableRows}`, exact: true })
   equal(await showAll.count(), 1, 'show all button reports the filtered row count')
   await showAll.click()

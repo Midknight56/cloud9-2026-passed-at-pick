@@ -53,6 +53,8 @@ let returnFocus: HTMLElement | null = null
 
 const underBannedThresholds = { minOpen: 8, minRate: 0.4, maxBanShare: 0.15 }
 
+// For text that is already escaped: a line break must not part a count such as "8 of 13".
+const keepWhole = (html: string): string => html.replace(/\d+ (?:picked )?of \d+(?: games| chances)?\.?|Games \d and \d|\d+ (?:games|times)/g, '<span class="keep">$&</span>')
 const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, (character) => ({
   '&': '&amp;',
   '<': '&lt;',
@@ -188,7 +190,7 @@ function controlMarkup(): string {
 function spotlightMarkup(table: TeamTable, title: string, note: string): string {
   const best = spotlight(table)
   if (!best) {
-    return `<aside class="spotlight"><section class="finding" aria-live="polite"><h1 id="finding-headline">${escapeHtml(title)}</h1>${note}</section></aside>`
+    return `<aside class="spotlight"><section class="finding" aria-live="polite"><h1 id="finding-headline">${keepWhole(escapeHtml(title))}</h1>${note}</section></aside>`
   }
   const chances = draftsBehind(table, best.champion, 'open')
   const dots = chances.map((entry, index) => {
@@ -203,13 +205,13 @@ function spotlightMarkup(table: TeamTable, title: string, note: string): string 
   const barOpen = Math.round((best.picks * 100) / Math.max(best.open, 1))
   return `<aside class="spotlight" aria-label="Biggest gap between raw and open">
     <p class="spot-label">Biggest gap between raw and open</p>
-    <div class="spot-id">${portrait(best.champion, 120, 'hero')}<div><strong class="spot-name">${escapeHtml(best.champion)}</strong><p>Banned against ${escapeHtml(filters.team)} ${best.bannedAgainst} times, by them ${best.bannedBy}.</p></div></div>
+    <div class="spot-id">${portrait(best.champion, 120, 'hero')}<div><strong class="spot-name">${escapeHtml(best.champion)}</strong><p>${keepWhole(`Banned against ${escapeHtml(filters.team)} ${best.bannedAgainst} times`)}, by them ${best.bannedBy}.</p></div></div>
     <div class="spot-rates">
       <div class="rate raw"><small>Raw rate</small><b data-count="${barRaw}" data-suffix="%">${barRaw}%</b><span>${best.picks} of ${table.games} games</span></div>
       <div class="rate open"><small>When open</small><b data-count="${barOpen}" data-suffix="%">${barOpen}%</b><span>${best.picks} of ${best.open} chances</span></div>
     </div>
     <section class="finding" aria-live="polite">
-      <h1 id="finding-headline">${escapeHtml(title)}</h1>
+      <h1 id="finding-headline">${keepWhole(escapeHtml(title))}</h1>
       ${note}
     </section>
     <h2 class="spot-sub">The ${chances.length} times ${escapeHtml(best.champion)} was open <span>✓ picked · ✕ passed</span></h2>
@@ -426,7 +428,7 @@ function claimMarkup(table: TeamTable): string {
   }
   const claimResult = claim(table, claimChampion)
   const resultMarkup = claimResult && claimResult.open > 0
-    ? `<p class="claim-sentence">${escapeHtml(claimResult.sentence)}</p>
+    ? `<p class="claim-sentence">${keepWhole(escapeHtml(claimResult.sentence))}</p>
       <p class="claim-passed">Passed ${claimResult.passed} times when open</p>
       <div class="claim-ledgers">
         ${claimLedgerMarkup(table, claimChampion, 'picks', 'Picked in')}
@@ -486,7 +488,7 @@ function showLedger(button: HTMLButtonElement): void {
       : measure === 'bannedAgainst'
         ? `Banned against, ${row.bannedAgainst} games`
         : `Banned by, ${row.bannedBy} games`
-  ledgerTitle.textContent = `${filters.team} · ${champion} · ${label}${bucketLabel}`
+  ledgerTitle.innerHTML = keepWhole(escapeHtml(`${filters.team} · ${champion} · ${label}${bucketLabel}`))
   ledgerBody.innerHTML = entries.map((entry) => `<tr>
     <td>${entry.date}</td>
     <td>${escapeHtml(entry.opponent)}</td>
