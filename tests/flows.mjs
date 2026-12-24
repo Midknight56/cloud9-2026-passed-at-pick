@@ -438,7 +438,7 @@ try {
       for (const group of [0, 1, 2]) {
         assert.equal(data.cards[0].scopes[group].robust, expected)
         await click('#s' + group)
-        assert.match(await label('.warning'), expected ? /Consistent under/ : /Limited or unstable/)
+        assert.match(await label('.warning'), expected ? /consistent under/ : /limited or unstable/)
         assert.ok(await page.locator('#print').isEnabled())
         const changed = structuredClone(data)
         changed.cards[0].scopes[group].robust = !expected

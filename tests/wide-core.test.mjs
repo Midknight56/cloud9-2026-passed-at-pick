@@ -152,9 +152,9 @@ test('formats rates and claims, and ranks the headline by gap', () => {
   assert.equal(gap(quill, table.games), 0)
   assert.equal(gap({ champion: 'Closed', open: 0, picks: 0, open1: 0, picks1: 0, openL: 0, picksL: 0, bannedBy: 0, bannedAgainst: 0 }, 3), 0)
   assert.equal(headline(table), null)
-  assert.equal(headline(table, 3), 'Team Blue picked Flint in 67% of games. When it was open: 2 of 3.')
+  assert.equal(headline(table, 3), 'Team Blue picked Flint in 67% of games. When it was open, they picked it 2 of 3 times.')
   assert.deepEqual(claim(table, 'Ember'), {
-    sentence: 'Team Blue picked Ember in 33% of games. When it was open: 1 of 1.',
+    sentence: 'Team Blue picked Ember in 33% of games. When it was open, they picked it 1 of 1 time.',
     picked: 1,
     open: 1,
     games: 3,

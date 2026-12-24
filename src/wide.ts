@@ -1,5 +1,6 @@
 import {
   claim,
+  countOf,
   draftsBehind,
   fearless,
   gap,
@@ -54,7 +55,7 @@ let returnFocus: HTMLElement | null = null
 const underBannedThresholds = { minOpen: 8, minRate: 0.4, maxBanShare: 0.15 }
 
 // For text that is already escaped: a line break must not part a count such as "8 of 13".
-const keepWhole = (html: string): string => html.replace(/\d+ (?:picked )?of \d+(?: games| chances)?\.?|Games \d and \d|\d+ (?:games|times)/g, '<span class="keep">$&</span>')
+const keepWhole = (html: string): string => html.replace(/\d+ of \d+(?: games?| chances?| times?)?\.?|Games \d and \d|\d+ (?:games?|times?|chances?)/g, '<span class="keep">$&</span>')
 const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, (character) => ({
   '&': '&amp;',
   '<': '&lt;',
@@ -205,7 +206,7 @@ function spotlightMarkup(table: TeamTable, title: string, note: string): string 
   const barOpen = Math.round((best.picks * 100) / Math.max(best.open, 1))
   return `<aside class="spotlight" aria-label="Biggest gap between raw and open">
     <p class="spot-label">Biggest gap between raw and open</p>
-    <div class="spot-id">${portrait(best.champion, 120, 'hero')}<div><strong class="spot-name">${escapeHtml(best.champion)}</strong><p>${keepWhole(`Banned against ${escapeHtml(filters.team)} ${best.bannedAgainst} times`)}, by them ${best.bannedBy}.</p></div></div>
+    <div class="spot-id">${portrait(best.champion, 120, 'hero')}<div><strong class="spot-name">${escapeHtml(best.champion)}</strong><p>${keepWhole(`Banned against ${escapeHtml(filters.team)} ${countOf(best.bannedAgainst, 'time')}, and by them ${countOf(best.bannedBy, 'time')}.`)}</p></div></div>
     <div class="spot-rates">
       <div class="rate raw"><small>Raw rate</small><b data-count="${barRaw}" data-suffix="%">${barRaw}%</b><span>${best.picks} of ${table.games} games</span></div>
       <div class="rate open"><small>When open</small><b data-count="${barOpen}" data-suffix="%">${barOpen}%</b><span>${best.picks} of ${best.open} chances</span></div>
@@ -232,7 +233,7 @@ function screenMarkup(): string {
     : view === 'fearless'
       ? `What ${filters.team} takes in Game 1, and what is left later.`
       : view === 'banned'
-        ? `Champions ${filters.team} takes when open, that rivals rarely ban.`
+        ? `Champions that ${filters.team} takes when open and rivals rarely ban.`
         : `Check a claim for ${filters.team}.`
   const note = view === 'table'
     ? `<p class="finding-note">${table.games} games of ${escapeHtml(filters.team)} in ${escapeHtml(filters.league)} ${filters.year} · picks counted at the team's first pick turn</p>`
@@ -265,7 +266,7 @@ function screenMarkup(): string {
       <div class="method-copy">
         <p>An open chance means the champion was not banned or picked before this team's first pick turn. A champion picked earlier in the series is no longer open because of Fearless Draft. A game played with a missed ban is not in these counts, but its picks still close champions.</p>
         <p>Picks are counted by team and champion. A small number of open chances is a lead, not proof.</p>
-        <p>Source: Cloud9 x JetBrains hackathon GRID starter data for League of Legends. Dates: 2025-01-15 to 2026-10-12. Games: 1709 complete drafts.</p>
+        <p>Source: Cloud9 x JetBrains hackathon GRID starter data for League of Legends. Dates: 2025-01-15 to 2026-10-12. Games: 1,709 complete drafts.</p>
       </div>
     </details>
   </div>`
@@ -369,7 +370,7 @@ function fearlessMarkup(table: TeamTable): string {
       <h2>${bucket.label}</h2>
       <p class="fearless-games">${bucket.games} ${bucket.games === 1 ? 'game' : 'games'}</p>
       <ol>${picks}</ol>
-      <p class="fearless-closed">${bucket.closedTopFive} of their five most picked champions were closed on average</p>
+      <p class="fearless-closed">On average, ${bucket.closedTopFive} of their five most picked champions were closed.</p>
     </article>`
   }).join('')
   const gameOne = table.byGame.filter((game) => game.number === 1)
@@ -393,8 +394,8 @@ function underBannedMarkup(table: TeamTable): string {
   }
   const items = rows.map((row) => `<li class="under-banned-row">
     <strong class="under-banned-champion">${portrait(row.champion, 56, 'hero')}<span>${escapeHtml(row.champion)}</span></strong>
-    <p>picked ${row.picks} of ${row.open} when open · ${rate(row.picks, row.open)}</p>
-    <p>banned against in ${row.bannedAgainst} of ${table.games} games</p>
+    <p>${keepWhole(`Picked ${row.picks} of ${countOf(row.open, 'time')} when open`)} · ${rate(row.picks, row.open)}</p>
+    <p>${keepWhole(`Banned against them in ${row.bannedAgainst} of ${countOf(table.games, 'game')}`)}</p>
     ${metricButton(row, table, 'open', 'Show the drafts', `Show the drafts for ${row.champion}`, true)}
   </li>`).join('')
   return `<section class="under-banned-view" aria-label="Under-banned champions"><ol class="under-banned-list">${items}</ol></section>`
@@ -429,7 +430,7 @@ function claimMarkup(table: TeamTable): string {
   const claimResult = claim(table, claimChampion)
   const resultMarkup = claimResult && claimResult.open > 0
     ? `<p class="claim-sentence">${keepWhole(escapeHtml(claimResult.sentence))}</p>
-      <p class="claim-passed">Passed ${claimResult.passed} times when open</p>
+      <p class="claim-passed">Passed ${countOf(claimResult.passed, 'time')} when open</p>
       <div class="claim-ledgers">
         ${claimLedgerMarkup(table, claimChampion, 'picks', 'Picked in')}
         ${claimLedgerMarkup(table, claimChampion, 'passed', 'Passed in')}
@@ -481,13 +482,13 @@ function showLedger(button: HTMLButtonElement): void {
   const entries = draftsBehind(table, champion, measure).filter((entry) => !bucket || bucket.split(',').includes(String(entry.number)))
   const bucketLabel = bucket ? ` · ${bucket === '1' ? 'Game 1' : bucket === '2,3' ? 'Games 2 and 3' : 'Games 4 and 5'}` : ''
   const label = measure === 'open'
-    ? `When open, ${row.picks} picked of ${row.open} chances`
+    ? `Picked ${countOf(row.picks, 'time')} in ${countOf(row.open, 'chance')}`
     : measure === 'picks'
       // A Fearless column opens one bucket of games, so count that bucket, not the season.
-      ? `Picked, ${bucket ? entries.length : row.picks} of ${bucket ? table.byGame.filter((game) => bucket.split(',').includes(String(game.number))).length : table.games} games`
+      ? `Picked in ${bucket ? entries.length : row.picks} of ${countOf(bucket ? table.byGame.filter((game) => bucket.split(',').includes(String(game.number))).length : table.games, 'game')}`
       : measure === 'bannedAgainst'
-        ? `Banned against, ${row.bannedAgainst} games`
-        : `Banned by, ${row.bannedBy} games`
+        ? `Banned against them in ${countOf(row.bannedAgainst, 'game')}`
+        : `Banned by them in ${countOf(row.bannedBy, 'game')}`
   ledgerTitle.innerHTML = keepWhole(escapeHtml(`${filters.team} · ${champion} · ${label}${bucketLabel}`))
   ledgerBody.innerHTML = entries.map((entry) => `<tr>
     <td>${entry.date}</td>

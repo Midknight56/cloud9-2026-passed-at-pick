@@ -489,10 +489,18 @@ export function spotlight(table: TeamTable, minOpen = 10): Row | null {
       right.open - left.open || compareText(left.champion, right.champion))[0] ?? null
 }
 
+/** A count with its noun: "1 time", "13 times". */
+export function countOf(count: number, noun: string): string {
+  return `${count} ${noun}${count === 1 ? '' : 's'}`
+}
+
+function finding(table: TeamTable, row: Row): string {
+  return `${table.team} picked ${row.champion} in ${rate(row.picks, table.games)} of games. When it was open, they picked it ${row.picks} of ${countOf(row.open, 'time')}.`
+}
+
 export function headline(table: TeamTable, minOpen = 10): string | null {
   const best = spotlight(table, minOpen)
-  if (!best) return null
-  return `${table.team} picked ${best.champion} in ${rate(best.picks, table.games)} of games. When it was open: ${best.picks} of ${best.open}.`
+  return best && finding(table, best)
 }
 
 /** The name of a champion's bundled picture file is c-<slug>.webp. */
@@ -562,7 +570,7 @@ export function claim(table: TeamTable, champion: string): Claim | null {
   const row = table.rows.find((candidate) => candidate.champion === champion)
   if (!row) return null
   return {
-    sentence: `${table.team} picked ${champion} in ${rate(row.picks, table.games)} of games. When it was open: ${row.picks} of ${row.open}.`,
+    sentence: finding(table, row),
     picked: row.picks,
     open: row.open,
     games: table.games,

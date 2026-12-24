@@ -105,7 +105,7 @@ try {
   await page.waitForLoadState('networkidle')
   const card = cases.cards[0]
   const pageText = () => page.locator('body').innerText()
-  assert.match(await page.locator('.source').innerText(), new RegExp(`^Real drafts · ${card.event.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`))
+  assert.equal(await page.locator('.source').innerText(), `Real drafts · ${card.event.replace(/ - /g, ' ')}`)
   assert.match(await pageText(), new RegExp(card.team.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
   const initialText = await pageText()
   assert.ok(card.pair.some((champion) => initialText.includes(champion)))
@@ -117,6 +117,24 @@ try {
   assert.match(openedText, /few champion pairs from real drafts/i)
   assert.doesNotMatch(openedText, /invented|practice|sample|demo|simulated/i)
   assert.ok(card.pair.some((champion) => openedText.includes(champion)))
+
+  // Every study: no dash stands between words, and the note under the numbers is made of full sentences
+  for (const [index, study] of cases.cards.entries()) {
+    await page.locator('#study').selectOption(String(index))
+    const text = await pageText()
+    assert.doesNotMatch(text, / [-—–] /, `study ${index + 1} has no dash between words`)
+    assert.ok(text.includes(['No game is left out.', '1 game is left out: '][study.unresolved.length] ?? `${study.unresolved.length} games are left out: `), `study ${index + 1} says what is left out`)
+    assert.match(text, /The study does not rank what the team prefers\./)
+    assert.ok(text.includes(`Patch ${study.patch}`) || text.includes(`PATCH ${study.patch}`), `study ${index + 1} names its patch`)
+  }
+  await page.locator('#study').selectOption('0')
+  // The link back stands in line with the page, never at the edge of the screen
+  for (const width of [1920, 1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 950 })
+    const [link, brand] = await page.locator('.pair-back a, .brand').evaluateAll((parts) => parts.map((part) => part.getBoundingClientRect().left))
+    assert.ok(link >= 16 && Math.abs(link - brand) <= 1, `at ${width} px the link starts at ${link}, the page at ${brand}`)
+  }
+  await page.setViewportSize({ width: 1440, height: 950 })
 
   const ticketAction = page.locator('#k0-passed')
   await ticketAction.click()

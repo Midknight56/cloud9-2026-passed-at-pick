@@ -12,6 +12,8 @@ The new look changes no number. One rule of the count did change, on December 23
 
 Three smaller changes from the same day: a list of drafts in the Fearless view opens under the totals of its own games, the link of Check a claim holds the champion, and a champion that was never open says so in plain words. How they were found: [AIR-FAULT-HUNT.md](AIR-FAULT-HUNT.md).
 
+A slow read of every screen gave plainer words: the headline says "they picked it 8 of 13 times", each title above a list of drafts is one plain phrase, and the note beside the pair study is made of full sentences. A count of one reads "1 time" and "1 game".
+
 ## Release package
 
 File: `dist/passed-at-pick-0.5.0.zip` (the hash prints at the end of `npm run demo`).
@@ -21,7 +23,7 @@ File: `dist/passed-at-pick-0.5.0.zip` (the hash prints at the end of `npm run de
 - Python discovery: run with `npm test`.
 - Core: 11 passed (new: `spotlight` is the champion of the headline, `iconSlug`, every champion has a bundled portrait of the right kind and size, a champion used in a played game outside the file is not open).
 - Wide flow (`npm run test:wide`): 111 assertions (new: the spotlight, 13 dots with 8 ticks, 62% when open, portraits, bundled fonts, no sideways scroll at 1920x1080, 1366x768 and 1280x720).
-- Views (`npm run test:views`): 158 assertions, phone widths, 44 px controls, 16 px margins, no clipped headline, the totals above each list of drafts, and the champion in the link of a claim.
+- Views (`npm run test:views`): 160 assertions, phone widths, 44 px controls, 16 px margins, no clipped headline, the totals above each list of drafts, and the champion in the link of a claim.
 - Package (`npm run test:package`): the archive holds the fonts, the pictures and the font license.
 - Pictures of every main screen: `docs/evidence/0.5.0/` (`npm run evidence`).
 

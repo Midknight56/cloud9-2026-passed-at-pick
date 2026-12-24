@@ -37,7 +37,7 @@ export async function checkLedger({ page, url, cases, folder }) {
     await open(name, data, true)
     if (data.kind === 'historical') {
       assert.match(await page.locator('.hero').innerText(), /Observed removals only/)
-      assert.match(await page.locator('.warning').innerText(), /Limited or unstable/)
+      assert.match(await page.locator('.warning').innerText(), /limited or unstable/)
     }
     if (name === 'doublePick') assert.equal(data.cards[0].scopes[0].common.both, 1)
     if (firstGamePrompts[name]) {

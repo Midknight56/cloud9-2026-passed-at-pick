@@ -149,7 +149,7 @@ td > .metric-button:not(.open-ticket) { min-height: 44px; padding: 4px 8px; bord
 /* other views */
 .fearless-view, .under-banned-view, .claim-view { padding: 18px 20px; margin-top: 16px; }
 .finding { margin: 6px 0 0; }
-.page-shell > .finding h1 { font: 900 clamp(1.8rem, 3.2vw, 3rem)/1.25 var(--serif); }
+.page-shell > .finding h1 { font: 900 clamp(1.8rem, 3.2vw, 3rem)/1.25 var(--serif); text-wrap: balance; }
 .fearless-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .fearless-column { padding: 16px; border-radius: 12px; background: #170710; }
 .fearless-column h2 { font: 900 1.6rem var(--serif); }

@@ -94,7 +94,7 @@ await beat('Click any count to see its drafts. Here, what Cloud9 Kia took in Gam
   await click(film, 'button >> nth=7', { ms: 1200 }).catch(() => {}); await sleep(1.5)
   await click(film, 'dialog[open] button:has-text("Close")', { ms: 800 }).catch(() => {})
 })
-await beat('Under-banned lists champions a team takes when open, that rivals rarely ban. Here: Rumble.', async () => {
+await beat('Under-banned lists champions that a team takes when open and rivals rarely ban. Here: Rumble.', async () => {
   await nav('Under-banned'); await pick('#team', 'Shopify Rebellion'); await sleep(0.8)
 })
 await beat('Check a claim before you spend a ban: pick a champion and read the numbers.', async () => {

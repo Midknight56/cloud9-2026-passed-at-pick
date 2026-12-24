@@ -39,7 +39,7 @@ function notice() {
         (historyMode
             ? 'Historical study · Local use'
             : publicMode
-                ? 'Real drafts · ' + esc(cards[ix]?.event || '')
+                ? 'Real drafts · ' + esc(eventName(cards[ix]?.event || ''))
                 : 'Fixture study · Test data') +
         '</span>');
 }
@@ -162,6 +162,14 @@ const names = {
     passed: 'Passed',
 };
 const gamesText = (n) => n + (n === 1 ? ' game' : ' games');
+// The feed joins the league and the split with a dash, and writes a patch as a bare number.
+const eventName = (event) => event.replace(/ [-—–] /g, ' ');
+const patchName = (patch) => /^\d/.test(patch) ? 'Patch ' + patch : patch;
+function leftOut(n) {
+    if (!n)
+        return 'No game is left out.';
+    return `${gamesText(n)} ${n === 1 ? 'is' : 'are'} left out: one of the two champions never appears in ${n === 1 ? 'its draft' : 'their drafts'}, so nothing shows that it was available.`;
+}
 const count = (v) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
 const label = (v) => typeof v === 'string' && v.trim().length > 0;
 const nameKey = (name) => name.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase();
@@ -372,7 +380,7 @@ const stamp = (r) => historyMode && r.match
     ? `Series ${r.match.seriesId} · G${r.n} · ${r.match.date} · Game ID ${r.match.gameId}`
     : 'S' + r.s + ' · G' + r.n;
 function studyLabel(c, i) {
-    const title = [c.team, c.pair.join(' + '), c.patch, c.role];
+    const title = [c.team, c.pair.join(' + '), patchName(c.patch), c.role];
     if (historyMode) {
         title.unshift('Study ' + (i + 1));
         title.push(c.event, c.dates.join(' to '));
@@ -431,7 +439,7 @@ function render() {
         .map((i) => {
         const v = summary.counts[i];
         const denom = conditional ? v.open : summary.games;
-        return `<article class="ticket"><div class="stub"><span>0${i + 1} / ${esc(c.role)}</span><span>${v.series} series with access</span></div>
+        return `<article class="ticket"><div class="stub"><span>0${i + 1} / ${esc(c.role)}</span><span>open in ${v.series} series</span></div>
    <div class="content"><h2>${esc(c.pair[i])}</h2><div class="ratio"><b class="basis">${v.selected} / ${denom}<small>${conditional ? 'open turn' : 'verified game'}${denom === 1 ? '' : 's'}</small></b><strong>${pct(v.selected, denom)}</strong></div>
    <div class="meter" aria-hidden="true">${games.map((r) => `<span class="${conditional || r.outcomes[i][0] === 'selected' ? r.outcomes[i][0] : 'neutral'}"></span>`).join('')}</div>
    <div class="key"><span class="selected">Selected</span>${conditional ? '<span class="passed">Passed</span><span class="removed">Removed</span>' : '<span>Other games</span>'}</div>
@@ -446,18 +454,18 @@ function render() {
         filter.label, filtered.length + ' of ' + gamesText(summary.games), pinnedRows.length + ' pinned in scope'].join('. ');
     root.innerHTML = `<header><div class="brand"><img src="/mark.svg" alt="">Passed at Pick</div>${notice()}<button id="reset">Reset audit</button></header>
  <div class="toolbar"><label><small>Opponent and champion pair</small><select id="study">${cards.map((c, i) => option(i, studyLabel(c, i), ix)).join('')}</select></label><div class="row">${['All games', 'Game 1', 'Games 2–5'].map((v, i) => `<button class="switch" id="s${i}" data-scope="${i}" aria-pressed="${scope === i}">${v}</button>`).join('')}</div></div>
- <div class="hero"><div><div class="eyebrow">${esc(c.event)} · ${esc(c.role)} · ${esc(c.patch)}</div><h1>Did they pass or lose access?</h1>${historyMode ? `<b>Study ${ix + 1} · Observed removals only</b>` : ''}
+ <div class="hero"><div><div class="eyebrow">${esc(eventName(c.event))} · ${esc(c.role)} · ${esc(patchName(c.patch))}</div><h1>Did they pass or lose access?</h1>${historyMode ? `<b>Study ${ix + 1} · Observed removals only</b>` : ''}
  <p>${esc(c.team)} · Same ${c.roster}-player roster · ${esc(c.dates.join(' to '))}</p></div><span aria-hidden="true" class="dispenser"></span><button id="change" aria-pressed="${conditional}">${conditional ? 'Restore all verified games' : 'Was it still available?'} ↔</button></div>
  <div class="layout"><div class="tickets">${compare}</div>
  <aside class="panel"><span class="eyebrow">${conditional ? 'Share of open turns' : 'Share of verified games'}</span>
   <h2>${gamesText(summary.games)} in ${summary.series} series</h2>
  <b class="scope">${scopeName}</b>
-  <p>${conditional ? 'Cards sort by share of open turns.' : 'Each share uses all verified games.'} ${removed ? 'Check the opportunity count before comparing champions.' : 'Both champions were open in every game in this group.'}</p>
+  <p>${conditional ? 'The cards are sorted by share of open turns.' : 'Each share uses all verified games.'} ${removed ? 'Look at how often each champion was open before you compare them.' : 'Both champions were open in every game in this group.'}</p>
   <div class="box"><h3>Both open in ${commonCount} of ${gamesText(summary.games)}</h3>${[co.left, co.right, co.both, co.neither].map((v, i) => `<div class="row"><span>${esc([c.pair[0] + ' alone', c.pair[1] + ' alone', 'Both', 'Neither'][i])}</span><b class="push">${v}</b></div>`).join('')}${sharedButton}</div>
- <p class="warning">${co.left + co.right} one-sided ${co.left + co.right === 1 ? 'choice' : 'choices'}. ${summary.robust ? 'Consistent under the stated checks.' : 'Limited or unstable evidence. Review the drafts before making a tactical choice.'}</p>
-  <p class="muted">${gamesText(c.unresolved.filter(match).length)} excluded for uncertain availability. ${historyMode || publicMode ? 'Observed removals only. Open means still present in the recorded draft, verified by an action. Later choices affect inclusion. No preference ranking.' : 'Eligibility is defined by the fixture.'}</p></aside></div>
+ <p class="warning">In ${gamesText(co.left + co.right)} they picked only one of the two. ${summary.robust ? 'The result is consistent under the stated checks.' : 'The evidence is limited or unstable. Review the drafts before you make a tactical choice.'}</p>
+  <p class="muted">${leftOut(c.unresolved.filter(match).length)} ${historyMode || publicMode ? 'A champion is open when no recorded pick or ban took it before this turn, and a later pick or ban shows that it was available. The study does not rank what the team prefers.' : 'Eligibility is defined by the fixture.'}</p></aside></div>
   <section class="ledger"><div class="row"><h2>Turn ledger</h2><small id="result-count">${filtered.length} of ${gamesText(summary.games)}</small><label class="push screen-only">Show <select id="filter" aria-label="Show drafts" aria-describedby="result-count">${filters.map((f) => option(f.id, f.label, active)).join('')}</select></label></div>
- <p class="muted">${historyMode ? 'Use the series, game ID and date to find the source draft.' : 'Series and game numbers refer to this study.'} Select drafts for the brief. Ticket counts filter one champion.</p>
+ <p class="muted">${historyMode ? 'Use the series, game ID and date to find the source draft.' : 'Series and game numbers refer to this study.'} Save a draft to put it in the brief. Press a count on a card to see only its drafts.</p>
  <div class="tableWrap"><table><thead><tr><th>Game</th><th>Side</th><th>${esc(c.pair[0])}</th><th>${esc(c.pair[1])}</th><th>Save</th></tr></thead><tbody>${filtered.map((r) => `<tr><th scope="row" class="match-ref">${esc(stamp(r))}</th><td>${esc(r.side)}</td>${r.outcomes.map(([k, why]) => `<td><strong class="label ${k}">${names[k]}</strong><small>${esc(why)}</small></td>`).join('')}<td><label class="pin"><input id="pick-${r.s}-${r.n}" type="checkbox" aria-label="Save ${esc(stamp(r))}" data-save="${pinKey(r)}" ${pinned.has(pinKey(r)) ? 'checked' : ''}></label></td></tr>`).join('')}</tbody></table></div>${!filtered.length ? `<div class="empty"><p>No drafts match ${esc(filter.label)} in ${scopeName}.</p><button id="clear-filter" data-type="all">Show all outcomes</button></div>` : ''}
  </section>
  <div class="ledger-end"><button id="back-to-tickets">Return to comparison</button><span>${pinnedRows.length} pinned in ${scopeName}</span></div>

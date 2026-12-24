@@ -227,7 +227,7 @@ try {
   check(/Playfair Display/.test(styled.font) && styled.size >= 22 && styled.color === 'rgb(255, 240, 245)', `headline has its own style: ${JSON.stringify(styled)}`)
   equal(
     (await page.getByRole('heading', { level: 1 }).innerText()).trim(),
-    'Team Liquid Alienware picked Orianna in 14% of games. When it was open: 8 of 13.',
+    'Team Liquid Alienware picked Orianna in 14% of games. When it was open, they picked it 8 of 13 times.',
     'default finding headline',
   )
   const orianna = page.getByRole('row').filter({ hasText: 'Orianna' })

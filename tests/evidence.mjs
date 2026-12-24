@@ -65,7 +65,7 @@ try {
   await page.locator('#app tbody tr').first().waitFor({ timeout: 15000 })
   assert.equal(
     (await page.locator('#finding-headline').innerText()).trim(),
-    'Team Liquid Alienware picked Orianna in 14% of games. When it was open: 8 of 13.',
+    'Team Liquid Alienware picked Orianna in 14% of games. When it was open, they picked it 8 of 13 times.',
   )
   assert.ok(await page.locator('#league').isVisible())
   assert.ok(await page.locator('#team').isVisible())

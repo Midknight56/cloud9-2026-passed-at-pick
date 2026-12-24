@@ -187,7 +187,7 @@ try {
   await waitForScreen(page)
   equal(await page.getByRole('heading', { level: 1 }).innerText(), 'Check a claim for Team Liquid Alienware.', 'claim view headline')
   equal(await page.locator('#claim-output').getAttribute('aria-live'), 'polite', 'claim output is announced politely')
-  equal(await page.locator('.claim-sentence').innerText(), 'Team Liquid Alienware picked Orianna in 14% of games. When it was open: 8 of 13.', 'claim sentence matches the default finding')
+  equal(await page.locator('.claim-sentence').innerText(), 'Team Liquid Alienware picked Orianna in 14% of games. When it was open, they picked it 8 of 13 times.', 'claim sentence matches the default finding')
   equal(await page.locator('.claim-passed').innerText(), 'Passed 5 times when open', 'claim reports passed total')
   equal(await page.locator('.claim-ledger').filter({ hasText: 'Picked in' }).locator('tbody tr').count(), 8, 'Picked in ledger has eight games')
   equal(await page.locator('.claim-ledger').filter({ hasText: 'Passed in' }).locator('tbody tr').count(), 5, 'Passed in ledger has five games')
@@ -262,21 +262,28 @@ try {
   await page.locator('#claim-champion').selectOption({ label: missingRowCase.champion })
   equal(await page.locator('.claim-sentence').innerText(), `${missingRowCase.team.team} never had a chance to pick ${missingRowCase.champion} in this filter.`, 'claim without a team row explains no chance')
 
+  const [onceTeam, once] = wide.scopes.flatMap((part) => part.teams.flatMap((team) => team.rows.map((row) => [{ ...part, team: team.team }, row])))
+    .find(([, row]) => row.open - row.picks === 1)
+  await page.goto(`${url}/?view=claim&team=${encodeURIComponent(onceTeam.team)}&league=${encodeURIComponent(onceTeam.league)}&year=${onceTeam.year}`)
+  await waitForScreen(page)
+  await page.locator('#claim-champion').selectOption({ label: once.champion })
+  equal(await page.locator('.claim-passed').innerText(), 'Passed 1 time when open', 'one pass is one time, not times')
+
   const populatedTeam = scope.teams.find((team) => underBannedRows(team).length > 0)
   check(Boolean(populatedTeam), 'wide data has a populated under-banned list')
   const expectedUnder = underBannedRows(populatedTeam)
   await page.goto(`${url}/?view=banned&team=${encodeURIComponent(populatedTeam.team)}&league=LCS&year=2026`)
   await waitForScreen(page)
-  equal(await page.getByRole('heading', { level: 1 }).innerText(), `Champions ${populatedTeam.team} takes when open, that rivals rarely ban.`, 'under-banned headline')
+  equal(await page.getByRole('heading', { level: 1 }).innerText(), `Champions that ${populatedTeam.team} takes when open and rivals rarely ban.`, 'under-banned headline')
   const bannedRows = page.locator('.under-banned-row')
   equal(await bannedRows.count(), expectedUnder.length, 'under-banned list count matches wide data')
   for (let index = 0; index < expectedUnder.length; index += 1) {
     const row = expectedUnder[index]
     const element = bannedRows.nth(index)
     equal((await element.locator('.under-banned-champion').innerText()).trim(), row.champion, 'under-banned ordering matches wide data')
-    check((await element.innerText()).includes(`picked ${row.picks} of ${row.open} when open`), `${row.champion} shows its open pick count`)
+    check((await element.innerText()).includes(`Picked ${row.picks} of ${row.open} times when open`), `${row.champion} shows its open pick count`)
     check((await element.innerText()).includes(`· ${displayRate(row.picks, row.open)}`), `${row.champion} shows its open pick rate`)
-    check((await element.innerText()).includes(`banned against in ${row.banned_against} of ${populatedTeam.games} games`), `${row.champion} shows its ban count`)
+    check((await element.innerText()).includes(`Banned against them in ${row.banned_against} of ${populatedTeam.games} games`), `${row.champion} shows its ban count`)
     check(row.open >= 8 && row.picks / row.open >= 0.4 && row.banned_against / populatedTeam.games <= 0.15, `${row.champion} satisfies all three filter rules`)
   }
   if (expectedUnder.length) {
@@ -285,6 +292,7 @@ try {
     const dialog = page.getByRole('dialog')
     await dialog.waitFor({ state: 'visible' })
     equal(await dialog.locator('tbody tr').count(), expectedUnder[0].open, 'under-banned ledger shows every open chance')
+    equal(await dialog.locator('#ledger-title').textContent(), `${populatedTeam.team} · ${expectedUnder[0].champion} · Picked ${expectedUnder[0].picks} times in ${expectedUnder[0].open} chances`, 'the open ledger title is one plain sentence')
     await page.keyboard.press('Escape')
     await dialog.waitFor({ state: 'hidden' })
   }
@@ -326,7 +334,7 @@ try {
     const count = Number(countMatch[1])
     shownGameCounts.push(count)
     equal(count, expectedGameCounts[index], `${bucketNames[index]} count matches draft data`)
-    check(columnText.includes('of their five most picked champions were closed on average'), `${bucketNames[index]} shows the closed top five measure`)
+    check(/On average, [\d.]+ of their five most picked champions were closed\./.test(columnText), `${bucketNames[index]} shows the closed top five measure`)
     const pickButtons = column.locator('button[data-ledger="picks"]')
     for (let pickIndex = 0; pickIndex < await pickButtons.count(); pickIndex += 1) {
       const button = pickButtons.nth(pickIndex)
@@ -336,7 +344,7 @@ try {
       await dialog.waitFor({ state: 'visible' })
       equal(await dialog.locator('tbody tr').count(), pickCount, `${bucketNames[index]} pick count opens matching ledger rows`)
       const ledgerHeading = await dialog.locator('#ledger-title').textContent()
-      check(ledgerHeading.includes(` Picked, ${pickCount} of ${count} games `), `${bucketNames[index]} ledger title counts that bucket only: ${ledgerHeading}`)
+      check(ledgerHeading.includes(` Picked in ${pickCount} of ${count} games `), `${bucketNames[index]} ledger title counts that bucket only: ${ledgerHeading}`)
       await page.keyboard.press('Escape')
       await dialog.waitFor({ state: 'hidden' })
     }

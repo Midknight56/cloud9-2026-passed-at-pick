@@ -45,7 +45,7 @@ try {
   await page.locator('#app tbody tr').first().waitFor()
   assert.equal(
     (await page.getByRole('heading', { level: 1 }).innerText()).trim(),
-    'Team Liquid Alienware picked Orianna in 14% of games. When it was open: 8 of 13.',
+    'Team Liquid Alienware picked Orianna in 14% of games. When it was open, they picked it 8 of 13 times.',
   )
   const orianna = page.getByRole('row').filter({ hasText: 'Orianna' })
   assert.equal(await orianna.count(), 1)

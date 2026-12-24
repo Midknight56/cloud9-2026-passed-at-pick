@@ -766,6 +766,6 @@ td small {
   .ledger .label:not(.selected):not(.passed) { color: #331923; }
   .ledger input { accent-color: var(--accent); }
   a { color: #ff8fb3; }
-  .pair-back { color: #ff8fb3; }
+  .pair-back { max-width: 1450px; margin: 0 auto; padding: 14px clamp(16px, 3vw, 50px) 0; }
   footer { color: #c799b0; }
 }
