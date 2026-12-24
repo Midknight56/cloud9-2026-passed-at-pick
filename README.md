@@ -23,8 +23,6 @@ Team Liquid Alienware picked Orianna in 14% of its LCS 2026 games. When she was 
 You need Python 3.12 and Node.js 24.
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 npm ci
 npm run build
 python serve.py
@@ -37,11 +35,20 @@ Open http://127.0.0.1:9183/. Stop the server with Ctrl+C. `npm run demo` builds 
 `public-data/` holds counts and ordered picks and bans made from the Cloud9 x JetBrains hackathon GRID starter data (LCS, LEC, LCK and LTA, 2025 and 2026). It holds no raw feed files, event ids, timings or player names. A game that was played with a missed ban is not a complete draft, so it is not counted. Its picks still close those champions for the later games of the series. [Data notice](public-data/DATA-NOTICE.md). To rebuild it from the starter data:
 
 ```powershell
+python -m pip install -r requirements.txt
 $env:STL_DATA_DIR = "path\to\the\starter\data"
 python prepare_public.py
 ```
 
 ## Tests
+
+Install the parts once:
+
+```powershell
+python -m pip install -r requirements.txt
+npm ci
+npx playwright install chromium
+```
 
 | Command | What it checks |
 | --- | --- |
@@ -51,7 +58,7 @@ python prepare_public.py
 | `npm run test:views` | the Fearless, Under-banned and claim views |
 | `npm run test:pairs` | the pair study on real drafts |
 | `npm run test:browser` | the pair study exercises on the fixture studies |
-| `npm run test:package` | the static package from a clean folder |
+| `npm run demo`, then `npm run test:package` | the static package from a clean folder |
 
 ## Tools
 

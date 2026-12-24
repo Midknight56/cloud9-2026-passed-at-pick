@@ -17,14 +17,20 @@ try {
   const page = await context.newPage()
   const errors = []
   const failedRequests = []
+  let loading = 0
   const externalRequests = []
   page.setDefaultTimeout(6000)
   page.on('pageerror', (error) => errors.push(error.name))
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text())
   })
-  page.on('requestfailed', (request) => failedRequests.push(request.url()))
+  page.on('requestfinished', () => { loading -= 1 })
+  page.on('requestfailed', (request) => {
+    loading -= 1
+    failedRequests.push(request.url())
+  })
   page.on('request', (request) => {
+    loading += 1
     if (new URL(request.url()).origin !== origin) externalRequests.push(request.url())
   })
   await page.route('**/*', (route) => {
@@ -63,6 +69,12 @@ try {
     localStorage.length,
     (await navigator.serviceWorker.getRegistrations()).length,
   ]), ['', 0, 0])
+  // The next page cuts off a picture that still loads, and it would count as failed. So wait for the last picture.
+  for (let turn = 0, quiet = 0; quiet < 4; turn += 1) {
+    assert.ok(turn < 400, `${loading} files still load after 20 seconds`)
+    quiet = loading ? 0 : quiet + 1
+    await page.waitForTimeout(50)
+  }
   assert.deepEqual(errors, [])
   assert.deepEqual(failedRequests, [])
   assert.deepEqual(externalRequests, [])
