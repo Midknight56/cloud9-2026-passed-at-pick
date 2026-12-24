@@ -22,7 +22,7 @@ On December 24 a test opened the filters in every league and year. In one league
 
 The same day the Under-banned page got a way on. Only 22 of 72 teams have a champion there. An empty page says now how many teams of that league and year have one, with a button for each of them.
 
-In the engine of Safari, a long choice in a list made the pair study wider than a phone screen, so the page could slide sideways. Each list stays inside its own box now, and the cards of the Under-banned page fit a phone of 320 pixels.
+In the engine of Safari, a long choice in a list made the pair study wider than a phone screen, so the page could slide sideways. Each list stays inside its own box now, and the cards of the Under-banned page fit a phone of 320 pixels. The letters keep their size when a phone lies on its side.
 
 ## Release package
 

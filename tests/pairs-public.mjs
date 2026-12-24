@@ -99,8 +99,11 @@ try {
   await page.waitForLoadState('networkidle')
   assert.deepEqual(errors, [], `root page errors: ${errors.join('\n')}`)
   assert.deepEqual(failedRequests, [], `root page failed requests: ${failedRequests.join('\n')}`)
+  const letters = () => page.evaluate(() => getComputedStyle(document.documentElement).textSizeAdjust)
+  assert.equal(await letters(), '100%', 'the table keeps the size of its letters when a phone lies on its side')
 
   await page.goto(`${origin}/pairs.html`)
+  assert.equal(await letters(), '100%', 'the pair study keeps the size of its letters when a phone lies on its side')
   await page.locator('#study').waitFor()
   await page.waitForLoadState('networkidle')
   const card = cases.cards[0]
