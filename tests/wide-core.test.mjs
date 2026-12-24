@@ -18,6 +18,7 @@ import {
   tableFor,
   teamsIn,
   underBanned,
+  underBannedTeams,
 } from '../web/wide-core.js'
 
 const root = new URL('../', import.meta.url)
@@ -165,6 +166,26 @@ test('formats rates and claims, and ranks the headline by gap', () => {
     underBanned(table, { minOpen: 1, minRate: 1, maxBanShare: 0.34 }).map((row) => row.champion),
     ['Ember', 'Oriel', 'Tide'],
   )
+})
+
+test('names every team that has an under-banned champion, as the Python table does', () => {
+  const opts = { minOpen: 8, minRate: 0.4, maxBanShare: 0.15 }
+  let found = 0
+  for (const scope of wide.scopes) {
+    const expected = scope.teams
+      .filter((team) => team.rows.some((row) => row.open >= 8 && row.picks / row.open >= 0.4 && row.banned_against / team.games <= 0.15))
+      .map((team) => team.team).sort()
+    const entries = underBannedTeams(realDrafts, { league: scope.league, year: scope.year, team: scope.teams[0].team }, opts)
+    assert.deepEqual(entries.map((entry) => entry.team).sort(), expected, `${scope.league} ${scope.year}`)
+    assert.ok(entries.every((entry) => entry.champions.length > 0))
+    found += entries.length
+  }
+  assert.ok(found >= 10, `${found} teams have an entry`)
+  assert.deepEqual(underBannedTeams(realDrafts, { league: 'LCS', year: 2026, team: 'Team Liquid Alienware' }, opts), [
+    { team: 'Dignitas', champions: ['Rumble'] },
+    { team: 'Shopify Rebellion', champions: ['Rumble'] },
+  ])
+  assert.deepEqual(underBannedTeams(realDrafts, { league: 'LCS', year: 2026, team: '', split: 'no such split' }, opts), [])
 })
 
 test('returns game references and fearless buckets', () => {

@@ -521,6 +521,17 @@ export function underBanned(
     .sort((left, right) => right.picks / right.open - left.picks / left.open || compareText(left.champion, right.champion))
 }
 
+/** The teams of the same league and year that have an under-banned champion, with the same filters. */
+export function underBannedTeams(
+  drafts: Drafts,
+  filters: Filters,
+  opts: { minOpen?: number; minRate?: number; maxBanShare?: number } = {},
+): { team: string; champions: string[] }[] {
+  return teamsIn(drafts, filters.league, filters.year)
+    .map((team) => ({ team, champions: underBanned(tableFor(drafts, { ...filters, team }), opts).map((row) => row.champion) }))
+    .filter((entry) => entry.champions.length > 0)
+}
+
 function indexForChampion(drafts: Drafts, champion: string): number {
   return drafts.champions.indexOf(champion)
 }

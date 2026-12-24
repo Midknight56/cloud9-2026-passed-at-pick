@@ -1,4 +1,4 @@
-import { claim, countOf, draftsBehind, fearless, gap, headline, iconSlug, leagueYears, parseDrafts, patchesIn, rate, splitsIn, spotlight, tableFor, teamsIn, underBanned, } from './wide-core.js';
+import { claim, countOf, draftsBehind, fearless, gap, headline, iconSlug, leagueYears, parseDrafts, patchesIn, rate, splitsIn, spotlight, tableFor, teamsIn, underBanned, underBannedTeams, } from './wide-core.js';
 function required(selector) {
     const element = document.querySelector(selector);
     if (!element)
@@ -336,6 +336,18 @@ function fearlessMarkup(table) {
     <p class="fearless-summary">Game 1 uses ${gameOneChampions} different champions in ${gameOne.length} games. Games 4 and 5 use ${lateChampions} different champions in ${lateGames.length} games.</p>
   </section>`;
 }
+/** An empty list is a dead end, so it names the teams that do have an entry. */
+function teamsWithOneMarkup() {
+    const scope = `${filters.league} ${filters.year}${filters.split || filters.patch || filters.side || filters.order ? ' with these filters' : ''}`;
+    const teams = underBannedTeams(drafts, filters, underBannedThresholds);
+    if (teams.length === 0)
+        return `<h2 class="under-banned-teams-title">No team in ${escapeHtml(scope)} has one.</h2>`;
+    const buttons = teams.map(({ team, champions }) => `<li><button type="button" data-open-team="${escapeHtml(team)}">
+      ${portrait(champions[0], 44)}<span><strong>${escapeHtml(team)}</strong><span>${escapeHtml(champions.join(', '))}</span></span>
+    </button></li>`).join('');
+    return `<h2 class="under-banned-teams-title">${teams.length} of ${countOf(teamsIn(drafts, filters.league, filters.year).length, 'team')} in ${escapeHtml(scope)} ${teams.length === 1 ? 'has' : 'have'} one:</h2>
+    <ul class="under-banned-teams">${buttons}</ul>`;
+}
 function underBannedMarkup(table) {
     const rows = underBanned(table, underBannedThresholds);
     if (rows.length === 0) {
@@ -343,6 +355,7 @@ function underBannedMarkup(table) {
         const maxBanShare = Math.round(underBannedThresholds.maxBanShare * 100);
         return `<section class="under-banned-view" aria-label="Under-banned champions">
       <p class="under-banned-empty">No champion passes the filter: at least ${underBannedThresholds.minOpen} open chances, picked in ${minRate}% of them, banned in at most ${maxBanShare}% of games.</p>
+      ${teamsWithOneMarkup()}
     </section>`;
     }
     const items = rows.map((row) => `<li class="under-banned-row">
@@ -588,6 +601,11 @@ root.addEventListener('click', (event) => {
             sortDirection = 'ascending';
         }
         renderTable();
+    }
+    else if (button.dataset.openTeam) {
+        filters.team = button.dataset.openTeam;
+        writeQuery();
+        render('team');
     }
     else if (button.dataset.ledger) {
         showLedger(button);
