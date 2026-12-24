@@ -107,6 +107,19 @@ class DraftReader(unittest.TestCase):
         self.assertEqual([game["number"] for game in games], [2])
         self.assertEqual(games[0]["prior"], set())
 
+    def test_a_game_under_a_placeholder_name_goes_to_its_real_team(self):
+        specs = [
+            game_spec("game-a", series_id="s1", blue_id="other", blue_name="TBD-1", winner="other"),
+            game_spec("game-b", series_id="s2", red_id="lev", red_name="LEVIATÁN"),
+        ]
+        with TemporaryDirectory() as tmp:
+            games, _ = load_all(write_feed(tmp, specs))
+
+        first = games[0]
+        self.assertEqual((first["blue_team_id"], first["blue_team_name"]), ("lev", "LEVIATÁN"))
+        self.assertEqual(first["winner"], "lev")
+        self.assertEqual({team for team, _, _ in first["actions"]}, {"lev", "red-team"})
+
     def test_games_with_invalid_sides_are_counted_and_skipped(self):
         spec = game_spec("game-a", sides=("blue", "blue"))
         with TemporaryDirectory() as tmp:

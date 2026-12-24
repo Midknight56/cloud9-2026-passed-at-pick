@@ -23,7 +23,7 @@ Every number opens the drafts behind it. In the Fearless view the drafts were ri
 
 Row 2 needed the source data, and the copy for the Air run did not have it. The lead counted it the same day. 27 played games have a missed ban. They are not complete drafts, so the tables skip them. But their picks still close champions for the rest of the series.
 
-In 32 later games, 320 champions counted as open when they were not. The teams picked none of the 320 again, so the rule is right. Now those picks close the champions. 336 of 11,387 rows have a lower "open" count. No other number changed, and the example on the first screen is the same.
+In 32 later games, 320 champions counted as open when they were not. The teams picked none of the 320 again, so the rule is right. Now those picks close the champions. 336 of the 11,387 rows that the tables had then have a lower "open" count. No other number changed, and the example on the first screen is the same.
 
 ## The test failed first
 

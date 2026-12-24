@@ -20,6 +20,11 @@ INTERESTING = (
 )
 
 
+# The feed holds one LTA South game of 2 February 2025 under a placeholder name. Its five players
+# are the five of LEVIATÁN, and the public result of that day is Isurus 1, LEVIATÁN 0.
+PLACEHOLDER_TEAMS = {"TBD-1": "LEVIATÁN"}
+
+
 def _text(value):
     if value is None or value == "":
         return None
@@ -235,6 +240,25 @@ def _resolve_feed(data_root, value):
     return feed
 
 
+def _use_real_teams(games):
+    """Give a game that stands under a placeholder name to its real team."""
+    sides = ("blue", "red")
+    ids = {game[f"{side}_team_name"]: game[f"{side}_team_id"] for game in games for side in sides}
+    for game in games:
+        for side in sides:
+            real = PLACEHOLDER_TEAMS.get(game[f"{side}_team_name"])
+            if real not in ids:
+                continue
+            old, new = game[f"{side}_team_id"], ids[real]
+            game[f"{side}_team_id"], game[f"{side}_team_name"] = new, real
+            game["actions"] = [
+                (new if team == old else team, kind, champion)
+                for team, kind, champion in game["actions"]
+            ]
+            if game["winner"] == old:
+                game["winner"] = new
+
+
 def load_all(data_dir, progress=None):
     """Load complete, sided drafts and their same-series Fearless history."""
     root = Path(data_dir).resolve()
@@ -337,4 +361,5 @@ def load_all(data_dir, progress=None):
                 champion for _, kind, champion in actions if kind == "pick"
             )
 
+    _use_real_teams(complete)
     return complete, report

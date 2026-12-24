@@ -114,7 +114,7 @@ await beat('It shows who passed and who lost access, with the drafts behind each
 await beat('We checked 10 drafts against the public Leaguepedia record. <b>All 10 match.</b>', async () => {
   await page.goto(viewer('docs/OUTSIDE-CHECK.md', '&from=1&to=20' + what('a record written by others')))
 })
-await beat('Counted twice, in Python and TypeScript. All <b>11,387 rows</b> agree.', async () => {
+await beat('Counted twice, in Python and TypeScript. All <b>11,231 rows</b> agree.', async () => {
   await page.goto(base + '/'); await page.waitForSelector('#finding-headline'); await show(film, 'th:has-text("Banned by")', 1000, 300); await sleep(0.6)
 }, 7)
 await beat('<b>Junie</b>, the JetBrains agent, wrote the first version of each task.', async () => {

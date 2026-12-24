@@ -8,7 +8,11 @@ The first screen opens on the champion with the biggest gap between how often a 
 
 The champion pictures are Riot's Data Dragon square icons, bundled in the app (156 files, 292 KB) so the app works offline. Playfair Display and DM Sans are bundled too (SIL Open Font License 1.1, `FONT-LICENSE.txt`). Nothing loads from the web.
 
-The new look changes no number. One rule of the count did change, on December 23. A game that was played with a missed ban is not a complete draft, so it is not in the tables. But its picks now close those champions for the later games of the series. 336 of the 11,387 rows have a lower "open" count. No other number changed.
+The new look changes no number. Two things in the count did change, on December 23.
+
+First, a game that was played with a missed ban is not a complete draft, so it is not in the tables. But its picks now close those champions for the later games of the series. 336 rows have a lower "open" count.
+
+Second, one LTA South game stood under a placeholder name in the feed, as a team of its own. Its five players are the five of LEVIATÁN, so the game counts for LEVIATÁN now: 36 games, before 35. The tables have 11,231 rows. No other number changed.
 
 Three smaller changes from the same day: a list of drafts in the Fearless view opens under the totals of its own games, the link of Check a claim holds the champion, and a champion that was never open says so in plain words. How they were found: [AIR-FAULT-HUNT.md](AIR-FAULT-HUNT.md).
 
