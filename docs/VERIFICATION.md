@@ -19,7 +19,7 @@ The main page opens on public draft data. The pair study remains at `/pairs.html
 | `npm run test:browser` | Confidence, ledger and pair study checks passed. The run covered 31 damaged payloads, 36 damaged ledgers, 13 layouts and 7 axe scans. |
 | Two direct `python package_demo.py` runs | Both produced `passed-at-pick-0.4.0.zip`, 177715 bytes, with the same SHA-256 `a74b62921aa9821a4e8ae4b372dcfb710b222f256ab9ab0599d73b379ef3ae31`. `npm run demo` also passed. |
 | `npm run test:package` | The 17 file archive passed exact list and source byte checks. The extracted root passed the real data headline and ledger checks, mobile width and storage checks, and both pair study exercises. |
-| `npm run evidence` | Saved the full page [desktop picture](evidence/0.4.0/main-screen.png) and [390 pixel picture](evidence/0.4.0/main-screen-390.png). |
+| `npm run evidence` | Saved the full page desktop picture and the 390 pixel picture. The pictures of [0.5.0](evidence/0.5.0/) replaced them. |
 | Existing outside check | [The recorded result](OUTSIDE-CHECK.md) is 10 of 10 games matching on all 6 fields, checked December 18, 2026. |
 
 ## 0.3.1 practice release

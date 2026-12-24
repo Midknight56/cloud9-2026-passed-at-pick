@@ -51,7 +51,7 @@ def build():
         for destination, source in {**WEB_FILES, **PUBLIC_FILES, "LICENSE": ROOT_FILES["LICENSE"], "FONT-LICENSE.txt": ROOT_FILES["FONT-LICENSE.txt"]}.items()
     }
     notices = ROOT_FILES["THIRD-PARTY-NOTICES.md"].read_text(encoding="utf-8")
-    items["THIRD-PARTY-NOTICES.md"] = notices.replace("(web/", "(").encode("utf-8")
+    items["THIRD-PARTY-NOTICES.md"] = notices.replace("(web/", "(").replace("(public-data/", "(").encode("utf-8")
     pairs = PROJECT / "public-data" / "pairs.json"
     if not pairs.is_file():
         raise FileNotFoundError(f"Missing package source for cases: {pairs}")
