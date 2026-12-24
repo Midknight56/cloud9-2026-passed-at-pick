@@ -284,13 +284,13 @@ function tableMarkup(table) {
         const sign = gapPoints > 0 ? '+' : '';
         return `<tr${index >= 15 ? ' class="extra"' : ''}>
       <th scope="row"><span class="champ-cell">${portrait(row.champion, 44)}<span>${escapeHtml(row.champion)}</span></span></th>
-      <td class="bar-cell">${metricButton(row, table, 'picks', `${row.picks} of ${table.games} · ${rawRate}`, `Picked, ${row.champion}, ${row.picks} of ${table.games} games`)}<i class="bar raw" style="width:${Math.min(100, Math.round((row.picks * 100) / Math.max(table.games, 1)))}%"></i></td>
+      <td class="bar-cell">${metricButton(row, table, 'picks', `${row.picks} of ${table.games} · ${rawRate}`, `Picked, ${row.champion}, ${row.picks} of ${countOf(table.games, 'game')}`)}<i class="bar raw" style="width:${Math.min(100, Math.round((row.picks * 100) / Math.max(table.games, 1)))}%"></i></td>
       <td class="bar-cell">${metricButton(row, table, 'open', `${row.picks} of ${row.open} · ${openRate}`, `When open, ${row.champion}, ${row.picks} of ${row.open}, ${openRate}`, true)}<i class="bar open" style="width:${Math.min(100, Math.round((row.picks * 100) / Math.max(row.open, 1)))}%"></i></td>
       <td class="number gap-number">${sign}${gapPoints}</td>
       <td class="number">${row.picks1} of ${row.open1}</td>
       <td class="number">${row.picksL} of ${row.openL}</td>
-      <td>${metricButton(row, table, 'bannedAgainst', `${row.bannedAgainst} of ${table.games}`, `Banned against, ${row.champion}, ${row.bannedAgainst} games`)}</td>
-      <td>${metricButton(row, table, 'bannedBy', `${row.bannedBy} of ${table.games}`, `Banned by, ${row.champion}, ${row.bannedBy} games`)}</td>
+      <td>${metricButton(row, table, 'bannedAgainst', `${row.bannedAgainst} of ${table.games}`, `Banned against, ${row.champion}, ${countOf(row.bannedAgainst, 'game')}`)}</td>
+      <td>${metricButton(row, table, 'bannedBy', `${row.bannedBy} of ${table.games}`, `Banned by, ${row.champion}, ${countOf(row.bannedBy, 'game')}`)}</td>
     </tr>`;
     }).join('');
     return `<table>

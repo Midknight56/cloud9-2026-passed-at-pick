@@ -370,6 +370,8 @@ try {
   const firstTableChampion = (await page.locator('#table-wrap tbody tr').first().locator('th').first().innerText()).trim()
   equal(firstTableChampion, 'Orianna', 'default table remains sorted with Orianna first by Gap')
   check(!(await page.locator('#table-wrap tbody tr td:nth-child(2)').allInnerTexts()).some((text) => /\b0 of\b/.test(text)), 'default table contains no zero-picked rows')
+  const spokenCounts = await page.locator('#table-wrap .metric-button').evaluateAll((buttons) => buttons.map((button) => button.getAttribute('aria-label')))
+  check(spokenCounts.some((label) => /, 1 game$/.test(label)) && !spokenCounts.some((label) => /\b1 games\b/.test(label)), 'a spoken count of one says game, not games')
   await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur())
   await page.mouse.move(1, 1)
   await page.screenshot({ path: `${folder}/view-table-1440.png`, fullPage: true })
