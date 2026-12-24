@@ -335,5 +335,63 @@
         "count": 5
       }
     ]
+  },
+  {
+    "local_start": "2026-12-24T05:07:08-05:00",
+    "tool": "WebStorm",
+    "version": "2026.3.1",
+    "area": "src",
+    "completed": true,
+    "log_sha256": "2f47a9981f0f35fe2891b60c1d1d0ece8b2662dfa6d74ebf1a6bc961033cf418",
+    "reports": [
+      {
+        "inspection": "CssInvalidHtmlTagReference",
+        "lines": [
+          331,
+          332
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "CssInvalidPseudoSelector",
+        "lines": [
+          331,
+          332
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "HtmlUnknownAttribute",
+        "lines": [
+          132,
+          176,
+          177,
+          178,
+          181,
+          182,
+          183,
+          260,
+          291,
+          323,
+          454,
+          455,
+          456,
+          457,
+          493
+        ],
+        "count": 15
+      },
+      {
+        "inspection": "HtmlWrongAttributeValue",
+        "lines": [
+          345,
+          454,
+          472,
+          480,
+          482
+        ],
+        "count": 5
+      }
+    ]
   }
 ]

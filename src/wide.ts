@@ -292,7 +292,7 @@ function metricButton(
 }
 
 function tableMarkup(table: TeamTable): string {
-  const query = search.trim().toLocaleLowerCase()
+  const query = search.trim().toLowerCase()
   const rows = table.rows
     .filter((row) => {
       const meetsShowMode = showMode === 'picked'
@@ -302,7 +302,7 @@ function tableMarkup(table: TeamTable): string {
           : showMode === '10'
             ? row.open >= 10
             : true
-      return meetsShowMode && row.champion.toLocaleLowerCase().includes(query)
+      return meetsShowMode && row.champion.toLowerCase().includes(query)
     })
     .sort((left, right) => {
       const a = score(left, table, sortKey)

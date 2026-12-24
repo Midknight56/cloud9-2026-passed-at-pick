@@ -35,3 +35,5 @@
 | 2026-12-23 12:19 | PyCharm 2026.3.1 inspect (analysis) | Contest profile, fresh index, code after the fault hunt | air-hunt | 0 problems | 0.5 |
 | 2026-12-23 12:19 | WebStorm 2026.3.1 inspect (src) | Contest profile, fresh index, code after the fault hunt | air-hunt | 24 findings: text inside template strings; no defect | 0.8 |
 | 2026-12-23 14:23 | lane lead, by hand | the main count ("8 of 13") is never parted by a line break in the headline, in a checked claim and in the title of the drafts, checked at nine screen widths with a test that failed first | whole-counts | done | - |
+| 2026-12-24 04:27 | lane lead, by hand | in the LTA Cross-Conference the Split menu stood 18 pixels under the Patch menu. A new test opens every league and year at three widths and failed first. The search finds Irelia in a browser set to Turkish, and the buttons of the pair study stand 12 pixels apart, both with a test that failed first | menus | done | - |
+| 2026-12-24 05:07 | WebStorm 2026.3.1 inspect (src) | Contest profile, fresh index, code of December 24 | menus | 24 findings: text inside template strings; no defect | 0.7 |

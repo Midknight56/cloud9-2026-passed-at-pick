@@ -78,6 +78,8 @@ h1, h2, h3 { margin: 0; }
 .more-filters summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid #6a2a46; border-radius: 8px; background: #260d1b; font-weight: 700; }
 .filter-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--panel); }
 .filter-grid label, .table-tools label { display: grid; gap: 5px; min-width: 0; width: min(100%, 200px); color: var(--quiet); font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+/* one league has a split name wider than 200 px: the label grows with its menu */
+.filter-grid label { width: auto; min-width: min(100%, 200px); max-width: 100%; }
 .table-tools input, .table-tools select { width: 100%; min-width: 0; }
 .table-tools label:has(select) { width: auto; max-width: 100%; }
 .filter-grid select, .table-tools select, .table-tools input { letter-spacing: 0; text-transform: none; font-size: 1rem; color: var(--ink); }

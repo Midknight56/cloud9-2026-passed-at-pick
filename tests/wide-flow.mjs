@@ -149,6 +149,31 @@ try {
     await desk.screenshot({ path: `test-results/look-${width}.png` })
     await desk.close()
   }
+  // The filter panel: the split menu is as wide as its longest name, so every league and year is opened once
+  for (const width of [390, 1024, 1440]) {
+    const panel = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
+    await panel.goto(`${url}/`)
+    await panel.locator('#finding-headline').waitFor()
+    await panel.locator('#more-filters summary').click()
+    const names = (id) => panel.locator(`${id} option`).evaluateAll((all) => all.map((one) => one.value))
+    const tight = []
+    for (const league of await names('#league')) {
+      await panel.locator('#league').selectOption(league)
+      for (const year of await names('#year')) {
+        await panel.locator('#year').selectOption(year)
+        tight.push(...await panel.evaluate((scope) => {
+          const boxes = [...document.querySelectorAll('.controls select, .controls summary')].map((part) => [part.id || 'More filters', part.getBoundingClientRect()])
+          return boxes.flatMap(([one, a], index) => boxes.slice(index + 1).flatMap(([two, b]) => {
+            const side = Math.max(a.left, b.left) - Math.min(a.right, b.right)
+            const above = Math.max(a.top, b.top) - Math.min(a.bottom, b.bottom)
+            return Math.max(side, above) < 11.5 ? [`${scope}: ${one} and ${two} ${Math.max(side, above).toFixed(1)} px`] : []
+          }))
+        }, `${league} ${year}`))
+      }
+    }
+    deepEqual(tight, [], `the filter menus stand 12 px apart in every league and year at ${width} px`)
+    await panel.close()
+  }
   for (const width of [1100, 1349, 1350, 1366, 1440, 1536, 1620, 1799, 1800]) {
     const laptop = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
     await laptop.goto(`${url}/`)
@@ -206,6 +231,15 @@ try {
   equal(await page.locator('#toggle-all-rows').count(), 0, 'no expansion button appears for 15 or fewer rows')
   await page.locator('#find-champion').fill('')
   equal(await visibleTableRows(), totalTableRows, 'clearing search restores the full table')
+  // In Turkish a small I is another letter. A browser in that language must find Irelia and Ivern too, in any spelling of the letters.
+  const turkish = await browser.newPage({ viewport: { width: 1440, height: 950 }, reducedMotion: 'reduce', locale: 'tr-TR' })
+  await turkish.goto(`${url}/`)
+  await turkish.locator('#show-minimum').selectOption('all')
+  for (const champion of ['irelia', 'Ivern', 'IRELIA']) {
+    await turkish.locator('#find-champion').fill(champion)
+    equal((await turkish.locator('#table-wrap tbody tr').first().innerText()).trim().split(/\s/)[0].toLowerCase(), champion.toLowerCase(), `a browser in Turkish finds ${champion}`)
+  }
+  await turkish.close()
   await page.locator('#show-minimum').selectOption('5')
   equal(new URL(page.url()).searchParams.get('all'), '1', 'row filter preserves show all')
   await page.locator('#show-minimum').selectOption('picked')

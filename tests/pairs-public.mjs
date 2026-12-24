@@ -133,6 +133,12 @@ try {
     await page.setViewportSize({ width, height: 950 })
     const [link, brand] = await page.locator('.pair-back a, .brand').evaluateAll((parts) => parts.map((part) => part.getBoundingClientRect().left))
     assert.ok(link >= 16 && Math.abs(link - brand) <= 1, `at ${width} px the link starts at ${link}, the page at ${brand}`)
+    const tight = await page.evaluate(() => ['.toolbar .row button', '.fates button'].flatMap((group) => [...document.querySelectorAll(group)].flatMap((one, index, all) => all.slice(index + 1).flatMap((two) => {
+      const a = one.getBoundingClientRect(), b = two.getBoundingClientRect()
+      const gap = Math.max(Math.max(a.left, b.left) - Math.min(a.right, b.right), Math.max(a.top, b.top) - Math.min(a.bottom, b.bottom))
+      return gap < 11.5 ? [`${one.textContent.trim()} and ${two.textContent.trim()} ${gap.toFixed(1)} px`] : []
+    }))))
+    assert.deepEqual(tight, [], `at ${width} px the buttons stand 12 px apart`)
   }
   await page.setViewportSize({ width: 1440, height: 950 })
 

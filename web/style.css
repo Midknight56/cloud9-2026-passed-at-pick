@@ -484,7 +484,7 @@ td small {
 .fates {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(45%, 7rem)), 1fr));
-  gap: 7px;
+  gap: 12px;
 }
 .fates button {
   display: flex;
@@ -640,7 +640,7 @@ td small {
   }
   .toolbar .row {
     width: 100%;
-    gap: 6px;
+    gap: 12px;
   }
   .ledger .push {
     margin: 0;

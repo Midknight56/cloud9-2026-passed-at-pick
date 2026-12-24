@@ -248,7 +248,7 @@ function metricButton(row, table, measure, text, label, ticket = false, bucket) 
     return `<button type="button" class="metric-button${ticket ? ' open-ticket' : ''}" data-ledger="${measure}" data-champion="${escapeHtml(row.champion)}"${bucketAttribute} aria-label="${escapeHtml(label)}">${escapeHtml(text)}</button>`;
 }
 function tableMarkup(table) {
-    const query = search.trim().toLocaleLowerCase();
+    const query = search.trim().toLowerCase();
     const rows = table.rows
         .filter((row) => {
         const meetsShowMode = showMode === 'picked'
@@ -258,7 +258,7 @@ function tableMarkup(table) {
                 : showMode === '10'
                     ? row.open >= 10
                     : true;
-        return meetsShowMode && row.champion.toLocaleLowerCase().includes(query);
+        return meetsShowMode && row.champion.toLowerCase().includes(query);
     })
         .sort((left, right) => {
         const a = score(left, table, sortKey);
