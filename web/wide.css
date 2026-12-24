@@ -46,6 +46,8 @@ button, input, select {
 }
 
 button, select, summary { cursor: pointer; }
+/* A list paints only inside its own box. Safari counts the hidden end of a long choice as page width without this */
+select { contain: paint; }
 button { font-weight: 700; }
 button:hover, select:hover, input:hover { border-color: var(--accent); }
 a { color: var(--accent-soft); }
@@ -159,7 +161,7 @@ td > .metric-button:not(.open-ticket) { min-height: 44px; padding: 4px 8px; bord
 .fearless-column ol { margin: 10px 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .fearless-column li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); font: 700 1.05rem var(--serif); }
 .fearless-summary { margin: 14px 0 0; }
-.under-banned-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.under-banned-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .under-banned-row { display: grid; gap: 6px; padding: 16px; border-radius: 12px; background: #170710; border-left: 5px solid var(--accent); }
 .under-banned-champion { display: flex; align-items: center; gap: 14px; font: 900 1.6rem var(--serif); }
 .under-banned-row p { margin: 0; color: var(--quiet); }

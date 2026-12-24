@@ -22,6 +22,8 @@ On December 24 a test opened the filters in every league and year. In one league
 
 The same day the Under-banned page got a way on. Only 22 of 72 teams have a champion there. An empty page says now how many teams of that league and year have one, with a button for each of them.
 
+In the engine of Safari, a long choice in a list made the pair study wider than a phone screen, so the page could slide sideways. Each list stays inside its own box now, and the cards of the Under-banned page fit a phone of 320 pixels.
+
 ## Release package
 
 File: `dist/passed-at-pick-0.5.0.zip` (the hash prints at the end of `npm run demo`).
@@ -31,7 +33,7 @@ File: `dist/passed-at-pick-0.5.0.zip` (the hash prints at the end of `npm run de
 - Python discovery: run with `npm test`.
 - Core: 12 passed (new: `spotlight` is the champion of the headline, `iconSlug`, every champion has a bundled portrait of the right kind and size, a champion used in a played game outside the file is not open).
 - Wide flow (`npm run test:wide`): 117 assertions (new: the spotlight, 13 dots with 8 ticks, 62% when open, portraits, bundled fonts, no sideways scroll at 1920x1080, 1366x768 and 1280x720).
-- Views (`npm run test:views`): 169 assertions, phone widths, 44 px controls, 16 px margins, no clipped headline, the totals above each list of drafts, the champion in the link of a claim, and the teams that an empty Under-banned page names.
+- Views (`npm run test:views`): 176 assertions, phone widths, the Under-banned list at 390, 360 and 320 pixels, 44 px controls, 16 px margins, no clipped headline, the totals above each list of drafts, the champion in the link of a claim, and the teams that an empty Under-banned page names.
 - Package (`npm run test:package`): the archive holds the fonts, the pictures and the font license.
 - Pictures of every main screen: `docs/evidence/0.5.0/` (`npm run evidence`).
 

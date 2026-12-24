@@ -135,6 +135,7 @@ async function checkPageRules(page, view) {
     }
   })
   check(mobile.width <= 390, `${view} page scroll width is ${mobile.width}`)
+  equal(await page.evaluate(() => [...document.querySelectorAll('select')].filter((list) => !/paint|strict|content/.test(getComputedStyle(list).contain)).length), 0, `${view} lists paint only inside their own boxes, so a long choice cannot widen the page in Safari`)
   check(mobile.buttons.every((button) => button.height >= 44), `${view} visible buttons are at least 44 pixels tall`)
   deepEqual(mobile.overlaps, [], `${view} visible buttons do not overlap within a row`)
   check(mobile.h1.clientHeight === mobile.h1.scrollHeight, `${view} headline is not clipped: ${JSON.stringify(mobile.h1)}`)
@@ -299,6 +300,12 @@ try {
   await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur())
   await page.mouse.move(1, 1)
   await page.screenshot({ path: `${folder}/view-banned-1440.png`, fullPage: true })
+  // The list fits the smallest phone: a card is never wider than the screen
+  for (const width of [390, 360, 320]) {
+    await page.setViewportSize({ width, height: 640 })
+    equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, `no sideways scroll in the under-banned list at ${width} px`)
+  }
+  await page.setViewportSize({ width: 1440, height: 950 })
 
   const emptyTeam = scope.teams.find((team) => underBannedRows(team).length === 0)
   check(Boolean(emptyTeam), 'wide data has a team with an empty under-banned list')

@@ -133,6 +133,9 @@ try {
     await page.setViewportSize({ width, height: 950 })
     const [link, brand] = await page.locator('.pair-back a, .brand').evaluateAll((parts) => parts.map((part) => part.getBoundingClientRect().left))
     assert.ok(link >= 16 && Math.abs(link - brand) <= 1, `at ${width} px the link starts at ${link}, the page at ${brand}`)
+    // The page is never wider than the screen. Safari counts the hidden end of a long choice as page width, unless the list paints only inside its own box
+    const room = await page.evaluate(() => ({ sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, open: [...document.querySelectorAll('select')].filter((list) => !/paint|strict|content/.test(getComputedStyle(list).contain)).map((list) => list.id) }))
+    assert.deepEqual(room, { sideways: 0, open: [] }, `at ${width} px nothing makes the page wider, and each list paints only inside its own box`)
     const tight = await page.evaluate(() => ['.toolbar .row button', '.fates button'].flatMap((group) => [...document.querySelectorAll(group)].flatMap((one, index, all) => all.slice(index + 1).flatMap((two) => {
       const a = one.getBoundingClientRect(), b = two.getBoundingClientRect()
       const gap = Math.max(Math.max(a.left, b.left) - Math.min(a.right, b.right), Math.max(a.top, b.top) - Math.min(a.bottom, b.bottom))

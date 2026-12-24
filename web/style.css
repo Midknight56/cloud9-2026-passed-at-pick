@@ -59,6 +59,10 @@ select option {
   color: var(--ink);
   background: var(--paper);
 }
+/* A list paints only inside its own box. Safari counts the hidden end of a long choice as page width without this */
+select {
+  contain: paint;
+}
 button:not(:disabled):hover,
 select:hover {
   border-color: currentColor;
