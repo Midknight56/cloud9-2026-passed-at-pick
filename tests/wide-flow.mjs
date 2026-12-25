@@ -270,6 +270,7 @@ try {
   await behind(leadRow.locator('td').nth(4).locator('button'), /Orianna · Picked 3 times in 7 chances · Games 2 to 5$/, 7)
   const caption = await page.locator('#table-wrap caption').innerText()
   check(/^Champions that Team Liquid Alienware picked at least once\. Open: /.test(caption), `the line above the table says which champions it holds: ${caption}`)
+  check(/ Press a number to see its drafts\.$/.test(caption), `the line above the table says what to press, in the words of the page: ${caption}`)
   check(/10 or more open chances/.test(await page.locator('.finding-note').innerText()), 'the note says which champions can lead the page')
   const showAll = page.getByRole('button', { name: `Show all ${totalTableRows}`, exact: true })
   equal(await showAll.count(), 1, 'show all button reports the filtered row count')

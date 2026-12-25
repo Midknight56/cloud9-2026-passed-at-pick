@@ -63,13 +63,13 @@ await beat('Rivals banned her in <b>13</b> games, and the team banned her itself
 await beat('<b>Press a number</b> and its drafts open. Here are the 13: <b>eight picked, five passed</b>.', async () => {
   await sleep(0.4); await click(film, row('Orianna', 3) + ' button', { ms: 200 }); await moveTo(film, 'dialog[open] tbody tr >> nth=0 >> :nth-child(7)', 700, 60, 0); await moveTo(film, 'dialog[open] tbody tr >> nth=12 >> :nth-child(7)', 1500, 60, 0)
 }, 8)
-await beat('<b>Open</b> means: not banned, not picked before this team\'s first turn, and not used earlier in the series.', async () => {
+await beat('<b>Open</b> means: at this team\'s first turn, nobody had banned it, picked it, or used it earlier in the series.', async () => {
   await click(film, 'dialog[open] button:has-text("Close")', { ms: 600 }); await show(film, '.method', 800, 330); await click(film, '.method summary', { ms: 600 }); await zoomTo(film, '.method p >> nth=0', 1.45, 900, 0.34, 'left')
 })
 await beat('The table ranks champions by the gap. Jarvan IV: 16 percent of games, <b>43 percent when open</b>.', async () => {
   await zoomOut(film, 400); await top(film, 500); await zoomTo(film, row('Jarvan IV', 1) + ' >> xpath=..', 1.5, 900, 0.4); await moveTo(film, row('Jarvan IV', 2), 600, 0, 14); await sleep(1.3); await moveTo(film, row('Jarvan IV', 3), 700, 0, 14)
 })
-await beat('Any team, any side. <b>Cloud9 Kia</b> with first pick took Orianna in <b>6 of 11</b> chances.', async () => {
+await beat('Any team, first or second pick. <b>Cloud9 Kia</b> with first pick took Orianna in <b>6 of 11</b> chances.', async () => {
   await zoomOut(film, 400); await choose(film, '#team', 'Cloud9 Kia', 700); await click(film, '#more-filters summary', { ms: 600 }); await choose(film, '#order', 'First pick', 600); await zoomTo(film, '.spot-rates', 1.4, 800, 0.42, 'left'); await moveTo(film, '.rate.open b', 600)
 }, 9)
 await beat('Fearless Draft bars a champion once it is used in a series.', async () => {
@@ -89,11 +89,11 @@ await beat('The pair study asks about two champions at once. Xayah and Rakan wer
   await zoomOut(film, 300); await openApp(film, base + '/pairs.html', '#study'); await moveTo(film, '.ticket >> nth=0', 900); await sleep(2.6); await zoomTo(film, '.ticket >> nth=0 >> p:has-text("removed before")', 1.5, 900, 0.5); await moveTo(film, '.ticket >> nth=0 >> p:has-text("removed before")', 700, 0, 14)
 })
 await beat('In the other six, the team had used both <b>in Game 1</b>. So that was no pass.', async () => {
-  await zoomOut(film, 400); await show(film, '.ledger', 900, 30); await zoomTo(film, '.ledger tbody tr >> nth=2', 1.2, 700, 0.42, 'left'); await moveTo(film, '.ledger tbody tr >> nth=0 >> :nth-child(3)', 600); await moveTo(film, '.ledger tbody tr >> nth=3 >> :nth-child(4)', 1200)
+  await zoomOut(film, 400); await show(film, '.ledger', 900, 30); await zoomTo(film, '.ledger tbody tr >> nth=2', 1.05, 700, 0.42, 'left'); await moveTo(film, '.ledger tbody tr >> nth=0 >> :nth-child(3)', 600); await moveTo(film, '.ledger tbody tr >> nth=3 >> :nth-child(4)', 1200)
 })
 await beat('We checked 10 drafts against the public <b>Leaguepedia</b> record. <b>All 10 match.</b>', async () => { await openScene(film, scene('outside')) }, 8.8)
 await beat('<b>Junie</b> wrote 8 pieces, each from its own task file. <b>PyCharm</b> finds nothing in the counting code. Then <b>JetBrains Air</b> found three real faults.', async () => { await openScene(film, scene('tools')) }, 9.8)
-await beat('In the Fearless view, Air pressed the 5 beside Orianna. The list showed 5 drafts, but its heading said <b>8 of 56 games</b>.', async () => { await openScene(film, scene('fault')) }, 10.8)
+await beat('One of the three: Air pressed the 5 beside Orianna. The list showed 5 drafts, but its heading said <b>8 of 56 games</b>.', async () => { await openScene(film, scene('fault')) }, 10.8)
 await beat('The new test was red first. Now it is green, and the heading says <b>5 of 19 games</b>.', async () => { await openScene(film, scene('fault&fixed=1')) }, 8.4)
 await beat('Passed at Pick counts a pass only when the champion was <b>open</b>.', async () => {
   await openApp(film, base + '/', '#finding-headline'); await zoomTo(film, '.spot-id', 1.25, 1100, 0.3, 'left'); await moveTo(film, '.rate.open b', 900)

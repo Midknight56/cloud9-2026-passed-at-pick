@@ -102,6 +102,9 @@ try {
   const letters = () => page.evaluate(() => getComputedStyle(document.documentElement).textSizeAdjust)
   assert.equal(await letters(), '100%', 'the table keeps the size of its letters when a phone lies on its side')
 
+  // A page that leaves while a font still loads cancels it, and that would count as a failed request.
+  const fontsReady = () => page.evaluate(async () => { await document.fonts.ready })
+  await fontsReady()
   await page.goto(`${origin}/pairs.html`)
   assert.equal(await letters(), '100%', 'the pair study keeps the size of its letters when a phone lies on its side')
   await page.locator('#study').waitFor()
@@ -132,6 +135,7 @@ try {
   }
   // The link in the table opens a study of the same team, when there is one
   for (const team of ['Cloud9 Kia', 'LYON', 'Team Liquid Alienware', 'Shopify Rebellion']) {
+    await fontsReady()
     await page.goto(`${origin}/?view=table&league=LCS&year=2026&team=${encodeURIComponent(team)}`)
     await page.waitForLoadState('networkidle')
     await page.getByRole('link', { name: 'Pair study' }).click()
@@ -145,6 +149,7 @@ try {
   assert.match(await page.locator('.ledger tbody').innerText(), /Passed this turn\s+Picked later/, 'a pass says which turn it is about')
   assert.doesNotMatch(await pageText(), /selected|verified|↔|in the brief|pinned/i, 'no label needs an explanation that the page does not give')
   assert.match(await page.locator('.ledger').innerText(), /Tick Save to put a draft on the coach brief below/, 'the page says where a saved draft goes')
+  assert.match(await page.locator('.ledger').innerText(), /Only games where .+ had (?:first|second) pick are in this study, so some game numbers are missing\./, 'the page says why a game number is missing')
   assert.match(await page.locator('.ticket').first().innerText(), /2 \/ 8\s+games with this pick/i, 'the big number says what it counts')
   // The link back stands in line with the page, never at the edge of the screen
   for (const width of [1920, 1440, 390, 320]) {

@@ -347,7 +347,7 @@ function tableMarkup(table: TeamTable): string {
       ? 'Every champion that was open or banned.'
       : `Champions with ${showMode} or more open chances for ${team}.`
   return `<table role="table">
-    <caption>${holds} Open: not banned or picked before the team's first pick turn. Gap: open percent minus picked percent, before rounding. Press a row to see its drafts.</caption>
+    <caption>${holds} Open: not banned or picked before the team's first pick turn. Gap: open percent minus picked percent, before rounding. Press a number to see its drafts.</caption>
     <thead role="rowgroup"><tr role="row">${heading}</tr></thead>
     <tbody role="rowgroup">${body || '<tr role="row"><td role="cell" class="empty-row" colspan="8">No champions match these filters.</td></tr>'}</tbody>
   </table>${rows.length > 15
