@@ -12,7 +12,7 @@ Junie's reader passed its own tests and kept 1,699 drafts. A separate research s
 
 | Step | Done by | Proof |
 | --- | --- | --- |
-| Task files with a test to write first | AI lane lead | [docs/tasks](docs/tasks) |
+| Task files. All but the release task name the tests to write first | AI lane lead | [docs/tasks](docs/tasks) |
 | First version of the code for each task (8 tasks, about 107 minutes of Junie time) | Junie (Junie Lite) | [docs/JETBRAINS-LOG.md](docs/JETBRAINS-LOG.md) |
 | Review of the changes (6 Junie reviews) | Junie review | the same log |
 | Faults fixed by hand (7 log rows) | AI lane lead | the same log, rows marked "by hand" |
@@ -32,7 +32,7 @@ On 23 December, with every test green, a coding agent ran inside JetBrains Air. 
 
 ## What the IDE checks found
 
-PyCharm and WebStorm ran headless on the same Contest profile. The first PyCharm run on `analysis` reported redundant parentheses and one unclear sentence. They were fixed and the next run reported nothing. WebStorm reports 25 findings, all on text inside template strings: 20 on HTML attributes and 4 on CSS selectors. They are not defects in the rendered page, which the browser tests check with axe.
+PyCharm and WebStorm ran headless on the same Contest profile. The first PyCharm run on `analysis` reported redundant parentheses and one unclear sentence. They were fixed and the next run reported nothing. WebStorm reports 25 findings, all on text inside template strings: 21 on HTML attributes and 4 on CSS selectors. They are not defects in the rendered page, which the browser tests check with axe.
 
 ## Limits
 
