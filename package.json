@@ -8,7 +8,7 @@
     "test": "npm run build && python -m unittest discover -s tests",
     "test:core": "npm run build && node --test tests/wide-core.test.mjs",
     "start": "python serve.py",
-    "test:browser": "node tests/flows.mjs",
+    "test:browser": "npm run build && node tests/flows.mjs",
     "test:wide": "npm run build && node tests/wide-flow.mjs",
     "test:views": "npm run build && node tests/wide-views.mjs",
     "test:pairs": "npm run build && node tests/pairs-public.mjs",

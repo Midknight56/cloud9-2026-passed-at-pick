@@ -63,13 +63,13 @@ await beat('But when she was open, they took her <b>8 times in 13</b>.', async (
 })
 await beat('A raw pick rate hides that. A champion may be banned, or already used in the series.', async () => { await sleep(1.0) })
 await beat('Here are the 13 drafts: eight picked, five passed.', async () => { await sleep(1.0) }, 6)
-await beat('Every number opens its drafts: picks, bans against the team, and bans by the team.', async () => {
+await beat('Every number in the table opens its drafts: picks, chances, and bans by both teams.', async () => {
   await click(film, 'dialog[open] button:has-text("Close")', { ms: 800 })
   await click(film, 'tr:has-text("Orianna") td:nth-child(7) button', { ms: 1200 }); await sleep(1.2)
 })
 await beat('Why does it matter? Fearless Draft bars a champion once it is used in a series.', async () => {
   await click(film, 'dialog[open] button:has-text("Close")', { ms: 700 })
-  await moveTo(film, 'th:has-text("Banned against")', 1300)
+  await moveTo(film, 'th:has-text("Rival bans")', 1300)
 })
 await beat('The table lists every champion with the same two rates side by side.', async () => {
   await page.goto(base + '/'); await page.waitForSelector('#finding-headline'); await moveTo(film, 'th:has-text("Picked")', 1200)
@@ -87,7 +87,7 @@ await beat('Filter by side, or by first or second pick.', async () => {
   await click(film, '#more-filters summary', { ms: 900 }); await pick('#order', 'First pick')
 }, 6)
 await pick('#order', 'Any')
-await beat('The Fearless view shows what a team takes in Game 1, and what is left in Games 4 and 5.', async () => {
+await beat('The Fearless view shows what a team takes in Game 1, and what it turns to in Games 4 and 5.', async () => {
   await nav('Fearless'); await sleep(1.0); await moveTo(film, 'h2:has-text("Games 4 and 5"), h3:has-text("Games 4 and 5")', 1400).catch(() => {})
 }, 8.4)
 await beat('Click any count to see its drafts. Here, what Cloud9 Kia took in Games 2 and 3.', async () => {
@@ -115,7 +115,7 @@ await beat('We checked 10 drafts against the public Leaguepedia record. <b>All 1
   await page.goto(viewer('docs/OUTSIDE-CHECK.md', '&from=1&to=20' + what('a record written by others')))
 })
 await beat('Counted twice, in Python and TypeScript. All <b>11,231 rows</b> agree.', async () => {
-  await page.goto(base + '/'); await page.waitForSelector('#finding-headline'); await show(film, 'th:has-text("Banned by")', 1000, 300); await sleep(0.6)
+  await page.goto(base + '/'); await page.waitForSelector('#finding-headline'); await show(film, 'th:has-text("Own bans")', 1000, 300); await sleep(0.6)
 }, 7)
 await beat('<b>Junie</b>, the JetBrains agent, wrote the first version of each task.', async () => {
   await page.goto(viewer('docs/tasks/03-main-screen.md', '&from=1&to=24' + what('one task file')))

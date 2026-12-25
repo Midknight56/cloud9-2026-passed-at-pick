@@ -1,5 +1,4 @@
 import json
-import os
 import unittest
 from pathlib import Path
 
@@ -7,10 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DRAFTS_PATH = ROOT / "public-data" / "drafts.json"
 WIDE_PATH = ROOT / "public-data" / "wide.json"
-RUN_REAL_TOTALS = bool(os.environ.get("STL_DATA_DIR")) and DRAFTS_PATH.is_file()
 
 
-@unittest.skipUnless(RUN_REAL_TOTALS, "requires prepared licensed GRID data")
 class RealDataTotals(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -106,8 +106,11 @@ async function boot() {
         publicMode = d.kind === 'public';
         cards = d.cards;
         report = d.report ?? {};
-        const param = Number(new URLSearchParams(location.search).get('case'));
-        ix = Number.isInteger(param) && param >= 0 && param < cards.length ? param : 0;
+        const query = new URLSearchParams(location.search);
+        const param = Number(query.get('case'));
+        // The table links here with its team. A team with no study gets the first one.
+        const ofTeam = Math.max(0, cards.findIndex((card) => card.team === query.get('team')));
+        ix = query.has('case') ? Number.isInteger(param) && param >= 0 && param < cards.length ? param : 0 : ofTeam;
         render();
     }
     catch {
@@ -172,7 +175,7 @@ const eventName = (event) => event.replace(/ [-—–] /g, ' ');
 const patchName = (patch) => /^\d/.test(patch) ? 'Patch ' + patch : patch;
 function leftOut(n) {
     if (!n)
-        return 'No game is left out.';
+        return 'Every game of this pair is in the count.';
     return `${gamesText(n)} ${n === 1 ? 'is' : 'are'} left out: one of the two champions never appears in ${n === 1 ? 'its draft' : 'their drafts'}, so nothing shows that it was available.`;
 }
 const count = (v) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
@@ -457,16 +460,16 @@ function render() {
         ? `Game 2 only in this ${publicMode ? 'study' : 'fixture'}` : ['All games', 'Game 1', 'Games 2–5'][scope];
     feedback.textContent = [c.team, scopeName, conditional ? 'Open turns' : 'Verified games',
         filter.label, filtered.length + ' of ' + gamesText(summary.games), pinnedRows.length + ' pinned in scope'].join('. ');
-    root.innerHTML = `<header><div class="brand"><img src="/mark.svg" alt="">Passed at Pick</div>${notice()}<button id="reset">Reset audit</button></header>
+    root.innerHTML = `<header><div class="brand"><img src="/mark.svg" alt="">Passed at Pick</div>${notice()}<button id="reset">Start again</button></header>
  <div class="toolbar"><label><small>Opponent and champion pair</small><select id="study">${cards.map((c, i) => option(i, studyLabel(c, i), ix)).join('')}</select></label><div class="row">${['All games', 'Game 1', 'Games 2–5'].map((v, i) => `<button class="switch" id="s${i}" data-scope="${i}" aria-pressed="${scope === i}">${v}</button>`).join('')}</div></div>
  <div class="hero"><div><div class="eyebrow">${esc(eventName(c.event))} · ${esc(c.role)} · ${esc(patchName(c.patch))}</div><h1>Did they pass or lose access?</h1>${historyMode ? `<b>Study ${ix + 1} · Observed removals only</b>` : ''}
- <p>${esc(c.team)} · Same ${c.roster}-player roster · ${esc(c.dates.join(' to '))}</p></div><span aria-hidden="true" class="dispenser"></span><button id="change" aria-pressed="${conditional}">${conditional ? 'Restore all verified games' : 'Was it still available?'} ↔</button></div>
+ <p>${esc(c.team)} · Same ${c.roster}-player roster · ${esc(c.dates.join(' to '))}</p></div><span aria-hidden="true" class="dispenser"></span><button id="change" aria-pressed="${conditional}">${conditional ? 'Count every verified game' : 'Count open turns only'} ↔</button></div>
  <div class="layout"><div class="tickets">${compare}</div>
  <aside class="panel"><span class="eyebrow">${conditional ? 'Share of open turns' : 'Share of verified games'}</span>
   <h2>${gamesText(summary.games)} in ${summary.series} series</h2>
  <b class="scope">${scopeName}</b>
   <p>${conditional ? 'The cards are sorted by share of open turns.' : 'Each share uses all verified games.'} ${removed ? 'Look at how often each champion was open before you compare them.' : 'Both champions were open in every game in this group.'}</p>
-  <div class="box"><h3>Both open in ${commonCount} of ${gamesText(summary.games)}</h3>${[co.left, co.right, co.both, co.neither].map((v, i) => `<div class="row"><span>${esc([c.pair[0] + ' alone', c.pair[1] + ' alone', 'Both', 'Neither'][i])}</span><b class="push">${v}</b></div>`).join('')}${sharedButton}</div>
+  <div class="box"><h3>Both were open in ${commonCount} of ${gamesText(summary.games)}.${commonCount ? ' They picked:' : ''}</h3>${!commonCount ? '' : [co.left, co.right, co.both, co.neither].map((v, i) => `<div class="row"><span>${esc(['Only ' + c.pair[0], 'Only ' + c.pair[1], 'Both', 'Neither'][i])}</span><b class="push">${v}</b></div>`).join('')}${sharedButton}</div>
  <p class="warning">In ${gamesText(co.left + co.right)} they picked only one of the two. ${summary.robust ? 'The result is consistent under the stated checks.' : 'The evidence is limited or unstable. Review the drafts before you make a tactical choice.'}</p>
   <p class="muted">${leftOut(c.unresolved.filter(match).length)} ${historyMode || publicMode ? 'A champion is open when no recorded pick or ban took it before this turn, and a later pick or ban shows that it was available. The study does not rank what the team prefers.' : 'Eligibility is defined by the fixture.'}</p></aside></div>
   <section class="ledger"><div class="row"><h2>Turn ledger</h2><small id="result-count">${filtered.length} of ${gamesText(summary.games)}</small><label class="push screen-only">Show <select id="filter" aria-label="Show drafts" aria-describedby="result-count">${filters.map((f) => option(f.id, f.label, active)).join('')}</select></label></div>

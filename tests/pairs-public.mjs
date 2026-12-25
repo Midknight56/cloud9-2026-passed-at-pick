@@ -126,11 +126,21 @@ try {
     await page.locator('#study').selectOption(String(index))
     const text = await pageText()
     assert.doesNotMatch(text, / [-—–] /, `study ${index + 1} has no dash between words`)
-    assert.ok(text.includes(['No game is left out.', '1 game is left out: '][study.unresolved.length] ?? `${study.unresolved.length} games are left out: `), `study ${index + 1} says what is left out`)
+    assert.ok(text.includes(['Every game of this pair is in the count.', '1 game is left out: '][study.unresolved.length] ?? `${study.unresolved.length} games are left out: `), `study ${index + 1} says what is left out`)
     assert.match(text, /The study does not rank what the team prefers\./)
     assert.ok(text.includes(`Patch ${study.patch}`) || text.includes(`PATCH ${study.patch}`), `study ${index + 1} names its patch`)
   }
+  // The link in the table opens a study of the same team, when there is one
+  for (const team of ['Cloud9 Kia', 'LYON', 'Team Liquid Alienware', 'Shopify Rebellion']) {
+    await page.goto(`${origin}/?view=table&league=LCS&year=2026&team=${encodeURIComponent(team)}`)
+    await page.waitForLoadState('networkidle')
+    await page.getByRole('link', { name: 'Pair study' }).click()
+    await page.locator('#study').waitFor()
+    const first = cases.cards.findIndex((study) => study.team === team)
+    assert.equal(await page.locator('#study').inputValue(), String(Math.max(first, 0)), `the pair study opens on ${team}`)
+  }
   await page.locator('#study').selectOption('0')
+  assert.match(await page.locator('.box').innerText(), /They picked:\s+Only Rakan\s+0\s+Only Xayah\s+1\s+Both\s+1\s+Neither\s+0/, 'the box says what the counts mean')
   // The link back stands in line with the page, never at the edge of the screen
   for (const width of [1920, 1440, 390, 320]) {
     await page.setViewportSize({ width, height: 950 })

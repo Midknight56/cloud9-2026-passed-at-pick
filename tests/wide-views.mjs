@@ -170,7 +170,7 @@ async function checkPageRules(page, view) {
   deepEqual(mobile.overlaps, [], `${view} visible buttons do not overlap within a row`)
   check(mobile.h1.clientHeight === mobile.h1.scrollHeight, `${view} headline is not clipped: ${JSON.stringify(mobile.h1)}`)
   check(mobile.main.left >= 16 && mobile.main.right <= 374, `${view} content keeps 16 pixel side margins`)
-  if (mobile.hasTables) check(mobile.wrapperScrolls, `${view} tables scroll inside their wrappers`)
+  if (mobile.hasTables) equal(mobile.wrapperScrolls, view === 'claim', `${view} tables scroll only where they are lists of drafts`)
   await page.setViewportSize({ width: 1440, height: 950 })
 }
 
@@ -362,7 +362,7 @@ try {
 
   await page.goto(`${url}/?view=fearless&league=LCS&year=2026&team=Team%20Liquid%20Alienware`)
   await waitForScreen(page)
-  equal(await page.getByRole('heading', { level: 1 }).innerText(), 'What Team Liquid Alienware takes in Game 1, and what is left later.', 'Fearless headline')
+  equal(await page.getByRole('heading', { level: 1 }).innerText(), 'What Team Liquid Alienware takes in Game 1, and what they turn to later.', 'Fearless headline')
   const columns = page.locator('.fearless-column')
   equal(await columns.count(), 3, 'Fearless has three columns')
   const games = gamesForTeam(drafts, defaultTeamName)
@@ -388,6 +388,7 @@ try {
     shownGameCounts.push(count)
     equal(count, expectedGameCounts[index], `${bucketNames[index]} count matches draft data`)
     check(/On average, [\d.]+ of their five most picked champions were closed\./.test(columnText), `${bucketNames[index]} shows the closed top five measure`)
+    check(/CHAMPION\s+PICKS/i.test(columnText), `${bucketNames[index]} says that its numbers are picks`)
     const pickButtons = column.locator('button[data-ledger="picks"]')
     for (let pickIndex = 0; pickIndex < await pickButtons.count(); pickIndex += 1) {
       const button = pickButtons.nth(pickIndex)
@@ -449,7 +450,7 @@ try {
     equal(await page.locator('nav[aria-label="Main navigation"] a[aria-current="page"]').innerText(), label, `${label} view survives reload`)
   }
   const pairLink = page.getByRole('link', { name: 'Pair study', exact: true })
-  equal(await pairLink.getAttribute('href'), '/pairs.html', 'Pair study remains a normal link')
+  equal(await pairLink.getAttribute('href'), '/pairs.html?team=Team%20Liquid%20Alienware', 'Pair study remains a normal link, and it keeps the team')
   equal((await fetch(`${url}/pairs.html`)).status, 200, 'Pair study page is served')
   await checkFrames(browser, `${url}/?league=LCS&year=2026&team=Team%20Liquid%20Alienware`, '.metric-button', 'ledger-close none', 'metric-button solid')
   await checkFrames(browser, `${url}/pairs.html`, '#change', 'change none', 'change solid')

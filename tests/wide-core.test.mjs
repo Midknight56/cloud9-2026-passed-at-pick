@@ -251,6 +251,19 @@ test('recalculates every Python wide table row from the draft actions', () => {
   }
 })
 
+test('a pick is never counted without an open chance, in any row', () => {
+  let rows = 0
+  for (const scope of wide.scopes) {
+    for (const team of scope.teams) {
+      for (const row of team.rows) {
+        rows += 1
+        assert.ok(row.picks <= row.open && row.picks1 <= row.open1 && row.picksL <= row.openL, `${scope.league} ${scope.year} ${team.team} ${row.champion}`)
+      }
+    }
+  }
+  assert.equal(rows, 11231)
+})
+
 test('matches named LCS rows', () => {
   const liquid = tableFor(realDrafts, { league: 'LCS', year: 2026, team: 'Team Liquid Alienware' })
   const orianna = liquid.rows.find((row) => row.champion === 'Orianna')

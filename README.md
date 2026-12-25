@@ -10,9 +10,9 @@ Team Liquid Alienware picked Orianna in 14% of its LCS 2026 games. When she was 
 
 **Technological Implementation.** One counting rule is written twice and the two must agree. [analysis/wide.py](analysis/wide.py) builds the tables from 1,709 complete drafts. [src/wide-core.ts](src/wide-core.ts) recounts every one of the 11,231 team and champion rows from the draft actions, and a test compares them ([tests/wide-core.test.mjs](tests/wide-core.test.mjs)). The data step is tested against hand counted drafts and against the real totals ([tests/test_wide.py](tests/test_wide.py), [tests/test_real_totals.py](tests/test_real_totals.py)). The work used Junie, JetBrains Air, PyCharm and WebStorm: see [the tool log](docs/JETBRAINS-LOG.md), [the task files](docs/tasks), [the fault hunt in Air](docs/AIR-FAULT-HUNT.md) and [the inspection results](docs/INSPECTIONS.json).
 
-**Design.** The first screen is a finding in one sentence, then the 15 champions with the biggest gap between how often a team picked a champion and how often it did when the champion was open. Every number opens the drafts behind it. Four views share one set of filters: the table, Fearless, Under-banned and Check a claim. The browser tests check the 390 pixel phone width, print, keyboard use, no outside requests and axe accessibility scans ([tests/wide-flow.mjs](tests/wide-flow.mjs), [tests/wide-views.mjs](tests/wide-views.mjs)).
+**Design.** The first screen is a finding in one sentence, then a table of the champions the team picked. It is sorted by the gap between how often the team picked a champion and how often it did when the champion was open. Every number in the table opens the drafts behind it. Four views share one set of filters: the table, Fearless, Under-banned and Check a claim. The browser tests check the 390 pixel phone width, print, keyboard use, no outside requests and axe accessibility scans ([tests/wide-flow.mjs](tests/wide-flow.mjs), [tests/wide-views.mjs](tests/wide-views.mjs)).
 
-**Potential Impact.** A coach scouting an opponent sees which champions the team really passes on, which it takes almost every time it can, and which of those rivals rarely ban. The Fearless view shows what a team takes in Game 1 and what is left in Games 4 and 5. The pair study at `/pairs.html` runs the same idea on pairs of champions in real LCS 2026 drafts.
+**Potential Impact.** A coach scouting an opponent sees which champions the team really passes on, which it takes almost every time it can, and which of those rivals rarely ban. The Fearless view shows what a team takes in Game 1 and what it turns to in Games 4 and 5. The pair study at `/pairs.html` runs the same idea on pairs of champions in real LCS 2026 drafts.
 
 **Quality of the Idea.** A missing choice and a choice the team declined answer different questions. Counting only the chances the team really had can reverse the raw order. [Why we count this way](docs/story.json), with a public source from the league.
 
@@ -52,13 +52,15 @@ npx playwright install chromium
 
 | Command | What it checks |
 | --- | --- |
-| `python -m unittest discover -s tests` | the data step and the pair study (3 tests need the starter data) |
+| `python -m unittest discover -s tests` | the data step, the pair study and the real totals |
 | `npm run test:core` | the TypeScript counting against every row of the Python tables |
 | `npm run test:wide` | the table screen in a headless browser |
 | `npm run test:views` | the Fearless, Under-banned and claim views |
 | `npm run test:pairs` | the pair study on real drafts |
 | `npm run test:browser` | the pair study exercises on the fixture studies |
 | `npm run demo`, then `npm run test:package` | the static package from a clean folder |
+
+The browser tests need 6 to 8 GB of free memory. With less, they stop and say so.
 
 ## Tools
 

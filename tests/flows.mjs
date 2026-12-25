@@ -148,7 +148,7 @@ try {
   if (!historical) {
     assert.equal(await page.locator('.basis small').first().evaluate((el) => getComputedStyle(el).animationName), 'none')
     await axe('conditional')
-    assert.match(await label('.box'), /Both open in 2 of 10 games/)
+    assert.match(await label('.box'), /Both were open in 2 of 10 games\. They picked:/)
     assert.equal(await page.locator('.ticket h2').first().innerText(), 'Vesper')
   }
   await snap('comparison')

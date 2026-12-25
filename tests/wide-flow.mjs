@@ -181,7 +181,7 @@ try {
     const table = await laptop.evaluate(async () => {
       await document.fonts.ready
       const box = document.querySelector('#table-wrap')
-      const broken = [...box.querySelectorAll('td .metric-button, td.number')].filter((cell) => {
+      const broken = [...box.querySelectorAll('td .metric-button, td .none')].filter((cell) => {
         const text = document.createRange()
         text.selectNodeContents(cell)
         return cell.offsetParent && (new Set([...text.getClientRects()].map((line) => Math.round(line.top))).size > 1 || cell.scrollWidth > cell.clientWidth + 1)
@@ -192,6 +192,28 @@ try {
     deepEqual(table.broken, [], `every table number stays on one line at ${width} pixels wide`)
     equal(table.card, 0, `the big card holds its text at ${width} pixels wide`)
     await laptop.close()
+  }
+  // On a phone and on a tablet each champion is a block. No number of the table is outside the screen, and each has its name.
+  for (const width of [320, 344, 360, 375, 390, 411, 430, 640, 641, 768, 820, 899]) {
+    const small = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce', hasTouch: true })
+    await small.goto(`${url}/`)
+    await small.locator('#finding-headline').waitFor()
+    const seen = await small.evaluate(async () => {
+      await document.fonts.ready
+      const box = document.querySelector('#table-wrap')
+      const area = box.getBoundingClientRect()
+      const cells = [...box.querySelectorAll('thead th, tbody tr:not(.extra) > *')]
+      const outside = cells.filter((cell) => { const text = document.createRange(); text.selectNodeContents(cell); return [...text.getClientRects()].some((line) => line.right > area.right + 1 || line.left < area.left - 1) }).map((cell) => cell.textContent.trim())
+      const row = [...box.querySelectorAll('tbody tr:first-child > *')]
+      const boxes = row.map((cell) => cell.getBoundingClientRect())
+      const crossed = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1))
+      const torn = [...box.querySelectorAll('tbody tr:not(.extra) .metric-button, tbody tr:not(.extra) .none')].filter((cell) => { const text = document.createRange(); text.selectNodeContents(cell); return new Set([...text.getClientRects()].map((line) => Math.round(line.top))).size > 1 }).map((cell) => cell.textContent.trim())
+      return { sideways: box.scrollWidth - box.clientWidth, outside, crossed: crossed.length, torn, names: row.slice(1).map((cell) => getComputedStyle(cell, '::before').content), team: Math.round(document.querySelector('.spot-name').getBoundingClientRect().bottom) }
+    })
+    deepEqual([seen.sideways, seen.outside, seen.crossed, seen.torn], [0, [], 0, []], `every number of the table is in view at ${width} pixels wide`)
+    deepEqual(seen.names, ['"Picked"', '"When open"', '"Gap"', '"Game 1"', '"Later games"', '"Rival bans"', '"Own bans"'], `every number has its name beside it at ${width} pixels wide`)
+    if (width >= 360 && width <= 430) check(seen.team < 844, `the champion with the biggest gap is on the first screen of a phone ${width} pixels wide, measured ${seen.team}`)
+    await small.close()
   }
   // The main count stays on one line: in the headline, in a checked claim and in the title of the drafts behind a number.
   const torn = []
@@ -213,6 +235,25 @@ try {
     await screen.close()
   }
   deepEqual(torn, [], 'no count is parted by a line break')
+  // Every number of the table opens the drafts behind it, and so does a press on the champion.
+  const leadRow = page.locator('#table-wrap tbody tr').first()
+  equal(await leadRow.locator('td').evaluateAll((cells) => cells.filter((cell) => !cell.querySelector('button')).length), 0, 'every number of a row is a button')
+  const behind = async (press, words, rows) => {
+    await press.click()
+    await page.locator('#ledger[open]').waitFor()
+    const title = await page.locator('#ledger-title').innerText()
+    check(words.test(title), `the title says ${words}: ${title}`)
+    equal(await page.locator('#ledger-body tr').count(), rows, `${words} has ${rows} drafts`)
+    await page.keyboard.press('Escape')
+    await page.locator('#ledger').waitFor({ state: 'hidden' })
+  }
+  await behind(leadRow.locator('th'), /Orianna · Picked 8 times in 13 chances$/, 13)
+  await behind(leadRow.locator('td').nth(2).locator('button'), /Orianna · Picked 8 times in 13 chances$/, 13)
+  await behind(leadRow.locator('td').nth(3).locator('button'), /Orianna · Picked 5 times in 6 chances · Game 1$/, 6)
+  await behind(leadRow.locator('td').nth(4).locator('button'), /Orianna · Picked 3 times in 7 chances · Games 2 to 5$/, 7)
+  const caption = await page.locator('#table-wrap caption').innerText()
+  check(/^Champions that Team Liquid Alienware picked at least once\. Open: /.test(caption), `the line above the table says which champions it holds: ${caption}`)
+  check(/10 or more open chances/.test(await page.locator('.finding-note').innerText()), 'the note says which champions can lead the page')
   const showAll = page.getByRole('button', { name: `Show all ${totalTableRows}`, exact: true })
   equal(await showAll.count(), 1, 'show all button reports the filtered row count')
   await showAll.click()
@@ -353,7 +394,7 @@ try {
   deepEqual(mobile.overlaps, [], 'visible buttons do not overlap within a row')
   check(mobile.h1.clientHeight === mobile.h1.scrollHeight, `mobile headline is not clipped: ${JSON.stringify(mobile.h1)}`)
   check(mobile.main.left >= 16 && mobile.main.right <= 374, 'mobile content keeps 16 pixel side margins')
-  check(mobile.wrapperScrolls, 'mobile table scrolls within its wrapper')
+  check(!mobile.wrapperScrolls, 'the mobile table needs no sideways scroll')
   check(!errors.length, `browser errors: ${errors.join('\n')}`)
   check(!failedRequests.length, `failed requests: ${failedRequests.join('\n')}`)
   console.log(`wide-flow passed ${assertions} assertions; screenshot: ${folder}/main-1440.png`)

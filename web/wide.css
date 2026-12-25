@@ -148,7 +148,10 @@ tbody th { font: 700 1.25rem var(--serif); }
 .bar-cell .bar.raw { background: #7a3a56; }
 .bar-cell .bar.open { background: linear-gradient(90deg, #d41f63, var(--accent)); box-shadow: 0 0 14px #ff3d7f66; }
 
-.gap-number { color: var(--accent); font: 900 1.7rem var(--serif); }
+.gap-number, #table-wrap .gap-number .metric-button { color: var(--accent); font: 900 1.7rem var(--serif); }
+#table-wrap tbody tr:not(:has(.empty-row)) { cursor: pointer; }
+#table-wrap tbody tr:not(:has(.empty-row)):hover { background: #ffffff0a; }
+#table-wrap .none { padding-left: 8px; color: var(--quiet); }
 .number { min-width: 90px; white-space: nowrap; }
 .metric-button { cursor: pointer; }
 .metric-button:hover { color: var(--accent-soft); }
@@ -163,7 +166,8 @@ td > .metric-button:not(.open-ticket) { min-height: 44px; padding: 4px 8px; bord
 .fearless-column { padding: 16px; border-radius: 12px; background: #170710; }
 .fearless-column h2 { font: 900 1.6rem var(--serif); }
 .fearless-games, .fearless-closed, .fearless-summary { color: var(--quiet); }
-.fearless-column ol { margin: 10px 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.fearless-key { display: flex; justify-content: space-between; margin: 12px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--line); color: var(--accent-soft); font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.fearless-column ol { margin: 0 0 10px; padding: 0; list-style: none; display: grid; gap: 4px; }
 .fearless-column li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); font: 700 1.05rem var(--serif); }
 .fearless-summary { margin: 14px 0 0; }
 .under-banned-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
@@ -228,10 +232,43 @@ footer { width: 100%; max-width: 1920px; margin: 0 auto; padding: 16px clamp(14p
   .spotlight { grid-template-columns: minmax(0, 1fr); }
   .spotlight > .spot-id, .spotlight > .spot-rates { grid-column: 1 / -1; }
 }
+/* a phone and a small tablet: each champion is a block, so no number stands outside the screen */
+@media screen and (max-width: 899px) {
+  #table-wrap table { display: block; min-width: 0; }
+  #table-wrap caption, #table-wrap thead, #table-wrap tbody { display: block; }
+  #table-wrap thead tr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 0 14px; border-bottom: 1px solid var(--line); }
+  #table-wrap thead tr::before { content: "Sort by"; flex-basis: 100%; color: var(--quiet); font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+  #table-wrap thead th { padding: 0; border: 0; }
+  #table-wrap .sort-button { padding: 4px 11px; border: 1px solid #6a2a46; border-radius: 8px; background: #260d1b; color: var(--ink); font-size: .86rem; letter-spacing: 0; text-transform: none; }
+  #table-wrap th:not([aria-sort="none"]) .sort-button { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  #table-wrap tbody tr { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: end; gap: 12px 8px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  #table-wrap.show-all tbody tr.extra { display: grid; }
+  #table-wrap tbody th, #table-wrap tbody td { grid-column: span 4; min-width: 0; padding: 0; border: 0; }
+  #table-wrap tbody th { grid-column: span 6; align-self: center; }
+  #table-wrap tbody .number:not(.gap-number), #table-wrap tbody td:nth-last-child(-n + 2) { grid-column: span 2; }
+  #table-wrap tbody .gap-number { grid-column: 7 / span 2; grid-row: 1; justify-self: end; text-align: right; }
+  #table-wrap tbody td::before { content: attr(data-label); display: block; color: var(--quiet); font: 700 .78rem/1.2 var(--sans); white-space: normal; }
+  #table-wrap tbody .empty-row { grid-column: 1 / -1; }
+  #table-wrap tbody .empty-row::before { content: none; }
+  #table-wrap tbody .metric-button { min-height: 44px; margin: 0; padding-inline: 0; font-size: .95rem; }
+  #table-wrap tbody .bar-cell .metric-button { padding: 4px 0 18px; line-height: 1.4; }
+  #table-wrap tbody .gap-number .metric-button { padding-block: 0; text-align: right; }
+  #table-wrap tbody .none { display: grid; align-items: center; min-height: 44px; padding: 0; }
+  #table-wrap .bar-cell .bar { left: 0; max-width: 100%; }
+}
+@media screen and (max-width: 340px) {
+  #table-wrap tbody tr { column-gap: 4px; }
+  #table-wrap tbody .metric-button, #table-wrap tbody .none { font-size: .88rem; }
+}
 @media (max-width: 640px) {
   .brand { font-size: 1.5rem; padding-right: 34px; }
-  .context { margin: 0; padding: 8px 14px; flex-basis: 100%; order: 3; }
-  .site-header nav { flex-basis: 100%; order: 2; }
+  /* The menus below name the league, the year and the team, and the finding names the games */
+  .context { display: none; }
+  .site-header nav { flex-basis: 100%; gap: 2px; padding: 6px 8px; }
+  .site-header nav a { padding: 8px 10px; }
+  .control-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .control-row > label { grid-template-columns: minmax(0, 1fr); width: auto; }
+  .control-row > label:has(#team), .more-filters { grid-column: 1 / -1; }
   .spot-id { flex-wrap: wrap; }
   .spot-rates { grid-template-columns: 1fr 1fr; }
   .rate b { font-size: 2.6rem; }
