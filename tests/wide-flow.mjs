@@ -149,6 +149,23 @@ try {
     await desk.screenshot({ path: `test-results/look-${width}.png` })
     await desk.close()
   }
+  // A press on More filters opens the panel under the row. The menus and the button itself stay where they are.
+  for (const width of [320, 390, 641, 768, 900, 1024, 1280, 1440, 1920]) {
+    const row = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
+    await row.goto(`${url}/`)
+    await row.locator('#finding-headline').waitFor()
+    await row.evaluate(async () => { await document.fonts.ready })
+    const places = () => row.locator('.control-row > label select, #more-filters summary').evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().top)))
+    const before = await places()
+    await row.locator('#more-filters summary').click()
+    deepEqual(await places(), before, `no menu moves when the filter panel opens at ${width} pixels wide`)
+    const panel = await row.evaluate(() => {
+      const [line, box] = ['.control-row', '.filter-grid'].map((name) => document.querySelector(name).getBoundingClientRect())
+      return { side: Math.max(Math.abs(box.left - line.left), Math.abs(box.right - line.right)), above: box.top - document.querySelector('#more-filters summary').getBoundingClientRect().bottom }
+    })
+    check(panel.side <= 1 && panel.above >= 8, `the filter panel is as wide as the row and stands under it at ${width} pixels wide, measured ${JSON.stringify(panel)}`)
+    await row.close()
+  }
   // The filter panel: the split menu is as wide as its longest name, so every league and year is opened once
   for (const width of [390, 1024, 1440]) {
     const panel = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })

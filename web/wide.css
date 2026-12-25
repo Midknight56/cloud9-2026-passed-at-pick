@@ -83,7 +83,9 @@ h1, h2, h3 { margin: 0; }
 .control-row > label select { color: var(--ink); letter-spacing: 0; text-transform: none; font-size: 1rem; }
 .more-filters { align-self: flex-end; }
 .more-filters summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid #6a2a46; border-radius: 8px; background: #260d1b; font-weight: 700; }
-.filter-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--panel); }
+/* the panel is a row of its own, so that no menu and not the button moves when it opens */
+.filter-grid { display: none; flex: 1 0 100%; flex-wrap: wrap; gap: 12px; padding: 12px; border-radius: 10px; background: var(--panel); }
+.more-filters[open] + .filter-grid { display: flex; }
 .filter-grid label, .table-tools label { display: grid; gap: 5px; min-width: 0; width: min(100%, 200px); color: var(--quiet); font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 /* one league has a split name wider than 200 px: the label grows with its menu */
 .filter-grid label { width: auto; min-width: min(100%, 200px); max-width: 100%; }
@@ -268,7 +270,7 @@ footer { width: 100%; max-width: 1920px; margin: 0 auto; padding: 16px clamp(14p
   .site-header nav a { padding: 8px 10px; }
   .control-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
   .control-row > label { grid-template-columns: minmax(0, 1fr); width: auto; }
-  .control-row > label:has(#team), .more-filters { grid-column: 1 / -1; }
+  .control-row > label:has(#team), .more-filters, .filter-grid { grid-column: 1 / -1; }
   .spot-id { flex-wrap: wrap; }
   .spot-rates { grid-template-columns: 1fr 1fr; }
   .rate b { font-size: 2.6rem; }

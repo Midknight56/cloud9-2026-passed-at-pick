@@ -168,23 +168,21 @@ function controlMarkup(): string {
       <label>League<select id="league">${optionList(leagues, filters.league)}</select></label>
       <label>Year<select id="year">${optionList(years, String(filters.year))}</select></label>
       <label>Team<select id="team">${optionList(teams, filters.team)}</select></label>
-      <details class="more-filters" id="more-filters">
-        <summary>More filters</summary>
-        <div class="filter-grid">
-          <label>Split<select id="split">${optionList(splits, filters.split || '', 'Any split')}</select></label>
-          <label>Patch<select id="patch">${optionList(patches, filters.patch || '', 'Any patch')}</select></label>
-          <label>Side<select id="side">
-            <option value=""${filters.side ? '' : ' selected'}>Any</option>
-            <option value="b"${filters.side === 'b' ? ' selected' : ''}>Blue</option>
-            <option value="r"${filters.side === 'r' ? ' selected' : ''}>Red</option>
-          </select></label>
-          <label>Pick order<select id="order">
-            <option value=""${filters.order ? '' : ' selected'}>Any</option>
-            <option value="first"${filters.order === 'first' ? ' selected' : ''}>First pick</option>
-            <option value="second"${filters.order === 'second' ? ' selected' : ''}>Second pick</option>
-          </select></label>
-        </div>
-      </details>
+      <details class="more-filters" id="more-filters"><summary>More filters</summary></details>
+      <div class="filter-grid">
+        <label>Split<select id="split">${optionList(splits, filters.split || '', 'Any split')}</select></label>
+        <label>Patch<select id="patch">${optionList(patches, filters.patch || '', 'Any patch')}</select></label>
+        <label>Side<select id="side">
+          <option value=""${filters.side ? '' : ' selected'}>Any</option>
+          <option value="b"${filters.side === 'b' ? ' selected' : ''}>Blue</option>
+          <option value="r"${filters.side === 'r' ? ' selected' : ''}>Red</option>
+        </select></label>
+        <label>Pick order<select id="order">
+          <option value=""${filters.order ? '' : ' selected'}>Any</option>
+          <option value="first"${filters.order === 'first' ? ' selected' : ''}>First pick</option>
+          <option value="second"${filters.order === 'second' ? ' selected' : ''}>Second pick</option>
+        </select></label>
+      </div>
     </div>
   </section>`
 }
