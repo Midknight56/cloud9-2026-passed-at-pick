@@ -22,7 +22,7 @@
     },
     {
       "thing": "the table of one team with its headline finding",
-      "at": "0:10"
+      "at": "0:09"
     },
     {
       "thing": "the 13 drafts behind a number",
@@ -30,11 +30,11 @@
     },
     {
       "thing": "the team picker and the filters",
-      "at": "1:03"
+      "at": "1:02"
     },
     {
       "thing": "the Fearless view of three parts of a series",
-      "at": "1:12"
+      "at": "1:11"
     },
     {
       "thing": "the list of champions that rivals leave open",
@@ -60,11 +60,11 @@
     },
     {
       "step": "switch to another team and pick order",
-      "at": "1:03"
+      "at": "1:02"
     },
     {
       "step": "see what an opponent turns to in Games 4 and 5",
-      "at": "1:18"
+      "at": "1:17"
     },
     {
       "step": "find what rivals forget to ban",
@@ -82,7 +82,7 @@
   "real_data": {
     "what": "745 League series of the GRID starter data, 2025 and 2026: 1,709 complete drafts, as counts only",
     "source": "https://github.com/cloud9esports/stl-hackathon-2026-grid-starter",
-    "at": "0:10"
+    "at": "0:09"
   },
   "outside_check": {
     "answer_by": "Leaguepedia editors (a public wiki)",

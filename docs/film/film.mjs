@@ -60,7 +60,7 @@ await beat('Team Liquid picked Orianna in <b>14 percent</b> of games. When she w
 await beat('Rivals banned her in <b>13</b> games, and the team banned her itself in <b>15</b>. That is no pass.', async () => {
   await zoomOut(film, 500); await zoomTo(film, '#table-wrap tbody tr >> nth=0', 1.5, 900, 0.36); await moveTo(film, row('Orianna', 7), 800, 0, 14); await sleep(1.7); await moveTo(film, row('Orianna', 8), 700, 0, 14)
 })
-await beat('Every number opens its drafts. Here are the 13: <b>eight picked, five passed</b>.', async () => {
+await beat('<b>Press a number</b> and its drafts open. Here are the 13: <b>eight picked, five passed</b>.', async () => {
   await zoomOut(film, 400); await click(film, row('Orianna', 3) + ' button', { ms: 700 }); await moveTo(film, 'dialog[open] tbody tr >> nth=0 >> :nth-child(7)', 700, 60, 0); await moveTo(film, 'dialog[open] tbody tr >> nth=12 >> :nth-child(7)', 1500, 60, 0)
 }, 8)
 await beat('<b>Open</b> means: not banned, not picked before this team\'s first turn, and not used earlier in the series.', async () => {
