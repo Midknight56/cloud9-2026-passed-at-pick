@@ -23,6 +23,7 @@ const run = spawn(
 )
 const done = new Promise((resolve) => run.once('exit', resolve))
 const errors = []
+const consoleErrors = []
 const folder = 'test-results/' + JSON.parse(await fs.readFile('package.json', 'utf8')).version
 const scans = {}
 let browser
@@ -55,6 +56,9 @@ try {
     reducedMotion: 'reduce',
   })
   page.on('pageerror', (e) => errors.push(historical ? e.name : e.stack))
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(historical ? 'console error' : message.text())
+  })
   page.on('request', (q) => {
     if (!q.url().startsWith(url + '/')) errors.push('remote dependency')
   })
@@ -516,6 +520,12 @@ try {
     assert.equal(await page.locator('#study option').count(), cases.cards.length)
   }
   assert.deepEqual(errors, [])
+  // The test breaks two loads on purpose: the list of drafts answers 503 once, and app.js does not arrive once.
+  assert.equal(consoleErrors.length, 2, 'console errors: ' + consoleErrors.join(' | '))
+  if (!historical) {
+    assert.match(consoleErrors[0], /status of 503/)
+    assert.match(consoleErrors[1], /ERR_FAILED/)
+  }
   console.log(
     'PASS',
     cases.kind,
