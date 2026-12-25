@@ -1,81 +1,88 @@
 {
-  "who": "A League of Legends coach or analyst who scouts an opponent for a series played with Fearless Draft.",
-  "problem": "In Fearless Draft a champion used in one game of a series cannot be picked again by either team. A raw pick rate then hides how often the champion was really available. A low rate can mean the team passed, or that the champion was banned or already used.",
-  "why": "Counting a pass only when the champion was open gives a different answer. In LCS 2026 Team Liquid Alienware picked Orianna in 8 of 56 games, but 8 of the 13 times she was open.",
+  "who": "A League of Legends coach or analyst who scouts an opponent for a series played with Fearless Draft",
+  "problem": "A raw pick rate mixes three things: the team passed on the champion, the champion was banned, or it was already used in the series",
+  "why": "In Fearless Draft each game closes more champions. A coach has to know what an opponent takes when it is open, and what it turns to when its favorites are closed",
   "true_story": {
-    "words": "Riot introduced Full Fearless Draft in 2025 to push teams to use their full champion pools. Its own example: a K'Sante and Renekton matchup in Game 1 will not be repeated for the rest of the series. Its quote: This format, which bans champions previously picked in a best-of series, is designed to push teams to tap into their full champion pools.",
-    "source": "https://lolesports.com/en-US/news/lol-esports-in-2025 (a public source, read 18 Dec 2026)"
+    "kind": "public",
+    "words": "T1 played Anyone's Legend in the quarterfinal of the 2025 World Championship. By Game 5 the first four games had closed 40 champions. T1's jungler Oner took Dr. Mundo. Oner said after the match that they had never practiced the champion since its rework, and that they read its abilities during the draft. T1 won the series 3 to 2.",
+    "source": "https://spilled.gg/t1s-oner-admits-read-dr-mundos-abilities-draft-worlds-quarterfinals-game-5-asked-coach-runes",
+    "impact": "One pick with no practice in a Game 5 for a place in the last four of the World Championship, with 40 champions closed",
+    "impact_source": "https://gol.gg/game/stats/72971/page-game/ and the four games before it (72967 to 72970)"
   },
   "said": {
-    "who": "Passed at Pick is for League coaches.",
-    "problem": "A raw pick rate hides that. A champion may be banned, or already used in the series.",
-    "why": "Fearless Draft bars a champion once it is used in a series."
+    "who": "Passed at Pick is for League coaches",
+    "problem": "A raw pick rate hides whether a champion was open",
+    "why": "Fearless Draft bars a champion once it is used in a series"
   },
-  "setting": "A coach scouting an opponent: the team table with a finding, the drafts behind each number, the Fearless view, the under-banned list, the claim check and the pair study.",
+  "setting": "A coach's desk before a series: the next opponent, its real drafts, and what is still open in each game",
   "place": [
     {
-      "thing": "Team table with the headline finding",
-      "at": "0:02"
+      "thing": "the 40 closed champions of a real World Championship series",
+      "at": "0:01"
     },
     {
-      "thing": "Ledger of the 13 drafts behind a number",
-      "at": "0:22"
+      "thing": "the table of one team with its headline finding",
+      "at": "0:10"
     },
     {
-      "thing": "Gap column ranking the champions",
-      "at": "0:57"
+      "thing": "the 13 drafts behind a number",
+      "at": "0:37"
     },
     {
-      "thing": "Team picker and filters",
-      "at": "1:04"
+      "thing": "the team picker and the filters",
+      "at": "1:03"
     },
     {
-      "thing": "Fearless view",
-      "at": "1:16"
+      "thing": "the Fearless view of three parts of a series",
+      "at": "1:12"
     },
     {
-      "thing": "Under-banned list",
-      "at": "1:32"
+      "thing": "the list of champions that rivals leave open",
+      "at": "1:34"
     },
     {
-      "thing": "Claim check with both lists",
-      "at": "1:39"
+      "thing": "the claim check with both lists of drafts",
+      "at": "1:41"
     },
     {
-      "thing": "Pair study on real drafts",
-      "at": "1:52"
+      "thing": "the pair study",
+      "at": "1:49"
     }
   ],
   "full_use": [
     {
-      "step": "Read the finding for a team",
-      "at": "0:02"
+      "step": "read the finding for the next opponent",
+      "at": "0:18"
     },
     {
-      "step": "Open the drafts behind a number",
-      "at": "0:22"
+      "step": "open the drafts behind a number",
+      "at": "0:37"
     },
     {
-      "step": "Rank champions by the gap",
-      "at": "0:57"
+      "step": "switch to another team and pick order",
+      "at": "1:03"
     },
     {
-      "step": "Switch team and filters",
-      "at": "1:04"
+      "step": "see what an opponent turns to in Games 4 and 5",
+      "at": "1:18"
     },
     {
-      "step": "Check a claim before a ban",
-      "at": "1:39"
+      "step": "find what rivals forget to ban",
+      "at": "1:34"
     },
     {
-      "step": "Run the pair study",
-      "at": "1:52"
+      "step": "check a claim before a ban",
+      "at": "1:41"
+    },
+    {
+      "step": "ask about two champions at once",
+      "at": "1:49"
     }
   ],
   "real_data": {
-    "what": "745 League series from the Cloud9 x JetBrains GRID starter data: 1,709 complete drafts, counts only",
+    "what": "745 League series of the GRID starter data, 2025 and 2026: 1,709 complete drafts, as counts only",
     "source": "https://github.com/cloud9esports/stl-hackathon-2026-grid-starter",
-    "at": "0:02"
+    "at": "0:10"
   },
   "outside_check": {
     "answer_by": "Leaguepedia editors (a public wiki)",
@@ -84,8 +91,8 @@
     "matched": 10,
     "refused": 0,
     "wrong": 0,
-    "said": "We checked 10 drafts against the public Leaguepedia record. All 10 match.",
-    "proof": "docs/OUTSIDE-CHECK.md"
-  },
-  "kind": "public source"
+    "said": "We checked 10 drafts against the public Leaguepedia record",
+    "proof": "docs/OUTSIDE-CHECK.md",
+    "extra": "Bans, picks, first pick and winner are equal in all 10 drafts."
+  }
 }

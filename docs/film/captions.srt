@@ -1,103 +1,79 @@
 1
-00:00:00,525 --> 00:00:08,472
-Passed at Pick is for League coaches. Team Liquid Alienware picked Orianna in 14 percent of games.
+00:00:00,126 --> 00:00:09,281
+In Game 5 at Worlds 2025, 40 champions were closed. T1's jungler picked Dr. Mundo, with no practice since 2021.
 
 2
-00:00:08,522 --> 00:00:14,379
-But when she was open, they took her 8 times in 13.
+00:00:09,331 --> 00:00:17,790
+Passed at Pick is for League coaches. A raw pick rate hides whether a champion was open.
 
 3
-00:00:14,429 --> 00:00:22,373
-A raw pick rate hides that. A champion may be banned, or already used in the series.
+00:00:17,840 --> 00:00:27,638
+Team Liquid picked Orianna in 14 percent of games. When she was open, they took her 8 times in 13.
 
 4
-00:00:22,423 --> 00:00:28,375
-Here are the 13 drafts: eight picked, five passed.
+00:00:27,688 --> 00:00:36,589
+Rivals banned her in 13 games, and the team banned her itself in 15. That is no pass.
 
 5
-00:00:28,425 --> 00:00:35,532
-Every number opens its drafts: picks, bans against the team, and bans by the team.
+00:00:36,639 --> 00:00:44,589
+Every number opens its drafts. Here are the 13: eight picked, five passed.
 
 6
-00:00:35,582 --> 00:00:43,101
-Why does it matter? Fearless Draft bars a champion once it is used in a series.
+00:00:44,639 --> 00:00:53,595
+Open means: not banned, not picked before this team's first turn, and not used earlier in the series.
 
 7
-00:00:43,151 --> 00:00:49,420
-The table lists every champion with the same two rates side by side.
+00:00:53,645 --> 00:01:02,107
+The table ranks champions by the gap. Jarvan IV: 16 percent of games, 43 percent when open.
 
 8
-00:00:49,470 --> 00:00:57,621
-Open means not banned, not picked before the team's first pick, and not used earlier in the series.
+00:01:02,157 --> 00:01:11,113
+Any team, any side. Cloud9 Kia with first pick took Orianna in 6 of 11 chances.
 
 9
-00:00:57,671 --> 00:01:03,108
-The table ranks champions by the gap between the two rates.
+00:01:11,163 --> 00:01:17,406
+Fearless Draft bars a champion once it is used in a series.
 
 10
-00:01:03,158 --> 00:01:07,771
-Same screen for any team. Here is Cloud9 Kia.
+00:01:17,456 --> 00:01:25,032
+By Games 4 and 5, on average, 4 of Team Liquid's 5 favorites are closed.
 
 11
-00:01:07,821 --> 00:01:15,549
-Filter by side, or by first or second pick.
+00:01:25,082 --> 00:01:30,035
+Then they turn to Lucian and Naafiri.
 
 12
-00:01:15,599 --> 00:01:23,955
-The Fearless view shows what a team takes in Game 1, and what is left in Games 4 and 5.
+00:01:30,085 --> 00:01:38,544
+Under-banned shows what rivals leave open. Shopify Rebellion took Rumble 6 of 10 times when it could.
 
 13
-00:01:24,005 --> 00:01:31,946
-Click any count to see its drafts. Here, what Cloud9 Kia took in Games 2 and 3.
+00:01:38,594 --> 00:01:47,496
+Check a claim before you spend a ban: they picked Rumble in 6 drafts, and passed in 4.
 
 14
-00:01:31,996 --> 00:01:39,097
-Under-banned lists champions that a team takes when open and rivals rarely ban. Here: Rumble.
+00:01:47,546 --> 00:01:57,784
+The pair study asks about two champions at once. Xayah and Rakan were both open in only 2 of 8 games.
 
 15
-00:01:39,147 --> 00:01:46,252
-Check a claim before you spend a ban: pick a champion and read the numbers.
+00:01:57,834 --> 00:02:06,300
+In the other six, the team had used both in Game 1. So that was no pass.
 
 16
-00:01:46,302 --> 00:01:52,162
-Pick another champion and the sentence and both lists change at once.
-
-17
-00:01:52,212 --> 00:01:59,773
-The pair study asks the same question about two champions at once, on real LCS drafts.
-
-18
-00:01:59,823 --> 00:02:06,983
-It shows who passed and who lost access, with the drafts behind each count.
-
-19
-00:02:07,033 --> 00:02:12,895
+00:02:06,350 --> 00:02:15,103
 We checked 10 drafts against the public Leaguepedia record. All 10 match.
 
+17
+00:02:15,153 --> 00:02:24,912
+Junie wrote the pieces from task files. PyCharm and WebStorm checked the code. JetBrains Air hunted for faults.
+
+18
+00:02:24,962 --> 00:02:34,517
+Air pressed the 5 beside Orianna. The list showed 5 drafts, but its heading said 8 of 56 games.
+
+19
+00:02:34,567 --> 00:02:45,051
+A new test failed. After the fix it passes, and the heading says 5 of 19 games.
+
 20
-00:02:12,945 --> 00:02:19,908
-Counted twice, in Python and TypeScript. All 11,231 rows agree.
-
-21
-00:02:19,958 --> 00:02:25,405
-Junie, the JetBrains agent, wrote the first version of each task.
-
-22
-00:02:25,455 --> 00:02:29,224
-One run: tests first, then the code.
-
-23
-00:02:29,274 --> 00:02:35,551
-Every run is logged: 8 tasks, 6 reviews. Rules live in the repo.
-
-24
-00:02:35,601 --> 00:02:42,161
-JetBrains Air hunted for a fault our tests had missed. It found one, and fixed it.
-
-25
-00:02:42,211 --> 00:02:45,563
-PyCharm and WebStorm checked the code.
-
-26
-00:02:45,613 --> 00:02:52,671
+00:02:45,101 --> 00:02:52,552
 Passed at Pick counts a pass only when the champion was open.
