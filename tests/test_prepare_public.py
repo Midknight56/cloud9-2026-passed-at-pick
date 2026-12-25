@@ -86,6 +86,7 @@ class PublicPreparation(unittest.TestCase):
             self.assertNotIn("{{", notice)
             self.assertIn("Series: 1.", notice)
             self.assertIn("Games: 1 complete drafts.", notice)
+            self.assertIn("Skipped: 0 games with a partial draft.", notice)
             self.assertIn("Pair study: 1 studies from LCS 2026 drafts.", notice)
             self.assertEqual(
                 {path.name for path in output_dir.iterdir()},

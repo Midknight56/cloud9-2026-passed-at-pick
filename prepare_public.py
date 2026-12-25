@@ -150,7 +150,7 @@ def _write_json(path, value):
     path.write_bytes(payload)
 
 
-def _notice_text(series_count, games, pair_count):
+def _notice_text(series_count, games, pair_count, skipped):
     template = NOTICE_PATH.read_text(encoding="utf-8")
     dates = sorted(game["date"] for game in games if game["date"])
     first = dates[0] if dates else "not available"
@@ -159,6 +159,7 @@ def _notice_text(series_count, games, pair_count):
         template.replace("{{SERIES}}", str(series_count))
         .replace("{{GAMES}}", str(len(games)))
         .replace("{{PAIRS}}", str(pair_count))
+        .replace("{{SKIPPED}}", str(skipped))
         .replace("{{FIRST}}", first)
         .replace("{{LAST}}", last)
     )
@@ -203,6 +204,7 @@ def prepare(data_dir, output_dir=None, repository=None):
             report["series read"] + report["series that failed to read"],
             games,
             len(pairs["cards"]),
+            report["skipped games that were not complete"],
         ),
         encoding="utf-8",
         newline="\n",

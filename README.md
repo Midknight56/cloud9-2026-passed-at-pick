@@ -14,7 +14,7 @@ Team Liquid Alienware picked Orianna in 14% of its LCS 2026 games. When she was 
 
 **Potential Impact.** A coach scouting an opponent sees which champions the team really passes on, which it takes almost every time it can, and which of those rivals rarely ban. The Fearless view shows what a team takes in Game 1 and what it turns to in Games 4 and 5. The pair study at `/pairs.html` runs the same idea on pairs of champions in real LCS 2026 drafts.
 
-**Quality of the Idea.** A missing choice and a choice the team declined answer different questions. Counting only the chances the team really had can reverse the raw order. [Why we count this way](docs/story.json), with a public source from the league.
+**Quality of the Idea.** A missing choice and a choice the team declined answer different questions. Counting only the chances the team really had can reverse the raw order. The rule behind it stands in [the league's own post](https://lolesports.com/en-US/news/lol-esports-in-2025).
 
 **Presentation.** Open the page: the headline is the finding. Click `8 of 13` to see the 13 drafts, with 8 picked and 5 passed. The [outside check](docs/OUTSIDE-CHECK.md) compares 10 drafts with the public Leaguepedia record: 10 of 10 match.
 
