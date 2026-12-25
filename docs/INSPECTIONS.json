@@ -393,5 +393,73 @@
         "count": 5
       }
     ]
+  },
+  {
+    "local_start": "2026-12-25T01:16:45-05:00",
+    "tool": "PyCharm",
+    "version": "2026.3.1",
+    "area": "analysis",
+    "completed": true,
+    "log_sha256": "1be2533e3b306ff9225175c28c75a468837361dc45bf3b6407af4289e448db6f",
+    "reports": []
+  },
+  {
+    "local_start": "2026-12-25T01:19:29-05:00",
+    "tool": "WebStorm",
+    "version": "2026.3.1",
+    "area": "src",
+    "completed": true,
+    "log_sha256": "707a80ff0b0150110d1b5cc1e8d66c24ac9a8dce1a333c873888b9bc3c978655",
+    "reports": [
+      {
+        "inspection": "CssInvalidHtmlTagReference",
+        "lines": [
+          336,
+          337
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "CssInvalidPseudoSelector",
+        "lines": [
+          336,
+          337
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "HtmlUnknownAttribute",
+        "lines": [
+          133,
+          177,
+          178,
+          179,
+          182,
+          183,
+          184,
+          261,
+          292,
+          325,
+          334,
+          479,
+          480,
+          481,
+          482,
+          502
+        ],
+        "count": 16
+      },
+      {
+        "inspection": "HtmlWrongAttributeValue",
+        "lines": [
+          356,
+          463,
+          481,
+          489,
+          491
+        ],
+        "count": 5
+      }
+    ]
   }
 ]

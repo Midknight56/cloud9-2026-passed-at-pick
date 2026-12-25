@@ -32,7 +32,7 @@ On 23 December, with every test green, a coding agent ran inside JetBrains Air. 
 
 ## What the IDE checks found
 
-PyCharm and WebStorm ran headless on the same Contest profile. The first PyCharm run on `analysis` reported redundant parentheses and one unclear sentence. They were fixed and the next run reported nothing. WebStorm reports 24 findings, all on text inside template strings: 20 on HTML attributes and 4 on CSS selectors. They are not defects in the rendered page, which the browser tests check with axe.
+PyCharm and WebStorm ran headless on the same Contest profile. The first PyCharm run on `analysis` reported redundant parentheses and one unclear sentence. They were fixed and the next run reported nothing. WebStorm reports 25 findings, all on text inside template strings: 20 on HTML attributes and 4 on CSS selectors. They are not defects in the rendered page, which the browser tests check with axe.
 
 ## Limits
 
