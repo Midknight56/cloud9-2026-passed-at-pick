@@ -140,7 +140,12 @@ try {
     assert.equal(await page.locator('#study').inputValue(), String(Math.max(first, 0)), `the pair study opens on ${team}`)
   }
   await page.locator('#study').selectOption('0')
-  assert.match(await page.locator('.box').innerText(), /They picked:\s+Only Rakan\s+0\s+Only Xayah\s+1\s+Both\s+1\s+Neither\s+0/, 'the box says what the counts mean')
+  assert.match(await page.locator('.box').innerText(), /At this turn they picked:\s+Only Rakan\s+0\s+Only Xayah\s+1\s+Both\s+1\s+Neither\s+0/, 'the box says what the counts mean')
+  // In one draft they passed Rakan at the first pick turn and took him later. The cell says when each of the two happened.
+  assert.match(await page.locator('.ledger tbody').innerText(), /Passed this turn\s+Picked later/, 'a pass says which turn it is about')
+  assert.doesNotMatch(await pageText(), /selected|verified|↔|in the brief|pinned/i, 'no label needs an explanation that the page does not give')
+  assert.match(await page.locator('.ledger').innerText(), /Tick Save to put a draft on the coach brief below/, 'the page says where a saved draft goes')
+  assert.match(await page.locator('.ticket').first().innerText(), /2 \/ 8\s+games with this pick/i, 'the big number says what it counts')
   // The link back stands in line with the page, never at the edge of the screen
   for (const width of [1920, 1440, 390, 320]) {
     await page.setViewportSize({ width, height: 950 })

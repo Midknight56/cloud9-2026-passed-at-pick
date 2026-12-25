@@ -51,17 +51,17 @@ const view = async (label) => {
 const row = (name, cell) => `#table-wrap tbody tr:has-text("${name}") > :nth-child(${cell})`   // 2 picked, 3 when open, 4 gap, 7 rival bans, 8 own bans
 
 await beat('In Game 5 at Worlds 2025, <b>40 champions were closed</b>. T1\'s jungler picked Dr. Mundo, with <b>no practice since 2021</b>.', async () => { await openScene(film, scene('story')) }, 9.2)
-await beat('Passed at Pick is for <b>League coaches</b>. A raw pick rate hides whether a champion was <b>open</b>.', async () => {
+await beat('Passed at Pick is for <b>League coaches</b>. Which champions does a team take <b>when it can</b>? A raw pick rate hides that.', async () => {
   await openApp(film, base + '/', '#finding-headline'); await moveTo(film, '.rate.raw', 1300); await sleep(1.8); await moveTo(film, '.rate.open', 900)
 })
 await beat('Team Liquid picked Orianna in <b>14 percent</b> of games. When she was open, they took her <b>8 times in 13</b>.', async () => {
   await zoomTo(film, '.spot-rates', 1.5, 900, 0.36, 'left'); await moveTo(film, '.rate.raw b', 700); await sleep(2.2); await moveTo(film, '.rate.open b', 800)
 })
 await beat('Rivals banned her in <b>13</b> games, and the team banned her itself in <b>15</b>. That is no pass.', async () => {
-  await zoomOut(film, 500); await zoomTo(film, '#table-wrap tbody tr >> nth=0', 1.5, 900, 0.36); await moveTo(film, row('Orianna', 7), 800, 0, 14); await sleep(1.7); await moveTo(film, row('Orianna', 8), 700, 0, 14)
+  await zoomOut(film, 500); await zoomTo(film, '#table-wrap tbody tr >> nth=0', 1.5, 900, 0.36); await moveTo(film, row('Orianna', 7), 800, 0, 14); await sleep(1.7); await moveTo(film, row('Orianna', 8), 700, 0, 14); await sleep(1.5); await zoomOut(film, 400); await moveTo(film, row('Orianna', 3) + ' button', 700)
 })
 await beat('<b>Press a number</b> and its drafts open. Here are the 13: <b>eight picked, five passed</b>.', async () => {
-  await zoomOut(film, 400); await click(film, row('Orianna', 3) + ' button', { ms: 700 }); await moveTo(film, 'dialog[open] tbody tr >> nth=0 >> :nth-child(7)', 700, 60, 0); await moveTo(film, 'dialog[open] tbody tr >> nth=12 >> :nth-child(7)', 1500, 60, 0)
+  await sleep(0.4); await click(film, row('Orianna', 3) + ' button', { ms: 200 }); await moveTo(film, 'dialog[open] tbody tr >> nth=0 >> :nth-child(7)', 700, 60, 0); await moveTo(film, 'dialog[open] tbody tr >> nth=12 >> :nth-child(7)', 1500, 60, 0)
 }, 8)
 await beat('<b>Open</b> means: not banned, not picked before this team\'s first turn, and not used earlier in the series.', async () => {
   await click(film, 'dialog[open] button:has-text("Close")', { ms: 600 }); await show(film, '.method', 800, 330); await click(film, '.method summary', { ms: 600 }); await zoomTo(film, '.method p >> nth=0', 1.45, 900, 0.34, 'left')
@@ -93,7 +93,7 @@ await beat('In the other six, the team had used both <b>in Game 1</b>. So that w
 })
 await beat('We checked 10 drafts against the public <b>Leaguepedia</b> record. <b>All 10 match.</b>', async () => { await openScene(film, scene('outside')) }, 8.8)
 await beat('<b>Junie</b> wrote the pieces from task files. <b>PyCharm</b> and <b>WebStorm</b> checked the code. <b>JetBrains Air</b> hunted for faults.', async () => { await openScene(film, scene('tools')) }, 9.8)
-await beat('Air pressed the 5 beside Orianna. The list showed 5 drafts, but its heading said <b>8 of 56 games</b>.', async () => { await openScene(film, scene('fault')) }, 9.6)
+await beat('In the Fearless view, Air pressed the 5 beside Orianna. The list showed 5 drafts, but its heading said <b>8 of 56 games</b>.', async () => { await openScene(film, scene('fault')) }, 10.8)
 await beat('A new test failed. After the fix it passes, and the heading says <b>5 of 19 games</b>.', async () => { await openScene(film, scene('fault&fixed=1')) }, 8.4)
 await beat('Passed at Pick counts a pass only when the champion was <b>open</b>.', async () => {
   await openApp(film, base + '/', '#finding-headline'); await zoomTo(film, '.spot-id', 1.25, 1100, 0.3, 'left'); await moveTo(film, '.rate.open b', 900)

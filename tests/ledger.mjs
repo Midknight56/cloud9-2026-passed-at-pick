@@ -31,7 +31,7 @@ export async function checkLedger({ page, url, cases, folder }) {
   const firstGamePrompts = {
     twoSlots: 'Check which opening slot each champion filled.',
     twoPasses: 'Check why each opening counts as a pass.',
-    selectionPass: 'Compare a selection with a pass.',
+    selectionPass: 'Compare a pick with a pass.',
   }
   for (const [name, data] of Object.entries(controls)) {
     await open(name, data, true)
@@ -51,7 +51,7 @@ export async function checkLedger({ page, url, cases, folder }) {
         assert.ok(brief.includes(firstGamePrompts[name]), name)
         assert.ok(brief.includes('Review 1 shared opening separately.'))
         assert.equal(brief.includes('A later pick still counts'), name === 'selectionPass')
-        assert.doesNotMatch(brief, /Compare a removal|save a denial|1 drafts pinned/)
+        assert.doesNotMatch(brief, /Compare a removal|save a denial|1 drafts saved|pinned/)
       }
     }
     if (name === 'limited') {
