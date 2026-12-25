@@ -129,7 +129,7 @@ try {
     await page.locator('#study').selectOption(String(index))
     const text = await pageText()
     assert.doesNotMatch(text, / [-—–] /, `study ${index + 1} has no dash between words`)
-    assert.ok(text.includes(['Every game of this pair is in the count.', '1 game is left out: '][study.unresolved.length] ?? `${study.unresolved.length} games are left out: `), `study ${index + 1} says what is left out`)
+    assert.ok(text.includes(['Every game of this study is in the count.', '1 game is left out: '][study.unresolved.length] ?? `${study.unresolved.length} games are left out: `), `study ${index + 1} says what is left out`)
     assert.match(text, /The study does not rank what the team prefers\./)
     assert.ok(text.includes(`Patch ${study.patch}`) || text.includes(`PATCH ${study.patch}`), `study ${index + 1} names its patch`)
   }
@@ -149,7 +149,7 @@ try {
   assert.match(await page.locator('.ledger tbody').innerText(), /Passed this turn\s+Picked later/, 'a pass says which turn it is about')
   assert.doesNotMatch(await pageText(), /selected|verified|↔|in the brief|pinned/i, 'no label needs an explanation that the page does not give')
   assert.match(await page.locator('.ledger').innerText(), /Tick Save to put a draft on the coach brief below/, 'the page says where a saved draft goes')
-  assert.match(await page.locator('.ledger').innerText(), /Only games where .+ had (?:first|second) pick are in this study, so some game numbers are missing\./, 'the page says why a game number is missing')
+  assert.match(await page.locator('.ledger').innerText(), /A study holds games of one event, one patch, the same five players and one pick order, so game numbers can be missing\./, 'the page says why a game number can be missing')
   assert.match(await page.locator('.ticket').first().innerText(), /2 \/ 8\s+games with this pick/i, 'the big number says what it counts')
   // The link back stands in line with the page, never at the edge of the screen
   for (const width of [1920, 1440, 390, 320]) {

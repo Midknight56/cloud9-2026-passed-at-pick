@@ -177,7 +177,7 @@ const eventName = (event) => event.replace(/ [-—–] /g, ' ');
 const patchName = (patch) => /^\d/.test(patch) ? 'Patch ' + patch : patch;
 function leftOut(n) {
     if (!n)
-        return 'Every game of this pair is in the count.';
+        return 'Every game of this study is in the count.';
     return `${gamesText(n)} ${n === 1 ? 'is' : 'are'} left out: one of the two champions never appears in ${n === 1 ? 'its draft' : 'their drafts'}, so nothing shows that it was available.`;
 }
 const count = (v) => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
@@ -475,7 +475,7 @@ function render() {
  <p class="warning">In ${gamesText(co.left + co.right)} they picked only one of the two. ${summary.robust ? 'The result is consistent under the stated checks.' : 'The evidence is limited or unstable. Review the drafts before you make a tactical choice.'}</p>
   <p class="muted">${leftOut(c.unresolved.filter(match).length)} ${historyMode || publicMode ? 'A champion is open when no recorded pick or ban took it before this turn, and a later pick or ban shows that it was available. The study does not rank what the team prefers.' : 'Eligibility is defined by the fixture.'}</p></aside></div>
   <section class="ledger"><div class="row"><h2>Turn ledger</h2><small id="result-count">${filtered.length} of ${gamesText(summary.games)}</small><label class="push screen-only">Show <select id="filter" aria-label="Show drafts" aria-describedby="result-count">${filters.map((f) => option(f.id, f.label, active)).join('')}</select></label></div>
- <p class="muted">${historyMode ? 'Use the series, game ID and date to find the source draft.' : `Only games where ${esc(c.team)} had ${c.role.toLowerCase()} are in this study, so some game numbers are missing.`} Tick Save to put a draft on the coach brief below, which you can print. Press a count on a card to see only its drafts.</p>
+ <p class="muted">${historyMode ? 'Use the series, game ID and date to find the source draft.' : 'A study holds games of one event, one patch, the same five players and one pick order, so game numbers can be missing.'} Tick Save to put a draft on the coach brief below, which you can print. Press a count on a card to see only its drafts.</p>
  <div class="tableWrap"><table><thead><tr><th>Game</th><th>Side</th><th>${esc(c.pair[0])}</th><th>${esc(c.pair[1])}</th><th>Save</th></tr></thead><tbody>${filtered.map((r) => `<tr><th scope="row" class="match-ref">${esc(stamp(r))}</th><td>${esc(r.side)}</td>${r.outcomes.map(([k, why]) => `<td><strong class="label ${k}">${names[k]}</strong><small>${esc(detailText(why))}</small></td>`).join('')}<td><label class="pin"><input id="pick-${r.s}-${r.n}" type="checkbox" aria-label="Save ${esc(stamp(r))}" data-save="${pinKey(r)}" ${pinned.has(pinKey(r)) ? 'checked' : ''}></label></td></tr>`).join('')}</tbody></table></div>${!filtered.length ? `<div class="empty"><p>No drafts match ${esc(filter.label)} in ${scopeName}.</p><button id="clear-filter" data-type="all">Show all outcomes</button></div>` : ''}
  </section>
  <div class="ledger-end"><button id="back-to-tickets">Return to comparison</button><span>${pinnedRows.length} saved in ${scopeName}</span></div>
