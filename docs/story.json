@@ -11,7 +11,7 @@
   },
   "said": {
     "who": "Passed at Pick is for League coaches",
-    "problem": "A raw pick rate hides whether a champion was open",
+    "problem": "A raw pick rate hides that.",
     "why": "Fearless Draft bars a champion once it is used in a series"
   },
   "setting": "A coach's desk before a series: the next opponent, its real drafts, and what is still open in each game",
@@ -22,67 +22,67 @@
     },
     {
       "thing": "the table of one team with its headline finding",
-      "at": "0:09"
+      "at": "0:10"
     },
     {
       "thing": "the 13 drafts behind a number",
-      "at": "0:37"
+      "at": "0:39"
     },
     {
       "thing": "the team picker and the filters",
-      "at": "1:02"
+      "at": "1:05"
     },
     {
       "thing": "the Fearless view of three parts of a series",
-      "at": "1:11"
+      "at": "1:14"
     },
     {
       "thing": "the list of champions that rivals leave open",
-      "at": "1:34"
+      "at": "1:36"
     },
     {
       "thing": "the claim check with both lists of drafts",
-      "at": "1:41"
+      "at": "1:43"
     },
     {
       "thing": "the pair study",
-      "at": "1:49"
+      "at": "1:51"
     }
   ],
   "full_use": [
     {
       "step": "read the finding for the next opponent",
-      "at": "0:18"
+      "at": "0:21"
     },
     {
       "step": "open the drafts behind a number",
-      "at": "0:37"
+      "at": "0:39"
     },
     {
       "step": "switch to another team and pick order",
-      "at": "1:02"
+      "at": "1:05"
     },
     {
       "step": "see what an opponent turns to in Games 4 and 5",
-      "at": "1:17"
+      "at": "1:20"
     },
     {
       "step": "find what rivals forget to ban",
-      "at": "1:34"
+      "at": "1:36"
     },
     {
       "step": "check a claim before a ban",
-      "at": "1:41"
+      "at": "1:43"
     },
     {
       "step": "ask about two champions at once",
-      "at": "1:49"
+      "at": "1:51"
     }
   ],
   "real_data": {
     "what": "745 League series of the GRID starter data, 2025 and 2026: 1,709 complete drafts, as counts only",
     "source": "https://github.com/cloud9esports/stl-hackathon-2026-grid-starter",
-    "at": "0:09"
+    "at": "0:10"
   },
   "outside_check": {
     "answer_by": "Leaguepedia editors (a public wiki)",
