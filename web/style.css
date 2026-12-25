@@ -66,6 +66,10 @@ select option {
 select {
   contain: paint;
 }
+/* Safari on a Mac ignores the inner space and the smallest height of a list. Only a set height counts there */
+select {
+  height: 45px;
+}
 button:not(:disabled):hover,
 select:hover {
   border-color: currentColor;
@@ -76,6 +80,10 @@ button:active {
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 4px;
+}
+/* After a press of a mouse or a finger only a text box shows the frame. The script marks such a press */
+[data-hand] :not(input, textarea):focus-visible {
+  outline: none;
 }
 button.primary,
 button[aria-pressed='true'] {

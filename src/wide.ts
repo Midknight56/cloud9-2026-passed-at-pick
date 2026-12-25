@@ -618,6 +618,12 @@ function render(activeId?: string): void {
   if (activeId) document.getElementById(activeId)?.focus({ preventScroll: true })
 }
 
+// Safari gives no focus to a button that a mouse or a finger presses. The part that gets the focus next then shows a frame, as if a key
+// had moved there. So after such a press the frames wait for the next key.
+for (const sign of ['pointerdown', 'keydown']) {
+  addEventListener(sign, () => document.documentElement.toggleAttribute('data-hand', sign === 'pointerdown'), true)
+}
+
 root.addEventListener('click', (event) => {
   const target = event.target
   if (!(target instanceof Element)) return

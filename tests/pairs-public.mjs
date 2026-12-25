@@ -136,6 +136,18 @@ try {
     await page.setViewportSize({ width, height: 950 })
     const [link, brand] = await page.locator('.pair-back a, .brand').evaluateAll((parts) => parts.map((part) => part.getBoundingClientRect().left))
     assert.ok(link >= 16 && Math.abs(link - brand) <= 1, `at ${width} px the link starts at ${link}, the page at ${brand}`)
+    // Safari on a Mac gives a list no inner space and lets it be 18 pixels high. Only a set height counts there. This puts that rule on the page and takes it off again.
+    const lists = await page.evaluate(() => {
+      const heights = () => [...document.querySelectorAll('select')].filter((list) => list.checkVisibility()).map((list) => `${list.id} ${Math.round(list.getBoundingClientRect().height)}`)
+      const rule = new CSSStyleSheet(), before = heights(), sheets = [...document.adoptedStyleSheets]
+      rule.replaceSync('select { min-height: 18px !important; padding: 0 !important; line-height: normal !important }')
+      document.adoptedStyleSheets = [...sheets, rule]
+      const after = heights()
+      document.adoptedStyleSheets = sheets
+      return { before, after }
+    })
+    assert.ok(lists.before.length > 0, `at ${width} px there are lists to measure`)
+    assert.deepEqual(lists.after, lists.before, `at ${width} px each list keeps its height in Safari on a Mac`)
     // The page is never wider than the screen. Safari counts the hidden end of a long choice as page width, unless the list paints only inside its own box
     const room = await page.evaluate(() => ({ sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, open: [...document.querySelectorAll('select')].filter((list) => !/paint|strict|content/.test(getComputedStyle(list).contain)).map((list) => list.id) }))
     assert.deepEqual(room, { sideways: 0, open: [] }, `at ${width} px nothing makes the page wider, and each list paints only inside its own box`)

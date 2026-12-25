@@ -93,6 +93,24 @@ async function waitForScreen(page) {
   }, null, { timeout: 10000 })
 }
 
+// Safari gives no focus to a button that a mouse presses. This does the same. The part that gets the focus next shows no frame then, and a key brings the frame back.
+async function checkFrames(browser, address, press, first, second) {
+  const page = await browser.newPage()
+  await page.goto(address)
+  await page.waitForSelector(press)
+  await page.evaluate(() => document.addEventListener('mousedown', (event) => event.preventDefault(), true))
+  const frame = async () => {
+    // A dialog gives the focus back a moment after it closes
+    await page.waitForFunction(() => document.activeElement !== document.body)
+    return page.evaluate(() => `${document.activeElement.id || document.activeElement.classList[0]} ${getComputedStyle(document.activeElement).outlineStyle}`)
+  }
+  await page.locator(press).first().click()
+  equal(await frame(), first, 'a mouse press leaves no frame in Safari')
+  await page.keyboard.press('Enter')
+  equal(await frame(), second, 'a key brings the frame back')
+  await page.close()
+}
+
 async function checkPageRules(page, view) {
   const text = await page.locator('body').innerText()
   check(!/invented|practice|sample|demo|simulated/i.test(text), `${view} visible text has no prohibited words`)
@@ -135,6 +153,18 @@ async function checkPageRules(page, view) {
     }
   })
   check(mobile.width <= 390, `${view} page scroll width is ${mobile.width}`)
+  // Safari on a Mac gives a list no inner space and lets it be 18 pixels high. Only a set height counts there. This puts that rule on the page and takes it off again.
+  const lists = await page.evaluate(() => {
+    const heights = () => [...document.querySelectorAll('select')].filter((list) => list.checkVisibility()).map((list) => `${list.id || 'list'} ${Math.round(list.getBoundingClientRect().height)}`)
+    const rule = new CSSStyleSheet(), before = heights(), sheets = [...document.adoptedStyleSheets]
+    rule.replaceSync('select { min-height: 18px !important; padding: 0 !important; line-height: normal !important }')
+    document.adoptedStyleSheets = [...sheets, rule]
+    const after = heights()
+    document.adoptedStyleSheets = sheets
+    return { before, after }
+  })
+  check(lists.before.length > 0, `${view} has lists to measure`)
+  deepEqual(lists.after, lists.before, `${view} lists keep their height in Safari on a Mac`)
   equal(await page.evaluate(() => [...document.querySelectorAll('select')].filter((list) => !/paint|strict|content/.test(getComputedStyle(list).contain)).length), 0, `${view} lists paint only inside their own boxes, so a long choice cannot widen the page in Safari`)
   check(mobile.buttons.every((button) => button.height >= 44), `${view} visible buttons are at least 44 pixels tall`)
   deepEqual(mobile.overlaps, [], `${view} visible buttons do not overlap within a row`)
@@ -421,6 +451,8 @@ try {
   const pairLink = page.getByRole('link', { name: 'Pair study', exact: true })
   equal(await pairLink.getAttribute('href'), '/pairs.html', 'Pair study remains a normal link')
   equal((await fetch(`${url}/pairs.html`)).status, 200, 'Pair study page is served')
+  await checkFrames(browser, `${url}/?league=LCS&year=2026&team=Team%20Liquid%20Alienware`, '.metric-button', 'ledger-close none', 'metric-button solid')
+  await checkFrames(browser, `${url}/pairs.html`, '#change', 'change none', 'change solid')
   await page.goto(`${url}/?league=LCS&view=unknown&year=2026&team=Team%20Liquid%20Alienware`)
   await waitForScreen(page)
   equal(await page.locator('nav[aria-label="Main navigation"] a[aria-current="page"]').innerText(), 'Table', 'unknown view falls back to Table')
