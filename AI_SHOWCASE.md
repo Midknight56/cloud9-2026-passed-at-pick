@@ -36,4 +36,4 @@ PyCharm and WebStorm ran headless on the same Contest profile. The first PyCharm
 
 ## Limits
 
-These checks show that the software does what its tests say. They do not show that a coach saves time or that a decision improves a result. The outside check compared 10 drafts with the public Leaguepedia record and all 10 matched on picks, bans, sides and winner.
+These checks show that the software does what its tests say. They do not show that a coach saves time or that a decision improves a result. The outside check compared 419 drafts with the public Leaguepedia record and all 419 matched on picks, bans, sides and winner.

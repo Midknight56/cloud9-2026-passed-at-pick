@@ -42,10 +42,10 @@
   #story .last strong { display: block; color: var(--ink); font: 900 56px/1 var(--serif) }
   #story .last p { margin-top: 12px }
 
-  /* the outside check: ten drafts, six things each */
+  /* the outside check: ten of all the drafts, five things each */
   #outside .sum { position: absolute; left: 70px; top: 62px; width: 400px }
   #outside .sum strong { display: block; margin: 26px 0 20px; color: var(--accent); font: 900 170px/.86 var(--serif); letter-spacing: -.03em }
-  #outside .sum strong small { color: var(--ink); font: 900 58px/1 var(--serif); letter-spacing: 0 }
+  #outside .sum strong small { display: block; margin-top: 16px; color: var(--ink); font: 900 58px/1 var(--serif); letter-spacing: 0 }
   #outside .sum p { margin: 0 0 20px; color: var(--ink); font: 700 26px/1.32 var(--sans) }
   #outside .sum p.quiet { color: var(--quiet); font: 500 20px/1.45 var(--sans) }
   #outside table { position: absolute; right: 60px; top: 48px; width: 868px; min-width: 0; table-layout: fixed; border-collapse: separate; padding: 10px 22px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); border-spacing: 0; color: var(--ink); font: 700 19px/1.2 var(--sans) }
@@ -105,10 +105,10 @@
   <div class="sum">
     <p class="kick in">Checked against a record that others wrote</p>
     <strong class="in" style="--at:.2s"><span id="count"></span><small> of <span id="all"></span></small></strong>
-    <p class="in" style="--at:.4s">drafts equal the public Leaguepedia record.</p>
+    <p class="in" style="--at:.4s">drafts equal the public Leaguepedia record: bans, picks and winner.</p>
     <p class="quiet in" style="--at:3.6s">Two programs, one in Python and one in TypeScript, count the 11,231 rows of the tables. They agree.</p>
   </div>
-  <table><thead><tr class="in"><th>LCS and LEC games of 2026</th><th>Blue bans</th><th>Red bans</th><th>Blue picks</th><th>Red picks</th><th>First pick</th><th>Winner</th></tr></thead><tbody id="rows"></tbody></table>
+  <table><thead><tr class="in"><th>Ten of them, LCS and LEC 2026</th><th>Blue bans</th><th>Red bans</th><th>Blue picks</th><th>Red picks</th><th>Winner</th></tr></thead><tbody id="rows"></tbody></table>
 </section>
 
 <section class="scene" id="tools">
@@ -146,12 +146,12 @@
       `<div class="last in" style="--at:3.7s"><h2>Game 5</h2><div class="pic"><img src="/c-drmundo.webp" alt=""><i class="ring" style="--at:4.2s"></i></div><div><strong>Dr. Mundo</strong><p class="quiet"><b>Never practiced</b> since the remake of 2021.<br>T1's jungler Oner read the abilities during the draft.<br>T1 won the series, 3 to 2.</p></div></div>`
   }
   if (scene === 'outside') {
-    const rows = (await text('/docs/OUTSIDE-CHECK.md')).split('\n').filter((l) => /^\| 2026/.test(l)).map((l) => l.split('|').map((c) => c.trim()))
+    const report = await text('/docs/OUTSIDE-CHECK.md'), rows = report.split('\n').filter((l) => /^\| 2026/.test(l)).map((l) => l.split('|').map((c) => c.trim()))
     $('rows').innerHTML = rows.map((r, i) => { const [, date, teams, game] = r[1].match(/^(\S+) (.+) game (\d)$/)
-      if (r[4] !== '6 of 6') throw new Error('not equal: ' + r[1])
+      if (r[4] !== '5 of 5') throw new Error('not equal: ' + r[1])
       const day = new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
-      return `<tr class="in" style="--at:${(.6 + i * .24).toFixed(2)}s"><td>${teams}<span>Game ${game}, ${day}</span></td>${'<td><i>&#10003;</i></td>'.repeat(6)}</tr>` }).join('')
-    $('count').textContent = $('all').textContent = rows.length
+      return `<tr class="in" style="--at:${(.6 + i * .24).toFixed(2)}s"><td>${teams}<span>Game ${game}, ${day}</span></td>${'<td><i>&#10003;</i></td>'.repeat(5)}</tr>` }).join('')
+    ;[$('count').textContent, $('all').textContent] = report.match(/^Result: (\d+) of (\d+)/m).slice(1)
   }
   if (scene === 'tools') {
     const log = (await text('/docs/JETBRAINS-LOG.md')).split('\n').filter((l) => l.startsWith('| 2026')), ins = await text('/docs/film/inspections.txt')

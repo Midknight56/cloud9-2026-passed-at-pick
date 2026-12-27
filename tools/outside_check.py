@@ -1,9 +1,10 @@
-"""Compare 10 drafts with the public Leaguepedia record and write docs/OUTSIDE-CHECK.md.
+"""Compare every LCS and LEC draft of 2026 with the public Leaguepedia record and write docs/OUTSIDE-CHECK.md.
 
 Run: python tools/outside_check.py   (needs a network connection, reads public-data/drafts.json)
 The public record is Leaguepedia's PicksAndBansS7 table, read through its Cargo API.
 """
 
+import datetime
 import hashlib
 import json
 import re
@@ -11,6 +12,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+from collections import Counter
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -89,15 +91,14 @@ def main():
             )
             public[champs] = row
     ours = sorted(our_games(data), key=lambda g: hashlib.sha256(g["id"].encode()).hexdigest())
-    lines, matched, checked = [], 0, 0
+    lines, faults, other_order, matched, checked = [], [], [], 0, 0
+    events, equal = Counter(), Counter()
     for game in ours:
-        if checked == 10:
-            break
         champs = frozenset(key(c) for side in "br" for c in game["bans"][side] + game["picks"][side])
         row = public.get(champs)
         checked += 1
         if row is None:
-            lines.append(f'| {game["id"]} | not found | no game with these 20 champions | 0 of 6 |')
+            faults.append(f'- {game["id"]}: no game with these 20 champions in the public record')
             continue
         # The wiki lists teams in match order. SwitchedSides "1" means Team1 played red in this game.
         blue, red = ("2", "1") if row.get("SwitchedSides") == "1" else ("1", "2")
@@ -106,7 +107,6 @@ def main():
             "bans red": [key(row[f"Team{red}Ban{n}"]) for n in range(1, 6)],
             "picks blue": sorted(key(row[f"Team{blue}Pick{n}"]) for n in range(1, 6)),
             "picks red": sorted(key(row[f"Team{red}Pick{n}"]) for n in range(1, 6)),
-            "first pick blue": key(row[f"Team{blue}Pick1"]),
             "winner": "b" if row["Winner"] == blue else "r",
         }
         have = {
@@ -114,36 +114,56 @@ def main():
             "bans red": [key(c) for c in game["bans"]["r"]],
             "picks blue": sorted(key(c) for c in game["picks"]["b"]),
             "picks red": sorted(key(c) for c in game["picks"]["r"]),
-            "first pick blue": key(game["picks"]["b"][0]),
             "winner": game["winner"],
         }
         ok = [name for name in want if want[name] == have[name]]
         bad = [name for name in want if want[name] != have[name]]
         matched += not bad
+        if key(row[f"Team{blue}Pick1"]) != key(game["picks"]["b"][0]):
+            other_order.append(game["id"])
+        events[row["OverviewPage"]] += 1
+        equal[row["OverviewPage"]] += not bad
+        if bad:
+            faults.append(f'- {game["id"]}: differs in {", ".join(bad)}')
+        if len(lines) == 10:
+            continue
         page = "https://lol.fandom.com/wiki/" + urllib.parse.quote(row["OverviewPage"].replace(" ", "_"), safe="/_")
         lines.append(
             f'| {game["id"]} | [{row["OverviewPage"]}]({page}) · {row["Team1"]} vs {row["Team2"]} | '
-            f'{"all 6 fields match" if not bad else "differs: " + ", ".join(bad)} | {len(ok)} of 6 |'
+            f'{"all 5 fields match" if not bad else "differs: " + ", ".join(bad)} | {len(ok)} of 5 |'
         )
+    read_on = datetime.date.fromtimestamp((REPO / "test-results" / "leaguepedia-LCS-2026.json").stat().st_mtime).isoformat()
     out = [
         "# Outside check",
         "",
         "Source: the public Leaguepedia record (table PicksAndBansS7, read through its Cargo API at https://lol.fandom.com/api.php). Written by someone else, not by this tool.",
         "",
-        "How the 10 games were picked: all 2026 LCS and LEC games in `public-data/drafts.json` (the LCS Promotion series are left out because the wiki pages used here do not cover them), sorted by a SHA-256 hash of the game name, first 10. No game was skipped.",
-        "A game matches when these 6 things are equal: the ban list of each side in order, the five picks of each side, the first pick of the blue side, and the winner.",
+        "Which games: every 2026 LCS and LEC game in `public-data/drafts.json` (the LCS Promotion series are left out because the wiki pages used here do not cover them). No game was skipped.",
+        "A game matches when these 5 things are equal: the ban list of each side in order, the five picks of each side, and the winner.",
         "",
-        f"Result: {matched} of {checked} games match on all 6 fields.",
+        f"Result: {matched} of {checked} games match on all 5 fields.",
+        "",
+        f"One more look, at the order of the picks: in {len(other_order)} games the record lists another blue champion first than the game's own feed does ({'; '.join(sorted(other_order))}). "
+        "The team table does not use this order: it needs only which champions were gone before the first turn of the team.",
+        "",
+        "| Event in the public record | Games compared | Equal on all 5 |",
+        "| --- | --- | --- |",
+        *[f"| {event} | {events[event]} | {equal[event]} |" for event in sorted(events)],
+        "",
+        "Games that differ: " + ("none." if not faults else ""),
+        *faults,
+        "",
+        "Ten of them with a link, so you can look by hand (the first ten by a SHA-256 hash of the game name):",
         "",
         "| Game in this tool | Public record | Result | Fields equal |",
         "| --- | --- | --- | --- |",
         *lines,
         "",
-        f"Checked on {__import__('datetime').date.today().isoformat()}. Run `python tools/outside_check.py` to repeat it.",
+        f"The public record was read on {read_on}. Run `python tools/outside_check.py` to repeat it.",
     ]
     (REPO / "docs" / "OUTSIDE-CHECK.md").write_text("\n".join(out) + "\n", encoding="utf-8")
     print(f"{matched} of {checked} match")
-    return 0 if checked == 10 and matched == 10 else 1
+    return 0 if checked and matched == checked else 1
 
 
 if __name__ == "__main__":

@@ -16,7 +16,7 @@ Team Liquid Alienware picked Orianna in 14% of its LCS 2026 games. When she was 
 
 **Quality of the Idea.** A missing choice and a choice the team declined answer different questions. Counting only the chances the team really had can reverse the raw order. The rule behind it stands in [the league's own post](https://lolesports.com/en-US/news/lol-esports-in-2025).
 
-**Presentation.** Open the page: the headline is the finding. Click `8 of 13` to see the 13 drafts, with 8 picked and 5 passed. The [outside check](docs/OUTSIDE-CHECK.md) compares 10 drafts with the public Leaguepedia record: 10 of 10 match.
+**Presentation.** Open the page: the headline is the finding. Click `8 of 13` to see the 13 drafts, with 8 picked and 5 passed. The [outside check](docs/OUTSIDE-CHECK.md) compares 419 LCS and LEC drafts of 2026 with the public Leaguepedia record: all 419 match.
 
 ## Try it
 

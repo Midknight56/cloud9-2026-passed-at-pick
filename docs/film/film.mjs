@@ -69,8 +69,8 @@ await beat('<b>Open</b> means: at this team\'s first turn, nobody had banned it,
 await beat('The table ranks champions by the gap. Jarvan IV: 16 percent of games, <b>43 percent when open</b>.', async () => {
   await zoomOut(film, 400); await top(film, 500); await zoomTo(film, row('Jarvan IV', 1) + ' >> xpath=..', 1.5, 900, 0.4); await moveTo(film, row('Jarvan IV', 2), 600, 0, 14); await sleep(1.3); await moveTo(film, row('Jarvan IV', 3), 700, 0, 14)
 })
-await beat('Any team, first or second pick. <b>Cloud9 Kia</b> with first pick took Orianna in <b>6 of 11</b> chances.', async () => {
-  await zoomOut(film, 400); await choose(film, '#team', 'Cloud9 Kia', 700); await click(film, '#more-filters summary', { ms: 600 }); await choose(film, '#order', 'First pick', 600); await zoomTo(film, '.spot-rates', 1.4, 800, 0.42, 'left'); await moveTo(film, '.rate.open b', 600)
+await beat('Now Cloud9 Kia. Filter by <b>pick order</b>: with first pick, it took Orianna in <b>6 of 11</b> chances.', async () => {
+  await zoomOut(film, 400); await choose(film, '#team', 'Cloud9 Kia', 700); await click(film, '#more-filters summary', { ms: 600 }); await zoomTo(film, '#order', 1.5, 700, 0.5, 'left'); await choose(film, '#order', 'First pick', 600); await sleep(1.2); await zoomOut(film, 400); await zoomTo(film, '.spot-rates', 1.4, 800, 0.42, 'left'); await moveTo(film, '.rate.open b', 600)
 }, 9)
 await beat('Fearless Draft bars a champion once it is used in a series.', async () => {
   await openApp(film, base + '/', '#finding-headline'); await view('Fearless'); await sleep(0.8); await moveTo(film, '.fearless-column >> nth=0 >> li >> nth=0', 700, -40, 6)
@@ -82,7 +82,7 @@ await beat('Then they turn to <b>Lucian and Naafiri</b>.', async () => { await m
 await beat('Under-banned shows what rivals leave open. Shopify Rebellion took Rumble <b>6 of 10</b> times when it could.', async () => {
   await zoomOut(film, 400); await view('Under-banned'); await choose(film, '#team', 'Shopify Rebellion', 700); await zoomTo(film, '.under-banned-row', 1.35, 800, 0.55, 'left'); await moveTo(film, '.under-banned-row p >> nth=0', 600, 60, 4)
 })
-await beat('Check a claim before you spend a ban: they picked Rumble in 6 drafts, and <b>passed in 4</b>.', async () => {
+await beat('Check a claim before you spend a ban: they picked Rumble in 6 drafts, and passed in 4. You see <b>what came next</b>.', async () => {
   await zoomOut(film, 400); await view('Check a claim'); await moveTo(film, '.claim-ledger >> nth=0 >> tbody tr >> nth=5', 700); await sleep(1.2); await zoomTo(film, '.claim-ledger >> nth=1', 1.45, 900, 0.5); await moveTo(film, '.claim-ledger >> nth=1 >> tbody tr >> nth=3', 800)
 })
 await beat('The pair study asks about two champions at once. Xayah and Rakan were both open in only <b>2 of 8 games</b>.', async () => {
@@ -91,7 +91,7 @@ await beat('The pair study asks about two champions at once. Xayah and Rakan wer
 await beat('In the other six, the team had used both <b>in Game 1</b>. So that was no pass.', async () => {
   await zoomOut(film, 400); await show(film, '.ledger', 900, 30); await zoomTo(film, '.ledger tbody tr >> nth=2', 1.05, 700, 0.42, 'left'); await moveTo(film, '.ledger tbody tr >> nth=0 >> :nth-child(3)', 600); await moveTo(film, '.ledger tbody tr >> nth=3 >> :nth-child(4)', 1200)
 })
-await beat('We checked 10 drafts against the public <b>Leaguepedia</b> record. <b>All 10 match.</b>', async () => { await openScene(film, scene('outside')) }, 8.8)
+await beat('We checked <b>419</b> LCS and LEC drafts of 2026 against the public <b>Leaguepedia</b> record. <b>All 419 match.</b>', async () => { await openScene(film, scene('outside')) }, 8.8)
 await beat('<b>Junie</b> wrote 8 pieces, each from its own task file. <b>PyCharm</b> finds nothing in the counting code. Then <b>JetBrains Air</b> found three real faults.', async () => { await openScene(film, scene('tools')) }, 9.8)
 await beat('One of the three: Air pressed the 5 beside Orianna. The list showed 5 drafts, but its heading said <b>8 of 56 games</b>.', async () => { await openScene(film, scene('fault')) }, 10.8)
 await beat('The new test was red first. Now it is green, and the heading says <b>5 of 19 games</b>.', async () => { await openScene(film, scene('fault&fixed=1')) }, 8.4)

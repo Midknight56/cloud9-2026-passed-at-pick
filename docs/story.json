@@ -87,12 +87,12 @@
   "outside_check": {
     "answer_by": "Leaguepedia editors (a public wiki)",
     "source": "https://lol.fandom.com/wiki/LCS/2026_Season",
-    "total": 10,
-    "matched": 10,
+    "total": 419,
+    "matched": 419,
     "refused": 0,
     "wrong": 0,
-    "said": "We checked 10 drafts against the public Leaguepedia record",
+    "said": "We checked 419 LCS and LEC drafts of 2026 against the public Leaguepedia record",
     "proof": "docs/OUTSIDE-CHECK.md",
-    "extra": "Bans, picks, first pick and winner are equal in all 10 drafts."
+    "extra": "Bans, picks and winner are equal in all 419 drafts."
   }
 }
