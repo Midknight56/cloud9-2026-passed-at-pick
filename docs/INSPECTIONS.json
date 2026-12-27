@@ -461,5 +461,64 @@
         "count": 5
       }
     ]
+  },
+  {
+    "local_start": "2026-12-27T12:24:11-05:00",
+    "tool": "WebStorm",
+    "version": "2026.3.1",
+    "area": "src",
+    "completed": true,
+    "log_sha256": "4d5db14e0699dd04461fa15e44d7dc988b2f6a17335432e71559a861e824f319",
+    "reports": [
+      {
+        "inspection": "CssInvalidHtmlTagReference",
+        "lines": [
+          335,
+          336
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "CssInvalidPseudoSelector",
+        "lines": [
+          335,
+          336
+        ],
+        "count": 2
+      },
+      {
+        "inspection": "HtmlUnknownAttribute",
+        "lines": [
+          134,
+          177,
+          178,
+          179,
+          182,
+          183,
+          184,
+          260,
+          291,
+          324,
+          333,
+          479,
+          480,
+          481,
+          482,
+          504
+        ],
+        "count": 16
+      },
+      {
+        "inspection": "HtmlWrongAttributeValue",
+        "lines": [
+          355,
+          465,
+          483,
+          491,
+          493
+        ],
+        "count": 5
+      }
+    ]
   }
 ]

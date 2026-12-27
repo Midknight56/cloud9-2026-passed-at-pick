@@ -46,7 +46,7 @@
     },
     {
       "thing": "the pair study",
-      "at": "1:52"
+      "at": "1:54"
     }
   ],
   "full_use": [
@@ -76,7 +76,7 @@
     },
     {
       "step": "ask about two champions at once",
-      "at": "1:52"
+      "at": "1:54"
     }
   ],
   "real_data": {
@@ -91,7 +91,7 @@
     "matched": 419,
     "refused": 0,
     "wrong": 0,
-    "said": "We checked 419 LCS and LEC drafts of 2026 against the public Leaguepedia record",
+    "said": "We checked 419 drafts of 2026 against the public Leaguepedia record",
     "proof": "docs/OUTSIDE-CHECK.md",
     "extra": "Bans, picks and winner are equal in all 419 drafts."
   }

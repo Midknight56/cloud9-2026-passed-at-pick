@@ -91,7 +91,7 @@ await beat('The pair study asks about two champions at once. Xayah and Rakan wer
 await beat('In the other six, the team had used both <b>in Game 1</b>. So that was no pass.', async () => {
   await zoomOut(film, 400); await show(film, '.ledger', 900, 30); await zoomTo(film, '.ledger tbody tr >> nth=2', 1.05, 700, 0.42, 'left'); await moveTo(film, '.ledger tbody tr >> nth=0 >> :nth-child(3)', 600); await moveTo(film, '.ledger tbody tr >> nth=3 >> :nth-child(4)', 1200)
 })
-await beat('We checked <b>419</b> LCS and LEC drafts of 2026 against the public <b>Leaguepedia</b> record. <b>All 419 match.</b>', async () => { await openScene(film, scene('outside')) }, 8.8)
+await beat('We checked <b>419 drafts</b> of 2026 against the public <b>Leaguepedia</b> record. <b>All 419 match.</b>', async () => { await openScene(film, scene('outside')) }, 8.8)
 await beat('<b>Junie</b> wrote 8 pieces, each from its own task file. <b>PyCharm</b> finds nothing in the counting code. Then <b>JetBrains Air</b> found three real faults.', async () => { await openScene(film, scene('tools')) }, 9.8)
 await beat('One of the three: Air pressed the 5 beside Orianna. The list showed 5 drafts, but its heading said <b>8 of 56 games</b>.', async () => { await openScene(film, scene('fault')) }, 10.8)
 await beat('The new test was red first. Now it is green, and the heading says <b>5 of 19 games</b>.', async () => { await openScene(film, scene('fault&fixed=1')) }, 8.4)
