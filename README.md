@@ -20,6 +20,8 @@ Team Liquid Alienware picked Orianna in 14% of its LCS 2026 games. When she was 
 
 ## Try it
 
+**Live page:** <https://passed-at-pick.pages.dev/> (no login). **Film, 2:58:** <https://youtu.be/4RPDrMkaGvA>. **Download:** <https://github.com/Midknight56/cloud9-2026-passed-at-pick/releases/latest>
+
 You need Python 3.12 and Node.js 24.
 
 ```powershell
