@@ -232,6 +232,31 @@ try {
     if (width >= 360 && width <= 430) check(seen.team < 844, `the champion with the biggest gap is on the first screen of a phone ${width} pixels wide, measured ${seen.team}`)
     await small.close()
   }
+  // The games behind a number and the games of a claim: on a phone each game is a block with its names, so the result is in view.
+  const games = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', hasTouch: true })
+  for (const width of [320, 360, 390, 430, 640, 768, 899]) {
+    await games.setViewportSize({ width, height: 844 })
+    for (const where of ['claim', 'table']) {
+      await games.goto(`${url}/?view=${where}`)
+      await games.locator('#finding-headline').waitFor()
+      if (where === 'table') await games.locator('#table-wrap .metric-button').first().click()
+      const seen = await games.evaluate(async (where) => {
+        await document.fonts.ready
+        return [...document.querySelectorAll(where === 'table' ? '#ledger .ledger-wrap' : '.claim-table-wrap')].map((box) => {
+          const area = box.getBoundingClientRect()
+          const cells = [...box.querySelectorAll('tbody td')]
+          return {
+            sideways: box.scrollWidth - box.clientWidth,
+            outside: cells.filter((cell) => { const text = document.createRange(); text.selectNodeContents(cell); return [...text.getClientRects()].some((line) => line.right > area.right + 1 || line.left < area.left - 1) }).length,
+            names: [...box.querySelectorAll('tbody tr:first-child td')].map((cell) => getComputedStyle(cell, '::before').content.replaceAll('"', '')).join(', '),
+          }
+        })
+      }, where)
+      const six = 'Date, Against, Game, Side, Pick order, Result'
+      deepEqual(seen, (where === 'table' ? [`${six}, This champion`] : [six, `${six}, What came next`]).map((names) => ({ sideways: 0, outside: 0, names })), `every game of the ${where} view shows its result at ${width} pixels wide`)
+    }
+  }
+  await games.close()
   // The main count stays on one line: in the headline, in a checked claim and in the title of the drafts behind a number.
   const torn = []
   for (const width of [320, 360, 390, 768, 900, 1024, 1366, 1440, 1920]) {

@@ -257,7 +257,7 @@ function screenMarkup(): string {
     <header class="site-header">
       <a class="brand" href="/" aria-label="Passed at Pick home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="6" width="30" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="3"/><rect x="5" y="17" width="30" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="3"/><rect x="5" y="28" width="20" height="6" rx="2" fill="none" stroke="currentColor" stroke-width="3"/></svg><span>Passed at Pick</span></a>
       <p class="context"><strong>${escapeHtml(filters.team)}</strong><i aria-hidden="true">&#9656;</i><span>${escapeHtml(filters.league)} ${filters.year}</span><i aria-hidden="true">&#9656;</i><span>${table.games} games</span></p>
-      <nav aria-label="Main navigation">${links.map((link) => `<a href="/?${queryForView(link.view)}"${view === link.view ? ' aria-current="page"' : ''}>${link.label}</a>`).join('')}<a href="/pairs.html?team=${encodeURIComponent(filters.team)}">Pair study</a></nav>
+      <nav aria-label="Main navigation">${links.map((link) => `<a href="/?${queryForView(link.view)}"${view === link.view ? ' aria-current="page"' : ''}>${link.label}</a>`).join('')}<a href="/pairs.html?${queryForView(view)}">Pair study</a></nav>
     </header>
     ${controlMarkup()}
     ${body}
@@ -425,21 +425,27 @@ function underBannedMarkup(table: TeamTable): string {
   return `<section class="under-banned-view" aria-label="Under-banned champions"><ol class="under-banned-list">${items}</ol></section>`
 }
 
+// One game of a list. On a phone each game is a block, and the names stand beside its values.
+function gameRow(entry: GameEntry, last?: [name: string, value: string]): string {
+  const values: [string, string][] = [
+    ['Date', escapeHtml(entry.date)],
+    ['Against', escapeHtml(entry.opponent)],
+    ['Game', String(entry.number)],
+    ['Side', entry.side === 'b' ? 'Blue' : 'Red'],
+    ['Pick order', entry.order === 'first' ? 'First pick' : 'Second pick'],
+    ['Result', entry.result === 'W' ? 'Win' : entry.result === 'L' ? 'Loss' : 'Not recorded'],
+  ]
+  if (last) values.push(last)
+  return `<tr role="row">${values.map(([name, value]) => `<td role="cell" data-label="${name}">${value}</td>`).join('')}</tr>`
+}
+
 function claimLedgerMarkup(table: TeamTable, champion: string, measure: 'picks' | 'passed', title: string): string {
   const entries = draftsBehind(table, champion, measure)
   const headingId = measure === 'picks' ? 'picked-in-heading' : 'passed-in-heading'
-  const rows = entries.map((entry) => `<tr>
-    <td>${escapeHtml(entry.date)}</td>
-    <td>${escapeHtml(entry.opponent)}</td>
-    <td>${entry.number}</td>
-    <td>${entry.side === 'b' ? 'Blue' : 'Red'}</td>
-    <td>${entry.order === 'first' ? 'First pick' : 'Second pick'}</td>
-    <td>${entry.result === 'W' ? 'Win' : entry.result === 'L' ? 'Loss' : 'Not recorded'}</td>${measure === 'passed' ? `
-    <td>${whatNext(drafts, entry, champion)}</td>` : ''}
-  </tr>`).join('')
+  const rows = entries.map((entry) => gameRow(entry, measure === 'passed' ? ['What came next', whatNext(drafts, entry, champion)] : undefined)).join('')
   return `<section class="claim-ledger">
     <h2 id="${headingId}">${title}</h2>
-    <div class="claim-table-wrap" role="region" aria-label="${title} games" tabindex="0"><table aria-labelledby="${headingId}">
+    <div class="claim-table-wrap" role="region" aria-label="${title} games" tabindex="0"><table role="table" class="game-list" aria-labelledby="${headingId}">
       <caption class="visually-hidden">${title}</caption>
       <thead><tr><th scope="col">Date</th><th scope="col">Against</th><th scope="col">Game</th><th scope="col">Side</th><th scope="col">Pick order</th><th scope="col">Result</th>${measure === 'passed' ? '<th scope="col">What came next</th>' : ''}</tr></thead>
       <tbody>${rows || '<tr><td class="empty-row" colspan="7">No games in this filter.</td></tr>'}</tbody>
@@ -515,15 +521,7 @@ function showLedger(button: HTMLButtonElement): void {
         ? `Banned against them in ${countOf(row.bannedAgainst, 'game')}`
         : `Banned by them in ${countOf(row.bannedBy, 'game')}`
   ledgerTitle.innerHTML = keepWhole(escapeHtml(`${filters.team} · ${champion} · ${label}${bucketLabel}`))
-  ledgerBody.innerHTML = entries.map((entry) => `<tr>
-    <td>${entry.date}</td>
-    <td>${escapeHtml(entry.opponent)}</td>
-    <td>${entry.number}</td>
-    <td>${entry.side === 'b' ? 'Blue' : 'Red'}</td>
-    <td>${entry.order === 'first' ? 'First pick' : 'Second pick'}</td>
-    <td>${entry.result === 'W' ? 'Win' : entry.result === 'L' ? 'Loss' : 'Not recorded'}</td>
-    <td>${stateFor(entry, champion, measure)}</td>
-  </tr>`).join('')
+  ledgerBody.innerHTML = entries.map((entry) => gameRow(entry, ['This champion', stateFor(entry, champion, measure)])).join('')
   returnFocus = button
   ledger.showModal()
   ledgerClose.focus()

@@ -258,6 +258,21 @@ footer { width: 100%; max-width: 1920px; margin: 0 auto; padding: 16px clamp(14p
   #table-wrap tbody .none { display: grid; align-items: center; min-height: 44px; padding: 0; }
   #table-wrap .bar-cell .bar { left: 0; max-width: 100%; }
 }
+/* the games behind a number: on a phone each game is a block too, so its result is in view */
+@media screen and (max-width: 899px) {
+  .ledger-wrap .game-list, .claim-table-wrap .game-list { display: block; min-width: 0; }
+  .game-list tbody { display: block; }
+  .game-list thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .game-list tbody tr { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .claim-table-wrap .game-list tbody tr { padding-inline: 12px; }
+  .game-list tbody td { grid-column: span 4; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+  .game-list tbody td:nth-child(2) { grid-column: span 6; }
+  .game-list tbody td:nth-child(3) { grid-column: span 2; }
+  .game-list tbody td:nth-child(7) { grid-column: 1 / -1; font-weight: 700; }
+  .game-list tbody td::before { content: attr(data-label); display: block; color: var(--quiet); font: 700 .78rem/1.2 var(--sans); }
+  .game-list tbody .empty-row { grid-column: 1 / -1; }
+  .game-list tbody .empty-row::before { content: none; }
+}
 @media screen and (max-width: 340px) {
   #table-wrap tbody tr { column-gap: 4px; }
   #table-wrap tbody .metric-button, #table-wrap tbody .none { font-size: .88rem; }

@@ -108,9 +108,17 @@ async function boot() {
         report = d.report ?? {};
         const query = new URLSearchParams(location.search);
         const param = Number(query.get('case'));
-        // The table links here with its team. A team with no study gets the first one.
-        const ofTeam = Math.max(0, cards.findIndex((card) => card.team === query.get('team')));
+        // The table links here with its team and its filters. A team with no study gets the first one, and the page says so.
+        const team = query.get('team');
+        const found = cards.findIndex((card) => card.team === team);
+        const ofTeam = Math.max(0, found);
+        if (team && found < 0 && !query.has('case'))
+            withoutStudy = team;
         ix = query.has('case') ? Number.isInteger(param) && param >= 0 && param < cards.length ? param : 0 : ofTeam;
+        query.delete('case');
+        const back = document.querySelector('.pair-back a');
+        if (back && team)
+            back.href = '/?' + query.toString().replace(/\+/g, '%20');
         render();
     }
     catch {
@@ -119,11 +127,19 @@ async function boot() {
 }
 function saveRoute() {
     const u = new URL(location.href);
-    u.search = '';
     u.hash = '';
-    if (ix)
+    u.searchParams.delete('case');
+    if (ix || u.search)
         u.searchParams.set('case', String(ix));
     history.replaceState({}, '', u);
+}
+let withoutStudy = '';
+function noStudyNote() {
+    if (!withoutStudy)
+        return '';
+    const teams = [...new Set(cards.map((card) => card.team))];
+    const list = teams.length > 1 ? teams.slice(0, -1).join(', ') + ' and ' + teams.at(-1) : teams[0] || '';
+    return `<p class="warning screen-only" id="no-study">There is no pair study of ${esc(withoutStudy)}. The studies cover ${esc(list)}.</p>`;
 }
 let verifying = false;
 async function refreshPermission() {
@@ -462,7 +478,7 @@ function render() {
         ? `Game 2 only in this ${publicMode ? 'study' : 'fixture'}` : ['All games', 'Game 1', 'Games 2–5'][scope];
     feedback.textContent = [c.team, scopeName, conditional ? 'Open turns' : 'All games of this study',
         filter.label, filtered.length + ' of ' + gamesText(summary.games), pinnedRows.length + ' saved in scope'].join('. ');
-    root.innerHTML = `<header><div class="brand"><img src="/mark.svg" alt="">Passed at Pick</div>${notice()}<button id="reset">Start again</button></header>
+    root.innerHTML = `<header><div class="brand"><img src="/mark.svg" alt="">Passed at Pick</div>${notice()}<button id="reset">Start again</button></header>${noStudyNote()}
  <div class="toolbar"><label><small>Opponent and champion pair</small><select id="study">${cards.map((c, i) => option(i, studyLabel(c, i), ix)).join('')}</select></label><div class="row">${['All games', 'Game 1', 'Games 2–5'].map((v, i) => `<button class="switch" id="s${i}" data-scope="${i}" aria-pressed="${scope === i}">${v}</button>`).join('')}</div></div>
  <div class="hero"><div><div class="eyebrow">${esc(eventName(c.event))} · ${esc(c.role)} · ${esc(patchName(c.patch))}</div><h1>Did they pass or lose access?</h1>${historyMode ? `<b>Study ${ix + 1} · Observed removals only</b>` : ''}
  <p>${esc(c.team)} · Same ${c.roster}-player roster · ${esc(c.dates.join(' to '))}</p></div><span aria-hidden="true" class="dispenser"></span><button id="change" aria-pressed="${conditional}">${conditional ? 'Count all games of this study' : 'Count open turns only'}</button></div>
@@ -489,6 +505,7 @@ function render() {
 }
 function reset(i) {
     ix = i;
+    withoutStudy = '';
     scope = 0;
     conditional = false;
     active = 'all';
