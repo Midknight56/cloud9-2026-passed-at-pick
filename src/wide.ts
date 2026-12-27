@@ -16,6 +16,7 @@ import {
   teamsIn,
   underBanned,
   underBannedTeams,
+  whatNext,
   type Drafts,
   type Filters,
   type GameEntry,
@@ -433,14 +434,15 @@ function claimLedgerMarkup(table: TeamTable, champion: string, measure: 'picks' 
     <td>${entry.number}</td>
     <td>${entry.side === 'b' ? 'Blue' : 'Red'}</td>
     <td>${entry.order === 'first' ? 'First pick' : 'Second pick'}</td>
-    <td>${entry.result === 'W' ? 'Win' : entry.result === 'L' ? 'Loss' : 'Not recorded'}</td>
+    <td>${entry.result === 'W' ? 'Win' : entry.result === 'L' ? 'Loss' : 'Not recorded'}</td>${measure === 'passed' ? `
+    <td>${whatNext(drafts, entry, champion)}</td>` : ''}
   </tr>`).join('')
   return `<section class="claim-ledger">
     <h2 id="${headingId}">${title}</h2>
     <div class="claim-table-wrap" role="region" aria-label="${title} games" tabindex="0"><table aria-labelledby="${headingId}">
       <caption class="visually-hidden">${title}</caption>
-      <thead><tr><th scope="col">Date</th><th scope="col">Against</th><th scope="col">Game</th><th scope="col">Side</th><th scope="col">Pick order</th><th scope="col">Result</th></tr></thead>
-      <tbody>${rows || '<tr><td class="empty-row" colspan="6">No games in this filter.</td></tr>'}</tbody>
+      <thead><tr><th scope="col">Date</th><th scope="col">Against</th><th scope="col">Game</th><th scope="col">Side</th><th scope="col">Pick order</th><th scope="col">Result</th>${measure === 'passed' ? '<th scope="col">What came next</th>' : ''}</tr></thead>
+      <tbody>${rows || '<tr><td class="empty-row" colspan="7">No games in this filter.</td></tr>'}</tbody>
     </table></div>
   </section>`
 }
@@ -489,7 +491,7 @@ function viewMarkup(table: TeamTable): string {
 }
 
 function stateFor(entry: GameEntry, champion: string, measure: Measure): string {
-  if (measure === 'open') return entry.picked.includes(champion) ? 'Picked' : 'Passed'
+  if (measure === 'open') return entry.picked.includes(champion) ? 'Picked' : `Passed. ${whatNext(drafts, entry, champion)}`
   if (measure === 'picks') return 'Picked'
   if (measure === 'bannedAgainst' || measure === 'bannedBy') return 'Banned'
   return 'Closed'

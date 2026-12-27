@@ -448,6 +448,16 @@ export function claim(table, champion) {
         passed: row.open - row.picks,
     };
 }
+// A pass is no answer alone: did the rival take the champion, or did nobody want it?
+export function whatNext(drafts, entry, champion) {
+    const game = drafts.games[entry.index];
+    const at = game.a.findIndex((index) => drafts.champions[index] === champion);
+    if (at < 0)
+        return 'Nobody took it';
+    if (game.k[at] === 'p')
+        return 'Rival picked it';
+    return game.o[at] === entry.side ? 'They banned it' : 'Rival banned it';
+}
 export function draftsBehind(table, champion, measure) {
     if (!table.rows.some((row) => row.champion === champion))
         return [];

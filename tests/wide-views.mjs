@@ -222,6 +222,9 @@ try {
   equal(await page.locator('.claim-passed').innerText(), 'Passed 5 times when open', 'claim reports passed total')
   equal(await page.locator('.claim-ledger').filter({ hasText: 'Picked in' }).locator('tbody tr').count(), 8, 'Picked in ledger has eight games')
   equal(await page.locator('.claim-ledger').filter({ hasText: 'Passed in' }).locator('tbody tr').count(), 5, 'Passed in ledger has five games')
+  const passedIn = page.locator('.claim-ledger').filter({ hasText: 'Passed in' })
+  equal(await passedIn.getByRole('columnheader', { name: 'What came next', exact: true }).count(), 1, 'Passed in ledger says what came next')
+  equal(await passedIn.getByRole('cell', { name: /^(Rival picked it|Rival banned it|They banned it|Nobody took it)$/ }).count(), 5, 'each pass has its next step')
   for (const heading of ['Picked in', 'Passed in']) {
     const ledgerTable = page.locator('.claim-ledger').filter({ hasText: heading }).locator('table')
     for (const column of ['Date', 'Against', 'Game', 'Side', 'Pick order', 'Result']) {

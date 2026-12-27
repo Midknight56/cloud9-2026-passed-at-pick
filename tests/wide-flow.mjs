@@ -335,7 +335,7 @@ try {
   check((await dialog.locator('h2').innerText()).includes('13'), 'ledger title includes the clicked count')
   equal(await dialog.locator('tbody tr').count(), 13, 'ledger has 13 games')
   equal(await dialog.getByRole('cell', { name: 'Picked', exact: true }).count(), 8, 'ledger has eight picked outcomes')
-  equal(await dialog.getByRole('cell', { name: 'Passed', exact: true }).count(), 5, 'ledger has five passed outcomes')
+  equal(await dialog.getByRole('cell', { name: /^Passed\. (Rival picked it|Rival banned it|They banned it|Nobody took it)$/ }).count(), 5, 'ledger has five passed outcomes, and each says what came next')
   await page.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } }))
     .then((result) => check(!result.violations.some((item) => ['serious', 'critical'].includes(item.impact)), `dialog axe violations: ${JSON.stringify(result.violations)}`))
   await page.keyboard.press('Escape')

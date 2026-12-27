@@ -19,6 +19,7 @@ import {
   teamsIn,
   underBanned,
   underBannedTeams,
+  whatNext,
 } from '../web/wide-core.js'
 
 const root = new URL('../', import.meta.url)
@@ -128,6 +129,20 @@ test('counts early and late bans, same series closure, game buckets, and filters
   assert.deepEqual(tableFor(tiny, { league: 'Test League', year: 2026, team: 'No Team' }), {
     team: 'No Team', games: 0, rows: [], byGame: [],
   })
+})
+
+test('a pass says what the draft did with the champion next', () => {
+  const next = (team, champion) => {
+    const table = tableFor(tiny, { league: 'Test League', year: 2026, team })
+    return draftsBehind(table, champion, 'passed').map((game) => [game.index, whatNext(tiny, game, champion)])
+  }
+  assert.deepEqual(next('Team Blue', 'Quill'), [[0, 'They banned it'], [2, 'Rival picked it']])
+  assert.deepEqual(next('Team Red', 'Quill'), [[0, 'Rival banned it']])
+  const table = tableFor(realDrafts, { league: 'LCS', year: 2026, team: 'Team Liquid Alienware' })
+  assert.deepEqual(draftsBehind(table, 'Orianna', 'passed').map((game) => [game.date, game.number, whatNext(realDrafts, game, 'Orianna')]), [
+    ['2026-02-20', 3, 'Rival picked it'], ['2026-04-19', 2, 'Rival picked it'], ['2026-07-26', 2, 'Rival banned it'],
+    ['2026-09-27', 1, 'Nobody took it'], ['2026-09-27', 2, 'Rival picked it'],
+  ])
 })
 
 test('a champion used in a played game outside the file is not open', () => {
