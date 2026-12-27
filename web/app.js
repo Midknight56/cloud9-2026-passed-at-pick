@@ -117,8 +117,12 @@ async function boot() {
         ix = query.has('case') ? Number.isInteger(param) && param >= 0 && param < cards.length ? param : 0 : ofTeam;
         query.delete('case');
         const back = document.querySelector('.pair-back a');
-        if (back && team)
+        if (back && team) {
             back.href = '/?' + query.toString().replace(/\+/g, '%20');
+            const view = { fearless: 'Fearless', banned: 'Under-banned', claim: 'the claim' }[query.get('view') ?? ''];
+            if (view)
+                back.textContent = `← Back to ${view}`;
+        }
         render();
     }
     catch {

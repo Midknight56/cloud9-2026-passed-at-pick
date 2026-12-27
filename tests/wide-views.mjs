@@ -464,6 +464,7 @@ try {
   await other.reload()
   await other.locator('#study').waitFor()
   equal(await other.locator('#study').evaluate((list) => list.selectedIndex), 1, 'the chosen study survives a reload')
+  equal(await other.locator('.pair-back a').innerText(), '← Back to Fearless', 'the way back names the view that it opens')
   await other.locator('.pair-back a').click()
   await waitForScreen(other)
   equal(await other.locator('#team').inputValue(), 'T1', 'the way back keeps the team')
